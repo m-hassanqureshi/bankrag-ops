@@ -7,6 +7,12 @@ ingestion of regulated document sources, retrieval quality control, and evaluati
 
 Early scaffold. No functional code yet.
 
+## Branches
+
+`main` = production, `staging` = release candidate, `develop` = integration (default).
+Work happens on short-lived `feat/`, `fix/`, `chore/`, `docs/` branches off `develop`.
+See `CONTRIBUTING.md` and `docs/architecture/decisions/ADR-0001-branching-model.md`.
+
 ## Layout
 
 ```
