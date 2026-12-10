@@ -38,6 +38,9 @@ started from zero.
 
 ## Notes
 
+- This run happened before the text quality gate. At that time all six documents produced 623 chunks.
+  The SBP copy was later rejected as unreadable and the live collection holds 398 chunks; the
+  bring-up procedure itself is unchanged.
 - The clone shares the Compose project name and volumes with the development checkout, so the
   collection delete also cleared the development data. Both were re-ingested afterwards, 623 points
   either way.
