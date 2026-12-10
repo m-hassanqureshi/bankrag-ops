@@ -1,0 +1,5 @@
+# Optional NeMo Guardrails runtime (ADR-0012).
+# Not installed in the default image: the deterministic rail in app/rails.py is
+# the guaranteed path. Install this file only where GUARDRAIL_ENABLED=true and
+# the extra model calls are affordable.
+nemoguardrails>=0.11,<0.13

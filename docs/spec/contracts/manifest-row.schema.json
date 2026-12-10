@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bank-rag-ops.local/contracts/manifest-row.schema.json",
+  "title": "ManifestRow",
+  "description": "One row of data/manifest.csv, the single source of documents. The SHA-256 is checked before parsing; a mismatch is rejected with both hashes logged.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "url",
+    "bank",
+    "doc_type",
+    "title",
+    "retrieval_date",
+    "sha256",
+    "licence",
+    "local_path",
+    "doc_id"
+  ],
+  "x-requirements": ["DATA-01", "DATA-06", "ING-11", "ING-09"],
+  "properties": {
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Canonical source URL of the document."
+    },
+    "bank": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Issuer or bank short name."
+    },
+    "doc_type": {
+      "type": "string",
+      "enum": ["circular", "terms", "schedule_of_charges", "wallet_terms", "other"],
+      "description": "Document class."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Document title as printed on the source."
+    },
+    "retrieval_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date the snapshot copy was retrieved."
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 of the stored file, lowercase hex; checked before parse and used as the dedupe key."
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Licence or redistribution note for the source."
+    },
+    "local_path": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Repo-relative or mounted path to the pinned file copy."
+    },
+    "doc_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable document identifier derived from the manifest row and reused in chunks and messages."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Free-text note on source quirks, extraction issues or scope."
+    }
+  }
+}

@@ -1,0 +1,379 @@
+openapi: 3.1.0
+info:
+  title: Generation API
+  version: 1.0.0
+  summary: Grounded answer generation with guardrails and provider failover.
+  description: |
+    Builds the prompt from retrieved chunks only, applies the input and output rails, calls the
+    ordered provider chain and returns the answer with citations.
+    Retry and failover policy: each provider call has a configured timeout and a configured maximum
+    number of retries. Retries use exponential backoff with jitter and honour a 429 Retry-After
+    before the next attempt. When a provider stays unavailable, the next provider in the chain is
+    tried. When every provider fails, the service returns a structured error, never a fabricated
+    answer. All numeric values are configuration, see ADR-0005.
+  license:
+    name: Internal coursework use
+x-requirements: [ARCH-04]
+servers:
+  - url: http://generation:8084
+    description: Internal network only
+tags:
+  - name: generate
+    description: Answer generation.
+  - name: providers
+    description: Provider chain state.
+  - name: ops
+    description: Health and metrics endpoints.
+paths:
+  /v1/answer:
+    post:
+      operationId: postAnswer
+      tags: [generate]
+      summary: Generate one grounded answer.
+      description: |
+        Does not embed or retrieve; the caller supplies the chunks. Abstains with a reason code when
+        the rail blocks the input, the chunks are empty, or the provider chain is exhausted.
+      x-requirements: [QRY-04, QRY-05, QRY-06, QRY-07, QRY-08, GRD-01, GRD-02, GRD-03, GRD-05, REL-03, REL-07, MON-07, MON-10]
+      parameters:
+        - $ref: '#/components/parameters/RequestIdInbound'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnswerRequest'
+      responses:
+        '200':
+          description: Answer or abstention with citations, guardrail decisions and timings.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnswerResponse'
+        '422':
+          description: Invalid request such as empty question or unknown prompt_version.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Every provider failed after retries and failover.
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /v1/answer/stream:
+    post:
+      operationId: postAnswerStream
+      tags: [generate]
+      summary: Streaming answer, not implemented in M2.
+      description: |
+        Documented for forward compatibility only. Not implemented in M2: the endpoint answers 501
+        and no SSE framing is defined yet. Clients must use POST /v1/answer.
+      x-requirements: [QRY-01]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnswerRequest'
+      responses:
+        '501':
+          description: Not implemented in M2.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /v1/providers:
+    get:
+      operationId: getProviders
+      tags: [providers]
+      summary: Ordered provider chain and circuit state.
+      description: Index order is the failover order. circuit_state drives whether a provider is attempted.
+      x-requirements: [REL-03, SCALE-10, REL-01, QRY-05]
+      responses:
+        '200':
+          description: Provider chain.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProviderList'
+  /health:
+    get:
+      operationId: getHealth
+      tags: [ops]
+      summary: Liveness and readiness.
+      description: Readiness reports at least one usable provider and the rail state.
+      x-requirements: [ARCH-08, REL-03, GRD-04]
+      security: []
+      responses:
+        '200':
+          description: Service state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: No provider usable; body still follows HealthResponse.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /metrics:
+    get:
+      operationId: getMetrics
+      tags: [ops]
+      summary: Prometheus metrics.
+      description: LLM and guardrail stage latency, token counters, provider errors and rail decisions.
+      x-requirements: [ARCH-08, MON-04, MON-05, MON-07, GRD-03]
+      security: []
+      responses:
+        '200':
+          description: Metrics text.
+          content:
+            text/plain:
+              schema:
+                type: string
+components:
+  parameters:
+    RequestIdInbound:
+      name: X-Request-ID
+      in: header
+      required: false
+      description: Correlation ID propagated from the gateway.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+  headers:
+    RetryAfter:
+      description: Seconds to wait before retrying.
+      schema:
+        type: integer
+        minimum: 0
+  schemas:
+    ErrorEnvelope:
+      $ref: 'error-envelope.schema.json'
+      x-requirements: [QRY-05, REL-03, SCALE-10]
+    AnswerRequest:
+      type: object
+      additionalProperties: false
+      required: [question, chunks]
+      x-requirements: [QRY-04, GRD-01, QRY-07]
+      properties:
+        question:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          description: User question.
+        chunks:
+          type: array
+          description: Retrieved chunks forming the only permitted context. Empty means abstain.
+          items:
+            $ref: '#/components/schemas/RetrievedChunk'
+        config_id:
+          type: [string, 'null']
+          description: Pin a configuration; null means the active one.
+        prompt_version:
+          type: [string, 'null']
+          description: Pin a prompt template version; null means the configuration default. Unknown versions are rejected.
+    RetrievedChunk:
+      type: object
+      additionalProperties: false
+      required: [chunk_id, doc_id, bank, doc_type, title, url, effective_date, page, section, chunk_index, text, score]
+      description: Same shape as retrieval.openapi.yaml components.schemas.RetrievedChunk, kept local so this file resolves without cross-file OpenAPI refs.
+      x-requirements: [QRY-03, QRY-06]
+      properties:
+        chunk_id:
+          type: string
+          minLength: 1
+          description: Chunk identifier.
+        doc_id:
+          type: string
+          minLength: 1
+          description: Source document identifier.
+        bank:
+          type: string
+          minLength: 1
+          description: Issuer short name.
+        doc_type:
+          type: string
+          enum: [circular, terms, schedule_of_charges, wallet_terms, other]
+          description: Document class.
+        title:
+          type: string
+          minLength: 1
+          description: Document title.
+        url:
+          type: string
+          format: uri
+          description: Source URL.
+        effective_date:
+          type: [string, 'null']
+          format: date
+          description: Effective date; null when absent.
+        page:
+          type: integer
+          minimum: 1
+          description: 1-based source page.
+        section:
+          type: [string, 'null']
+          description: Section or clause label.
+        chunk_index:
+          type: integer
+          minimum: 0
+          description: 0-based chunk position.
+        text:
+          type: string
+          minLength: 1
+          description: Chunk text.
+        score:
+          type: number
+          description: Retrieval score for the chunk.
+    AnswerResponse:
+      type: object
+      additionalProperties: false
+      required: [answer, abstained, abstain_reason, citations, provider, model, fallback_used, guardrails, timings, tokens]
+      x-requirements: [QRY-05, QRY-06, QRY-07, MON-07, GRD-02, REL-03]
+      properties:
+        answer:
+          type: [string, 'null']
+          description: Grounded answer text; null when abstained or when all providers failed.
+        abstained:
+          type: boolean
+          description: True when the service declined to answer.
+        abstain_reason:
+          type: [string, 'null']
+          enum: [NO_CONTEXT, LOW_SCORE, OUT_OF_SCOPE, RAIL_BLOCK, PROVIDER_UNAVAILABLE, null]
+          description: Reason code when abstained is true; null otherwise.
+        citations:
+          type: array
+          description: Citations, each corresponding to a supplied chunk. Empty when abstained.
+          items:
+            $ref: 'query-response.schema.json#/$defs/Citation'
+        provider:
+          type: [string, 'null']
+          description: Provider that produced the answer; null when no provider answered.
+        model:
+          type: [string, 'null']
+          description: Model that produced the answer; null when no provider answered.
+        fallback_used:
+          type: boolean
+          description: True when the first provider in the chain was not the one that answered.
+        guardrails:
+          $ref: 'query-response.schema.json#/$defs/Guardrails'
+        timings:
+          type: object
+          additionalProperties: false
+          required: [guardrail_ms, prompt_ms, llm_ms]
+          description: Stage durations in milliseconds measured by instrumentation.
+          properties:
+            guardrail_ms:
+              type: [number, 'null']
+              minimum: 0
+              description: Total rail time; null when rails did not run.
+            prompt_ms:
+              type: [number, 'null']
+              minimum: 0
+              description: Prompt assembly time.
+            llm_ms:
+              type: [number, 'null']
+              minimum: 0
+              description: Completed provider call time, including retries; null when no call completed.
+        tokens:
+          type: object
+          additionalProperties: false
+          required: [input, output]
+          properties:
+            input:
+              type: integer
+              minimum: 0
+              description: Prompt tokens reported by the provider.
+            output:
+              type: integer
+              minimum: 0
+              description: Completion tokens reported by the provider.
+    ProviderList:
+      type: object
+      additionalProperties: false
+      required: [providers]
+      x-requirements: [REL-03, SCALE-10]
+      properties:
+        providers:
+          type: array
+          description: Ordered chain; index 0 is attempted first.
+          items:
+            $ref: '#/components/schemas/ProviderStatus'
+    ProviderStatus:
+      type: object
+      additionalProperties: false
+      required: [name, model, healthy, circuit_state]
+      x-requirements: [REL-03, QRY-05]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: Provider name.
+        model:
+          type: string
+          minLength: 1
+          description: Model identifier used with this provider.
+        healthy:
+          type: boolean
+          description: Latest probe result. A healthy provider may still have an open circuit.
+        circuit_state:
+          type: string
+          enum: [closed, open, half_open]
+          description: closed means calls flow; open means skipped; half_open means a single probe call.
+    HealthResponse:
+      type: object
+      additionalProperties: true
+      required: [service, status, version, dependencies]
+      x-requirements: [ARCH-08, REL-03, GRD-04]
+      description: Readiness body. Extra diagnostic fields are allowed so services can report mode, provider order and uptime without breaking validation.
+      properties:
+        service:
+          type: string
+          minLength: 1
+          description: Service name.
+        status:
+          type: string
+          enum: [ok, degraded, unavailable]
+          description: Aggregate readiness.
+        version:
+          type: string
+          minLength: 1
+          description: Build version.
+        dependencies:
+          type: object
+          additionalProperties: false
+          required: [providers, rails]
+          properties:
+            providers:
+              type: object
+              additionalProperties: false
+              required: [usable, total]
+              description: Counts over the configured chain.
+              properties:
+                usable:
+                  type: integer
+                  minimum: 0
+                  description: Providers currently usable.
+                total:
+                  type: integer
+                  minimum: 1
+                  description: Providers configured.
+            rails:
+              type: object
+              additionalProperties: false
+              required: [state, rail_version]
+              properties:
+                state:
+                  type: string
+                  enum: [ok, degraded, down]
+                  description: down follows the configured fail policy, see GRD-04.
+                rail_version:
+                  type: [string, 'null']
+                  description: Loaded rail configuration version.

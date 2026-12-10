@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bank-rag-ops.local/contracts/error-envelope.schema.json",
+  "title": "ErrorEnvelope",
+  "description": "Shared error body for every REST error response in every service. code is stable and machine-readable; type is the coarse class used for metrics labels and alerting.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["error"],
+  "x-requirements": ["QRY-05", "REL-03", "REL-06", "MON-05", "SCALE-10"],
+  "properties": {
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "type", "message", "retryable", "request_id"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable code, for example VALIDATION_FAILED, RATE_LIMITED, PROVIDER_UNAVAILABLE, UPSTREAM_TIMEOUT."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["validation", "timeout", "rate_limited", "upstream", "unavailable", "internal"],
+          "description": "Coarse error class used as a metric and alert label."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable message. Never contains prompts, customer text, credentials or upstream raw bodies."
+        },
+        "retryable": {
+          "type": "boolean",
+          "description": "True when the caller may retry the identical request."
+        },
+        "retry_after_s": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "Seconds to wait before retrying when known; mirrors the Retry-After header."
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Request ID generated at the gateway and propagated to every hop."
+        },
+        "details": {
+          "type": ["object", "null"],
+          "additionalProperties": true,
+          "description": "Optional structured detail such as per-field validation errors. Must not contain secrets or customer text."
+        }
+      }
+    }
+  }
+}

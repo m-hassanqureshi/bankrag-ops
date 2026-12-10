@@ -1,0 +1,560 @@
+openapi: 3.1.0
+info:
+  title: RAG Gateway API
+  version: 1.0.0
+  summary: Public REST entry point for the banking policy RAG system.
+  description: |
+    Single public surface. Terminates TLS, enforces the API key and per-client rate limiting,
+    restricts CORS to the configured frontend origin, assigns and propagates X-Request-ID, and
+    fans out to retrieval, generation and ingestion.
+    Every error body is the shared ErrorEnvelope.
+    Streaming is not implemented in M2: POST /v1/query always returns one complete response.
+  license:
+    name: Internal coursework use
+x-requirements: [ARCH-04, SCALE-13, LOG-02]
+servers:
+  - url: https://localhost:8080
+    description: TLS terminated by nginx in the default profile
+  - url: http://localhost:8080
+    description: Direct container port, dev profile only
+tags:
+  - name: query
+    description: Question answering over the indexed corpus.
+  - name: config
+    description: Non-secret active configuration.
+  - name: ingest
+    description: Ingestion submission and job status passthrough.
+  - name: ops
+    description: Health and metrics endpoints.
+security:
+  - ApiKeyAuth: []
+paths:
+  /v1/query:
+    post:
+      operationId: postQuery
+      tags: [query]
+      summary: Answer one question.
+      description: |
+        Embeds the question with the active embedding_version, retrieves top-k chunks from Qdrant,
+        builds a prompt from retrieved context only, calls the ordered LLM chain and returns the
+        answer with citations. Returns abstained=true with a reason code when evidence is
+        insufficient, out of scope or blocked by a rail.
+      x-requirements: [QRY-01, QRY-02, QRY-03, QRY-04, QRY-05, QRY-06, QRY-07, QRY-08, ARCH-02, REL-06, REL-07, LOG-02, MON-02, GRD-01, GRD-02, SCALE-13]
+      parameters:
+        - $ref: '#/components/parameters/RequestIdInbound'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QueryRequest'
+      responses:
+        '200':
+          description: Answer, citations, guardrail decisions and per-stage timings.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestID'
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/XRateLimitLimit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/XRateLimitRemaining'
+          content:
+            application/json:
+              schema:
+                $ref: 'query-response.schema.json'
+        '401':
+          description: Missing or invalid API key.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Validation failure, including both or neither of top_k and filters being invalid, or stream=true before M2 streaming exists.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Per-client rate limit exceeded. Controlled backpressure, not an unhandled error.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestID'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/XRateLimitLimit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/XRateLimitRemaining'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '502':
+          description: An upstream service returned an unusable response.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: LLM provider chain unavailable after retries and failover.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestID'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /v1/config:
+    get:
+      operationId: getConfig
+      tags: [config]
+      summary: Active non-secret configuration.
+      description: |
+        Returns the identifiers needed to interpret a response and reproduce experiments.
+        Contains no credential and no secret value.
+      x-requirements: [ARCH-02, ARCH-06, QRY-02, EXP-04, GRD-05, MON-10, DATA-04]
+      parameters:
+        - $ref: '#/components/parameters/RequestIdInbound'
+      responses:
+        '200':
+          description: Active configuration.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigView'
+        '503':
+          description: Configuration source unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /v1/ingest:
+    post:
+      operationId: postIngest
+      tags: [ingest]
+      summary: Submit one document for ingestion.
+      description: |
+        Forwards the request to the ingestion service. The gateway does not parse or index.
+        Accepts a JSON manifest row reference or a multipart upload of the document bytes.
+        dry_run validates the manifest entry and SHA-256 without enqueueing work.
+      x-requirements: [ARCH-05, ARCH-09, ING-08, ING-09, ING-11, ING-06, DATA-06, LOG-02]
+      parameters:
+        - $ref: '#/components/parameters/RequestIdInbound'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IngestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IngestUpload'
+      responses:
+        '202':
+          description: Accepted for asynchronous processing, or rejected as a duplicate without enqueueing.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngestAccepted'
+        '422':
+          description: Manifest row invalid or SHA-256 mismatch.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Ingestion service or broker unavailable.
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /v1/ingest/jobs/{job_id}:
+    get:
+      operationId: getIngestJob
+      tags: [ingest]
+      summary: Ingestion job status.
+      description: Passthrough of the ingestion service job resource, including per-document errors.
+      x-requirements: [ING-08, ING-07, LOG-02]
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+          description: Job identifier returned by POST /v1/ingest.
+      responses:
+        '200':
+          description: Current job state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobStatus'
+        '404':
+          description: Unknown job_id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /health:
+    get:
+      operationId: getHealth
+      tags: [ops]
+      summary: Liveness and readiness.
+      description: Readiness reflects real dependency checks, not a static flag.
+      x-requirements: [ARCH-08, SCALE-10, REL-01, REL-02, REL-03]
+      security: []
+      responses:
+        '200':
+          description: Service and dependency state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: Service not ready; the body still follows HealthResponse.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /metrics:
+    get:
+      operationId: getMetrics
+      tags: [ops]
+      summary: Prometheus metrics.
+      description: Prometheus text exposition format, scraped by Prometheus.
+      x-requirements: [ARCH-08, MON-01, MON-02, MON-05, MON-07]
+      security: []
+      responses:
+        '200':
+          description: Metrics text.
+          content:
+            text/plain:
+              schema:
+                type: string
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: api-key
+      description: Per-client API key issued out of band and supplied at runtime as a bearer token.
+  parameters:
+    RequestIdInbound:
+      name: X-Request-ID
+      in: header
+      required: false
+      description: Optional caller-supplied correlation ID. The gateway generates one when absent and always returns the effective value.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+  headers:
+    XRequestID:
+      description: Effective request ID for this response, generated at the gateway when the caller supplied none.
+      schema:
+        type: string
+        minLength: 1
+    XRateLimitLimit:
+      description: Requests permitted for this client in the current window; window size is configuration.
+      schema:
+        type: integer
+        minimum: 1
+    XRateLimitRemaining:
+      description: Requests remaining in the current window.
+      schema:
+        type: integer
+        minimum: 0
+    RetryAfter:
+      description: Seconds to wait before retrying.
+      schema:
+        type: integer
+        minimum: 0
+  schemas:
+    ErrorEnvelope:
+      $ref: 'error-envelope.schema.json'
+      x-requirements: [QRY-05, REL-03, REL-06, MON-05, SCALE-10]
+    QueryRequest:
+      type: object
+      additionalProperties: false
+      required: [question]
+      x-requirements: [QRY-01, QRY-03, QRY-04, GRD-01]
+      properties:
+        question:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          description: Natural-language question about the indexed banking documents.
+        top_k:
+          type: [integer, 'null']
+          minimum: 1
+          default: null
+          description: Chunks to retrieve. null means use the server-side configured default.
+        filters:
+          type: object
+          additionalProperties: false
+          description: Metadata filters applied inside Qdrant before scoring.
+          properties:
+            bank:
+              type: string
+              minLength: 1
+              description: Restrict to one issuer.
+            doc_type:
+              type: string
+              enum: [circular, terms, schedule_of_charges, wallet_terms, other]
+              description: Restrict to one document class.
+            effective_date_from:
+              type: string
+              format: date
+              description: Inclusive lower bound on effective_date.
+            effective_date_to:
+              type: string
+              format: date
+              description: Inclusive upper bound on effective_date.
+        config_id:
+          type: [string, 'null']
+          description: Pin a specific experiment configuration. null means the active configuration.
+        stream:
+          type: boolean
+          default: false
+          description: Reserved. Only false is accepted in M2; true is rejected with 422. The generation service documents POST /v1/answer/stream and returns 501 until streaming is implemented.
+    ConfigView:
+      type: object
+      additionalProperties: false
+      required: [config_id, embedding_version, prompt_version, rail_version, collection_name, llm_providers]
+      x-requirements: [ARCH-02, ARCH-06, EXP-04, GRD-05, MON-10]
+      properties:
+        config_id:
+          type: string
+          minLength: 1
+          description: Active configuration identifier.
+        embedding_version:
+          type: string
+          minLength: 1
+          description: Embedding artefact in use for both indexing and querying.
+        prompt_version:
+          type: string
+          minLength: 1
+          description: Prompt template version.
+        rail_version:
+          type: string
+          minLength: 1
+          description: Guardrail configuration version.
+        collection_name:
+          type: string
+          minLength: 1
+          description: Qdrant collection serving queries for this configuration.
+        llm_providers:
+          type: array
+          minItems: 1
+          description: Ordered provider chain; index 0 is tried first.
+          items:
+            type: object
+            additionalProperties: false
+            required: [name, model]
+            properties:
+              name:
+                type: string
+                minLength: 1
+                description: Provider name.
+              model:
+                type: string
+                minLength: 1
+                description: Model identifier used with this provider.
+        chunk_size:
+          type: [integer, 'null']
+          minimum: 1
+          description: Configured chunk size in tokens; null when not exposed.
+        chunk_overlap:
+          type: [integer, 'null']
+          minimum: 0
+          description: Configured chunk overlap in tokens; null when not exposed.
+        default_top_k:
+          type: [integer, 'null']
+          minimum: 1
+          description: Server-side default when a request omits top_k.
+    IngestRequest:
+      type: object
+      additionalProperties: false
+      required: [manifest_row_id, url, bank, doc_type, title, sha256]
+      x-requirements: [ING-09, ING-11, DATA-06]
+      properties:
+        manifest_row_id:
+          type: string
+          minLength: 1
+          description: Row identity in data/manifest.csv, normally the doc_id.
+        url:
+          type: string
+          format: uri
+          description: Source URL as recorded in the manifest.
+        bank:
+          type: string
+          minLength: 1
+          description: Issuer short name.
+        doc_type:
+          type: string
+          enum: [circular, terms, schedule_of_charges, wallet_terms, other]
+          description: Document class.
+        title:
+          type: string
+          minLength: 1
+          description: Document title.
+        sha256:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+          description: Expected SHA-256 of the file; a mismatch is rejected.
+        dry_run:
+          type: boolean
+          default: false
+          description: Validate and deduplicate without enqueueing work.
+    IngestUpload:
+      type: object
+      additionalProperties: false
+      required: [manifest_row_id, file, sha256]
+      x-requirements: [ING-09, ING-11]
+      properties:
+        manifest_row_id:
+          type: string
+          minLength: 1
+          description: Row identity in data/manifest.csv.
+        file:
+          type: string
+          format: binary
+          description: Document bytes; hashed before enqueueing.
+        sha256:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+          description: Expected SHA-256 of the uploaded file.
+        dry_run:
+          type: boolean
+          default: false
+          description: Validate without enqueueing.
+    IngestAccepted:
+      type: object
+      additionalProperties: false
+      required: [job_id, accepted, duplicate]
+      x-requirements: [ING-08, ING-06, REL-05]
+      properties:
+        job_id:
+          type: string
+          minLength: 1
+          description: Job to poll at /v1/ingest/jobs/{job_id}.
+        accepted:
+          type: boolean
+          description: True when the document was enqueued or already in progress.
+        duplicate:
+          type: boolean
+          description: True when the content_hash already exists and no new work was enqueued.
+    JobStatus:
+      type: object
+      additionalProperties: false
+      required: [job_id, status, documents_total, documents_done, chunks_indexed, errors]
+      x-requirements: [ING-07, ING-08, MON-08]
+      properties:
+        job_id:
+          type: string
+          minLength: 1
+          description: Job identifier.
+        status:
+          type: string
+          enum: [queued, running, succeeded, partial, failed]
+          description: partial means at least one document failed while others succeeded.
+        documents_total:
+          type: integer
+          minimum: 0
+          description: Documents accepted for this job.
+        documents_done:
+          type: integer
+          minimum: 0
+          description: Documents finished, succeeded or failed.
+        chunks_indexed:
+          type: integer
+          minimum: 0
+          description: Chunks indexed so far.
+        errors:
+          type: array
+          description: Per-document failures; isolated failures do not stop the batch.
+          items:
+            type: object
+            additionalProperties: false
+            required: [doc_id, stage, code, message]
+            properties:
+              doc_id:
+                type: string
+                minLength: 1
+                description: Failed document.
+              stage:
+                type: string
+                enum: [parse, chunk, embed, upsert]
+                description: Stage where processing stopped.
+              code:
+                type: string
+                minLength: 1
+                description: Stable failure code.
+              message:
+                type: string
+                minLength: 1
+                description: Redacted failure detail.
+    HealthResponse:
+      type: object
+      additionalProperties: false
+      required: [service, status, version, dependencies]
+      x-requirements: [ARCH-08, SCALE-10]
+      properties:
+        service:
+          type: string
+          minLength: 1
+          description: Service name.
+        status:
+          type: string
+          enum: [ok, degraded, unavailable]
+          description: Aggregate readiness.
+        version:
+          type: string
+          minLength: 1
+          description: Build version of the running image.
+        dependencies:
+          type: object
+          additionalProperties: false
+          required: [retrieval, generation, ingestion]
+          properties:
+            retrieval:
+              $ref: '#/components/schemas/DependencyState'
+            generation:
+              $ref: '#/components/schemas/DependencyState'
+            ingestion:
+              $ref: '#/components/schemas/DependencyState'
+    DependencyState:
+      type: object
+      additionalProperties: false
+      required: [status, latency_ms]
+      x-requirements: [ARCH-08, SCALE-10, REL-01]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded, down]
+          description: Reachability of the dependency.
+        latency_ms:
+          type: [number, 'null']
+          minimum: 0
+          description: Probe duration; null when the probe did not complete.

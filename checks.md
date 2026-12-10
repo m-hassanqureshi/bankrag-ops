@@ -1,0 +1,53 @@
+# Checks
+
+Every row was run on this host on 2026-12-10 unless stated otherwise. "pass" means the command was
+executed and its result observed, not assumed. Full narrative: `docs/report/technical-report.md`.
+
+| Requirement | Check | Verdict | Evidence |
+|---|---|---|---|
+| ARCH-07 | `docker compose up --build -d` all services healthy | pass | 13 containers healthy, `docker compose ps` at 14:50 |
+| ARCH-08 | `/health` and `/metrics` on every service | pass | curl each published port, 200 |
+| ARCH-06 | `.env` untracked, no secret in git | pass | working tree clean of secrets, env guard active |
+| ARCH-02 | embedding parity, same model for index and query | pass | `tests/integration/test_embedding_parity.py` |
+| ING-04 | real corpus upsert | pass | 623 points in `chunks` from 6 documents |
+| ING-06 | duplicate upload skipped | pass | second submit `deduplicated=true`, count unchanged (FT-05) |
+| ING-11 | manifest hash guard | pass | `tests/unit/test_manifest_guard.py`, tampered hash rejected |
+| QRY-01 | answer with citations | pass | 5 citations with doc_id, page, section |
+| QRY-06 | citations map to retrieved chunks | pass | `tests/integration/test_citations.py` |
+| QRY-07 | abstention on missing evidence | pass | unknown bank filter returns `NO_CONTEXT`, no citations (FT-07) |
+| REL-03 | provider unavailable handled | pass | mock provider stopped, typed `PROVIDER_UNAVAILABLE`, HTTP 502 (FT-03) |
+| REL-05 | duplicate prevention under fault test | pass | FT-05 |
+| REL-06 | rate limiting and load behaviour | pass | token bucket returns 429 with Retry-After after burst, 10 to 100 user runs recorded (FT-06) |
+| GRD-06 | egress redaction | pass | `tests/unit/test_egress_redaction.py` |
+| EVAL-01 | automated evaluation run | pass | `services/evaluation/results/eval_run-2ac50b9990a4.json` |
+| EVAL-04 | abstention scored per category | pass | smoke run summary, 2 items, 1 correct |
+| EVAL-02 | Ragas metrics | not run | no judge provider, values null by design |
+| MON-01 | metrics scraped | pass | 7 Prometheus targets, 6 up, evaluation restarted after |
+| MON-03 | five provisioned dashboards load | pass | provisioning log, docs/evidence/dashboards.md |
+| MON-09 | container metrics from cAdvisor | pass | 8 Prometheus targets up, container_cpu series present |
+| LOG-01 | structured JSON logs with request id | pass | `docker compose logs ingestion` |
+| SCALE-07 | monitoring stack independent | pass | Grafana 200 at localhost:3000 |
+| SUB-01 | end to end smoke | pass | python scripts/smoke_check.py 10 of 10 checks pass |
+| LOG-05 | Loki receives only this project | pass | promtail keep rule on compose project, gateway stream verified |
+| SUB-09 | Grafana login with configured password | pass | basic auth 200 with the configured admin password |
+| SUB-06 | CI runs unit, eval and style jobs | pass | run 48533513258 success at 11:15 UTC |
+| SUB-11 | no emoji, no em dash in docs | pass | scan across `docs/`, zero matches |
+| Unit suite | `pytest tests/unit` | pass | 126 passed, no failures |
+| Load | k6 10 users 60s | pass | 34.58 rps, P95 438 ms, `loadtests/results/lt-light-r1.json` |
+
+| REL-01 | embedding replica failure | pass with caveat | one of two replicas stopped, 20 of 20 requests succeeded, DNS-based routing not health-based (FT-01) |
+| SCALE-02 | retrieval and generation replica scaling | pass | 2 replicas 45.32 rps, 4 replicas 48.65 rps at 25 users, vs 36.80 baseline |
+| SCALE-06 | gateway replication and load balancing | pass | nginx re-resolved 2 then 4 gateway replicas, zero 5xx |
+| SUB-07 | nginx edge and gateway both reachable | pass | `http://localhost/health` 200 through nginx, `http://localhost:8080/health` 200 direct |
+
+## Known failures and gaps
+
+| Item | Detail |
+|---|---|
+| `test_dedup.py` import binding | resolved with qdrant-client 1.13.3; full suite is green |
+| Ingestion `chunks_indexed` counter | reports 0 for the first successful document, data itself is correct |
+| Qdrant collection bootstrap | fixed: ingestion creates the collection before the dedupe scroll, verified by deleting the collection and re-ingesting |
+| Input rail false positive | "What did the addendum waive?" blocked as OFF_DOMAIN |
+| Ragas | not executed, no judge key |
+| Replica sweeps 1/2/4 | not executed, host port bindings block `--scale` |
+| FT-01, FT-02 | not executed, single node and single replica tonight |

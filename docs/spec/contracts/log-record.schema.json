@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bank-rag-ops.local/contracts/log-record.schema.json",
+  "title": "LogRecord",
+  "description": "Structured JSON log line emitted by every service. Never include api keys, full prompts, customer text, or Authorization headers; the redaction filter enforces this and is unit tested.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["timestamp", "level", "service", "request_id", "message", "retrieved_doc_ids"],
+  "x-requirements": ["LOG-01", "LOG-02", "LOG-03", "MON-05", "SCALE-11"],
+  "properties": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC event time, ISO 8601 with offset."
+    },
+    "level": {
+      "type": "string",
+      "enum": ["debug", "info", "warn", "error"],
+      "description": "Log severity."
+    },
+    "service": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Emitting service name, matching the compose service name."
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Request ID generated at the gateway and propagated through HTTP headers and message headers."
+    },
+    "job_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Ingestion or evaluation job identifier when the record belongs to async work."
+    },
+    "trace_id": {
+      "type": ["string", "null"],
+      "description": "Trace identifier when distributed tracing is enabled; null otherwise."
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Short static event description, not interpolated customer text."
+    },
+    "duration_ms": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "description": "Duration of the described stage in milliseconds."
+    },
+    "stage": {
+      "type": ["string", "null"],
+      "enum": ["parse", "chunk", "embed", "upsert", "retrieve", "prompt", "generate", "rail", "respond", null],
+      "description": "Pipeline stage the record describes; null for request-level records."
+    },
+    "error": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["code", "type", "message", "retryable"],
+      "description": "Structured error detail when the record reports a failure.",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable error code."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["validation", "timeout", "rate_limited", "upstream", "unavailable", "internal"],
+          "description": "Coarse error class used as a metric label."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Redacted message; no prompt or customer text."
+        },
+        "retryable": {
+          "type": "boolean",
+          "description": "Whether the failed unit may be retried."
+        }
+      }
+    },
+    "retrieved_doc_ids": {
+      "type": "array",
+      "description": "Document IDs retrieved for the request; empty when nothing was retrieved. Required so the field is always present, never inferred.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "llm_error": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["provider", "status", "code"],
+      "description": "Provider-side failure detail for a failed LLM call.",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Provider name."
+        },
+        "status": {
+          "type": ["integer", "null"],
+          "minimum": 100,
+          "description": "HTTP status returned by the provider; null when no response was received."
+        },
+        "code": {
+          "type": ["string", "null"],
+          "description": "Provider error code or SDK exception class name."
+        }
+      }
+    },
+    "guardrail": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["rail", "decision", "reason"],
+      "description": "Guardrail decision detail, counted per rail.",
+      "properties": {
+        "rail": {
+          "type": "string",
+          "enum": ["input", "output"],
+          "description": "Rail that produced the decision."
+        },
+        "decision": {
+          "type": "string",
+          "enum": ["passed", "blocked", "skipped", "failed"],
+          "description": "Rail outcome."
+        },
+        "reason": {
+          "type": ["string", "null"],
+          "description": "Reason code when blocked or failed."
+        }
+      }
+    },
+    "http": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["method", "path", "status"],
+      "description": "HTTP context when the record describes a served request.",
+      "properties": {
+        "method": {
+          "type": "string",
+          "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"],
+          "description": "HTTP method."
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Route template, not the raw URL with query string."
+        },
+        "status": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 599,
+          "description": "Response status code."
+        }
+      }
+    },
+    "tokens": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["input", "output"],
+      "description": "Token counts for a request or call, feeding the token counters.",
+      "properties": {
+        "input": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Input token count."
+        },
+        "output": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Output token count."
+        }
+      }
+    }
+  }
+}

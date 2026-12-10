@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bank-rag-ops.local/contracts/query-response.schema.json",
+  "title": "QueryResponse",
+  "description": "Gateway response body for POST /v1/query. Enforces the abstention contract: when abstained is true the answer is null or the fixed abstention message, and citations is empty.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "config_id",
+    "answer",
+    "abstained",
+    "abstain_reason",
+    "citations",
+    "guardrails",
+    "timings",
+    "tokens",
+    "error"
+  ],
+  "x-requirements": ["QRY-01", "QRY-06", "QRY-07", "QRY-08", "GRD-02", "LOG-02", "MON-10"],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Request ID assigned at the gateway, also returned in the X-Request-ID header."
+    },
+    "config_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Configuration that served the request."
+    },
+    "answer": {
+      "type": ["string", "null"],
+      "description": "Answer text grounded in retrieved context; null when abstained or when generation failed."
+    },
+    "abstained": {
+      "type": "boolean",
+      "description": "True when the system declined to answer instead of guessing."
+    },
+    "abstain_reason": {
+      "type": ["string", "null"],
+      "enum": ["NO_CONTEXT", "LOW_SCORE", "OUT_OF_SCOPE", "RAIL_BLOCK", "PROVIDER_UNAVAILABLE", null],
+      "description": "Reason code when abstained is true; null otherwise."
+    },
+    "citations": {
+      "type": "array",
+      "description": "Citations, one per retrieved chunk used for the answer. Empty when abstained.",
+      "items": {
+        "$ref": "#/$defs/Citation"
+      }
+    },
+    "guardrails": {
+      "$ref": "#/$defs/Guardrails"
+    },
+    "timings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["embed_ms", "retrieval_ms", "guardrail_ms", "prompt_ms", "llm_ms", "total_ms"],
+      "description": "Per-stage durations in milliseconds, measured by instrumentation, not by an external harness.",
+      "properties": {
+        "embed_ms": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Query embedding duration; null when the query was served without embedding."
+        },
+        "retrieval_ms": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Qdrant search duration; null when retrieval was skipped."
+        },
+        "guardrail_ms": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Input plus output rail duration; null when rails did not run."
+        },
+        "prompt_ms": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Prompt assembly duration; null when no prompt was built."
+        },
+        "llm_ms": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "LLM call duration; null when no provider call completed."
+        },
+        "total_ms": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Gateway receipt to response write."
+        }
+      }
+    },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input", "output", "provider", "model", "estimated_cost_usd"],
+      "properties": {
+        "input": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Prompt tokens reported by the provider; 0 when no call was made."
+        },
+        "output": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Completion tokens reported by the provider; 0 when no call was made."
+        },
+        "provider": {
+          "type": ["string", "null"],
+          "description": "Provider that served the call; null when no call was made."
+        },
+        "model": {
+          "type": ["string", "null"],
+          "description": "Model identifier that served the call; null when no call was made."
+        },
+        "estimated_cost_usd": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Cost derived from token counters and the config price table, labelled estimated; null when no call was made."
+        }
+      }
+    },
+    "error": {
+      "oneOf": [
+        {
+          "$ref": "error-envelope.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Populated when the pipeline failed; the HTTP status still carries the error class."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "abstained": {
+            "const": true
+          }
+        },
+        "required": ["abstained"]
+      },
+      "then": {
+        "properties": {
+          "answer": {
+            "enum": [
+              null,
+              "The available documents do not contain enough information to answer this question."
+            ]
+          },
+          "citations": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "abstained": {
+            "const": false
+          }
+        },
+        "required": ["abstained"]
+      },
+      "then": {
+        "properties": {
+          "abstain_reason": {
+            "const": null
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "Citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chunk_id", "doc_id", "title", "page", "section", "score", "url"],
+      "description": "One citation. Every citation corresponds to a chunk returned by retrieval for this request.",
+      "x-requirements": ["QRY-06", "QRY-03"],
+      "properties": {
+        "chunk_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Retrieved chunk identifier."
+        },
+        "doc_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source document identifier."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source document title."
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "1-based source page number."
+        },
+        "section": {
+          "type": ["string", "null"],
+          "description": "Section or clause label when known."
+        },
+        "score": {
+          "type": "number",
+          "description": "Retrieval similarity score for the chunk; scale follows the collection metric."
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Source URL."
+        }
+      }
+    },
+    "Guardrails": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input_rail", "output_rail", "rail_version", "blocked", "reason"],
+      "description": "Guardrail decisions for the request. A blocked request never returns an answer.",
+      "x-requirements": ["GRD-01", "GRD-02", "GRD-05"],
+      "properties": {
+        "input_rail": {
+          "type": "string",
+          "enum": ["passed", "blocked", "skipped", "failed"],
+          "description": "Input rail outcome before retrieval."
+        },
+        "output_rail": {
+          "type": "string",
+          "enum": ["passed", "blocked", "skipped", "failed"],
+          "description": "Output rail outcome after generation."
+        },
+        "rail_version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Version-controlled rail configuration identifier."
+        },
+        "blocked": {
+          "type": "boolean",
+          "description": "True when either rail blocked the request or replaced output with an abstention."
+        },
+        "reason": {
+          "type": ["string", "null"],
+          "description": "Rail reason code or message when blocked; null otherwise."
+        }
+      }
+    }
+  }
+}

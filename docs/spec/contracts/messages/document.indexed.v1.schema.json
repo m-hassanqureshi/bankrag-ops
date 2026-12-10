@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bank-rag-ops.local/contracts/messages/document.indexed.v1.schema.json",
+  "title": "DocumentIndexedV1",
+  "description": "Outcome event published by a worker after a document is chunked, embedded and upserted into Qdrant. Consumed by the ingestion API to advance job counts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "job_id",
+    "request_id",
+    "doc_id",
+    "chunks_indexed",
+    "duplicates_skipped",
+    "embedding_version",
+    "config_id",
+    "duration_ms"
+  ],
+  "x-requirements": ["ARCH-09", "ING-04", "ING-06", "ING-09", "ARCH-02", "MON-08"],
+  "properties": {
+    "schema_version": {
+      "const": "v1",
+      "description": "Message schema version."
+    },
+    "job_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Ingestion job the document belongs to."
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Request ID of the originating API call."
+    },
+    "doc_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Document that finished indexing."
+    },
+    "chunks_indexed": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Chunks written or updated by this delivery."
+    },
+    "duplicates_skipped": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Chunks already present with the same content_hash and therefore not rewritten."
+    },
+    "embedding_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Embedding artefact used; must match the collection and query-time version."
+    },
+    "config_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Configuration that produced the chunks."
+    },
+    "duration_ms": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Worker processing duration for the document."
+    }
+  }
+}
