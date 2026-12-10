@@ -136,6 +136,7 @@ def process_document(
 
         stage = "embed"
         stage_started = time.perf_counter()
+        indexer.ensure_collection()
         existing = indexer.existing_content_hashes(doc_id)
         pending = [
             chunk
