@@ -144,3 +144,20 @@ mock model never refuses. Reported as a defect, not hidden.
 3. Remove host port publishing in the `loadtest` profile, then run the 1/2/4 replica sweep.
 4. Start the cluster profile and record FT-01 and FT-02 behaviour.
 5. Fix the input rail false positive and the ingestion counter.
+
+
+## 10. Late additions, 15:30 to 18:00
+
+| Item | Result | Evidence |
+|---|---|---|
+| Qdrant 3-node cluster | formed; peer count 3; collection with shard_number 2 and replication_factor 2 | infra/qdrant/docker-compose.cluster.yml, 	ests/fault_tolerance/results/FT-02.md |
+| Qdrant node failure | search and upsert kept working; collection creation blocked until quorum returned; shard marked Dead then recovered; all 220 points present after node 3 returned | FT-02.md |
+| Gateway rate limit | token bucket, 429 with Retry-After after burst, disabled by default | 	ests/unit/test_gateway_rate_limit.py, live check 6 x 200 then 429 with 4, 2, 1 |
+| End to end smoke | 10 of 10 checks pass | scripts/smoke_check.py, make smoke |
+| Validation errors | FastAPI 422 mapped to the project error envelope | services/gateway/app/main.py |
+| Chunk size experiment | 256 and 512 index and evaluate; 1024 fails because it exceeds the 512 token model window | docs/plan/experiments.md section 7 |
+| Top-k experiment | 3, 5 and 10 all hit the expected doc and page on four questions; no ranking possible at this sample size | same |
+
+Cluster caveat: three nodes on one host demonstrate consensus and replication behaviour, not
+host-level failure isolation. The first simultaneous start failed with a Raft leader election loop;
+starting node 1 first and adding joiners worked. That sequence is documented in the cluster README.

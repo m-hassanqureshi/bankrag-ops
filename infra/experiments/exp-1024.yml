@@ -1,0 +1,15 @@
+# Experiment override: chunk size 1024, overlap 10 percent, own collection.
+# Usage: docker compose -f docker-compose.yml -f infra/experiments/exp-1024.yml up -d ingestion retrieval gateway
+
+services:
+  ingestion:
+    environment:
+      INGESTION_CHUNK_SIZE: "1024"
+      INGESTION_CHUNK_OVERLAP: "0.1"
+      QDRANT_COLLECTION: chunks_1024
+  retrieval:
+    environment:
+      QDRANT_COLLECTION: chunks_1024
+  gateway:
+    environment:
+      QDRANT_COLLECTION: chunks_1024
