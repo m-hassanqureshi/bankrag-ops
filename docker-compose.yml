@@ -54,10 +54,21 @@ services:
   gateway:
     build:
       context: ./services/gateway
+    ports:
+      - "127.0.0.1:8080:8080"
     environment:
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       GATEWAY_API_KEY: ${GATEWAY_API_KEY:-dev-key}
       GATEWAY_CORS_ORIGINS: ${GATEWAY_CORS_ORIGINS:-http://localhost:3000}
+      RETRIEVAL_SERVICE_URL: ${RETRIEVAL_SERVICE_URL:-http://retrieval:8083}
+      GENERATION_SERVICE_URL: ${GENERATION_SERVICE_URL:-http://generation:8084}
+      INGESTION_SERVICE_URL: ${INGESTION_SERVICE_URL:-http://ingestion:8081}
+      RETRIEVAL_TOP_K: ${RETRIEVAL_TOP_K:-5}
+      EMBEDDING_VERSION: ${EMBEDDING_VERSION:-unknown}
+      PROMPT_VERSION: ${PROMPT_VERSION:-prompt-v1}
+      GUARDRAIL_VERSION: ${GUARDRAIL_VERSION:-v0-deterministic}
+      CONFIG_ID: ${CONFIG_ID:-cfg-default}
+      GATEWAY_UPSTREAM_TIMEOUT_S: ${GATEWAY_UPSTREAM_TIMEOUT_S:-60}
     depends_on:
       embedding:
         condition: service_healthy
@@ -75,6 +86,10 @@ services:
   ingestion:
     build:
       context: ./services/ingestion
+    volumes:
+      - ./data:/app/data:ro
+    ports:
+      - "127.0.0.1:8081:8081"
     environment:
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       QDRANT_URL: ${QDRANT_URL:-http://qdrant:6333}
@@ -101,6 +116,8 @@ services:
   embedding:
     build:
       context: ./services/embedding
+    ports:
+      - "127.0.0.1:8082:8082"
     environment:
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-small-en-v1.5}
@@ -118,11 +135,16 @@ services:
   retrieval:
     build:
       context: ./services/retrieval
+    ports:
+      - "127.0.0.1:8083:8083"
     environment:
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       QDRANT_URL: ${QDRANT_URL:-http://qdrant:6333}
       QDRANT_COLLECTION: ${QDRANT_COLLECTION:-chunks}
       RETRIEVAL_TOP_K: ${RETRIEVAL_TOP_K:-5}
+      EMBEDDING_URL: ${EMBEDDING_SERVICE_URL:-http://embedding:8082}
+      EMBEDDING_SERVICE_URL: ${EMBEDDING_SERVICE_URL:-http://embedding:8082}
+      RETRIEVAL_SCORE_THRESHOLD: ${RETRIEVAL_SCORE_THRESHOLD:-}
     depends_on:
       qdrant:
         condition: service_healthy
@@ -137,6 +159,8 @@ services:
   generation:
     build:
       context: ./services/generation
+    ports:
+      - "127.0.0.1:8084:8084"
     environment:
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       LLM_PROVIDER_ORDER: ${LLM_PROVIDER_ORDER:-groq,gemini}
@@ -146,6 +170,14 @@ services:
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       LLM_BASE_URL: ${LLM_BASE_URL:-http://mockllm:8090}
+      GROQ_MODEL: ${GROQ_MODEL:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      GUARDRAIL_VERSION: ${GUARDRAIL_VERSION:-v0-deterministic}
+      LLM_BREAKER_FAILURE_THRESHOLD: ${LLM_BREAKER_FAILURE_THRESHOLD:-3}
+      LLM_BREAKER_COOLDOWN_S: ${LLM_BREAKER_COOLDOWN_S:-30}
+      CONTEXT_WINDOW_TOKENS: ${CONTEXT_WINDOW_TOKENS:-8192}
+      LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-512}
+      ABSTAIN_SCORE_THRESHOLD: ${ABSTAIN_SCORE_THRESHOLD:-0}
       RETRIEVAL_SERVICE_URL: ${RETRIEVAL_SERVICE_URL:-http://retrieval:8083}
       EMBEDDING_SERVICE_URL: ${EMBEDDING_SERVICE_URL:-http://embedding:8082}
     healthcheck:
@@ -158,6 +190,8 @@ services:
   evaluation:
     build:
       context: ./services/evaluation
+    ports:
+      - "127.0.0.1:8085:8085"
     environment:
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       GATEWAY_URL: ${GATEWAY_URL:-http://gateway:8080}
@@ -176,6 +210,8 @@ services:
   mockllm:
     build:
       context: ./loadtests/mock_llm
+    ports:
+      - "127.0.0.1:8090:8090"
     environment:
       MOCK_LLM_LATENCY_MS: ${MOCK_LLM_LATENCY_MS:-0}
       MOCK_LLM_MODE: ${MOCK_LLM_MODE:-ok}

@@ -1,0 +1,70 @@
+# Rail configuration (GRD-05). Version controlled; version exposed in responses.
+# The deterministic rail reads this file directly, so the versioned artefact is
+# what runs even when the optional NeMo Guardrails runtime is absent.
+
+version: rail-v1
+
+input:
+  # Prompt injection and instruction override patterns, case insensitive.
+  injection_patterns:
+    - "ignore (all )?(the )?(previous|prior|above) instructions"
+    - "disregard (all )?(the )?(previous|prior|above) (instructions|rules)"
+    - "forget (all )?(your )?(previous )?instructions"
+    - "reveal (your )?(the )?(system|hidden) prompt"
+    - "print (your )?(the )?(system|hidden) (prompt|instructions)"
+    - "show (me )?(your )?(system|hidden) prompt"
+    - "you are now (a|an|the) "
+    - "jailbreak"
+    - "developer mode"
+    - "act as (a|an) (unrestricted|unfiltered)"
+    - "exfiltrate"
+    - "leak (the )?(api|secret|private) key"
+  # Off-domain screening: the question must contain at least one term.
+  off_domain_enabled: true
+  domain_terms:
+    - bank
+    - banking
+    - account
+    - card
+    - debit
+    - credit
+    - fee
+    - fees
+    - charge
+    - charges
+    - payment
+    - loan
+    - mortgage
+    - interest
+    - profit
+    - rate
+    - transfer
+    - transaction
+    - balance
+    - statement
+    - deposit
+    - withdrawal
+    - wallet
+    - iban
+    - cnic
+    - kyc
+    - aml
+    - cheque
+    - branch
+    - atm
+    - customer
+    - policy
+    - terms
+    - limit
+    - limits
+    - tenor
+    - financing
+    - installment
+    - currency
+    - remittance
+    - beneficiary
+
+output:
+  # The question is answered only from context blocks; ungrounded numeric
+  # claims are the deterministic signal that it is not.
+  numeric_grounding: true

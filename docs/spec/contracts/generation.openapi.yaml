@@ -246,7 +246,7 @@ components:
           description: True when the service declined to answer.
         abstain_reason:
           type: [string, 'null']
-          enum: [NO_CONTEXT, LOW_SCORE, OUT_OF_SCOPE, RAIL_BLOCK, PROVIDER_UNAVAILABLE, 'null']
+          enum: [NO_CONTEXT, LOW_SCORE, OUT_OF_SCOPE, RAIL_BLOCK, PROVIDER_UNAVAILABLE, null]
           description: Reason code when abstained is true; null otherwise.
         citations:
           type: array
@@ -329,9 +329,10 @@ components:
           description: closed means calls flow; open means skipped; half_open means a single probe call.
     HealthResponse:
       type: object
-      additionalProperties: false
+      additionalProperties: true
       required: [service, status, version, dependencies]
       x-requirements: [ARCH-08, REL-03, GRD-04]
+      description: Readiness body. Extra diagnostic fields are allowed so services can report mode, provider order and uptime without breaking validation.
       properties:
         service:
           type: string

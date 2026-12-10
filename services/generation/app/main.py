@@ -146,13 +146,14 @@ def create_app(
     settings: Settings | None = None,
     providers: list[Provider] | None = None,
     rail_engine: RailEngine | None = None,
+    redactor: Redactor | None = None,
     clock: Callable[[], float] = time.perf_counter,
 ) -> FastAPI:
     settings = settings or Settings.from_env()
     counter = TokenCounter()
     prompt_builder = PromptBuilder(settings.prompt_version, counter)
     rails = rail_engine or RailEngine(settings)
-    redactor = Redactor(settings.redaction_version)
+    redactor = redactor or Redactor(settings.redaction_version)
     chain = ProviderChain(
         providers=providers if providers is not None else build_providers(settings),
         settings=settings,
@@ -164,6 +165,11 @@ def create_app(
 
     app = FastAPI(title=SERVICE, version=settings.app_version)
 
+    for status in chain.statuses():
+        CIRCUIT.labels(status["name"]).set(
+            CIRCUIT_VALUES.get(status["circuit_state"], 2)
+        )
+
     @app.middleware("http")
     async def _observe(request: Request, call_next):
         started = time.perf_counter()
@@ -171,6 +177,10 @@ def create_app(
         path = request.url.path
         REQUESTS.labels(SERVICE, path, str(response.status_code)).inc()
         DURATION.labels(SERVICE, path).observe(time.perf_counter() - started)
+        for status in chain.statuses():
+            CIRCUIT.labels(status["name"]).set(
+                CIRCUIT_VALUES.get(status["circuit_state"], 2)
+            )
         return response
 
     def _guardrails(
