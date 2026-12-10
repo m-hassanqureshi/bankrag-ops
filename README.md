@@ -5,28 +5,68 @@ conditions, schedules of charges, wallet and fintech terms. Two pipelines share 
 an offline ingestion pipeline fed by RabbitMQ, and an online query pipeline with citations,
 abstention and NeMo Guardrails.
 
-Status: Phase 5 skeleton. Services answer `/health` and `/metrics`; no retrieval or generation logic
-yet. Milestones and tasks: `docs/plan/milestones.md`.
+Status: working slice on the real corpus, mock LLM by default. Ingestion, retrieval, generation with
+citations and abstention, evaluation runner, metrics, logs, dashboards and a 3-node Qdrant profile all
+run. Answer quality is unmeasured because no provider key was supplied; see
+`docs/report/technical-report.md` section 8. Milestones and tasks: `docs/plan/milestones.md`.
 
-## Quickstart
+## Quickstart, first run
 
 ```bash
-cp .env.example .env      # fill secrets, leave placeholders otherwise
+cp .env.example .env                  # set GATEWAY_API_KEY and GRAFANA_ADMIN_PASSWORD
 docker compose up --build -d
-docker compose ps
-curl -s localhost:8080/health
+docker compose ps                     # wait until every service is healthy
+
+python scripts/download_dataset.py    # fetch the six documents, verify SHA-256
+python scripts/ingest_manifest.py --api-key "$GATEWAY_API_KEY"
+python scripts/smoke_check.py --api-key "$GATEWAY_API_KEY"
 ```
 
-Grafana runs on http://localhost:3000 (admin user from `.env`). Qdrant is bound to 127.0.0.1:6333,
-RabbitMQ management to 127.0.0.1:15672. Only the gateway enters through nginx and Grafana is exposed
-publicly; everything else stays on the internal network.
+The corpus is not committed. The manifest with URLs and hashes is: `data/manifest.csv`.
+After ingestion, Qdrant holds about 623 chunks and the smoke check ends with `10 checks, 0 failed`.
 
-Local unit tests:
+Grafana runs on http://localhost:3000 (admin user from `.env`). Qdrant is bound to 127.0.0.1:6333,
+RabbitMQ management to 127.0.0.1:15672, nginx on port 80, and each service is published on
+127.0.0.1:8080 to 8090 for local use. Only nginx and Grafana are reachable on all interfaces.
+
+## Query example
+
+```bash
+curl -s -X POST http://localhost:8080/v1/query \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: $GATEWAY_API_KEY" \
+  -d '{"question":"What is the charge for a duplicate account statement?"}'
+```
+
+The response carries `answer`, `citations` with doc_id, title, page and section, `abstained`,
+`guardrails`, `timings` and `tokens`.
+
+## Switching to a real provider
+
+The default `docker compose` profile points the generation service at the mock LLM
+(`LLM_BASE_URL=http://mockllm:8090`). To use Groq or Gemini, set the keys and models in `.env`, set
+`LLM_BASE_URL=` empty, and re-run `docker compose up -d generation gateway`. The provider chain,
+timeouts, retries and circuit breaker are in `docs/adr/ADR-0005-llm-provider-failover.md`.
+
+
+Local unit tests, with pip or with uv:
 
 ```bash
 python -m pip install -r requirements-dev.txt
 python -m pytest tests/unit -q
+
+uv run --with pytest --with fastapi --with httpx --with prometheus-client --with pyyaml pytest tests/unit -q
 ```
+
+## Evidence by graded dimension
+
+| Dimension | File |
+|---|---|
+| Reliability, 7 fault scenarios | `tests/fault_tolerance/results/` (FT-01 to FT-07, README status table) |
+| Scalability | `loadtests/results/summary.csv`, `docs/report/technical-report.md` section 4 |
+| Observability | `docs/spec/observability.md`, Grafana at localhost:3000, `checks.md` MON rows |
+| Quality | `services/evaluation/results/`, `docs/plan/experiments.md` section 7 |
+| Reproducibility | `scripts/download_dataset.py`, `scripts/ingest_manifest.py`, `scripts/smoke_check.py`, `checks.md` |
 
 ## Layout
 
