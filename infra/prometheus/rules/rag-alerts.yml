@@ -2,17 +2,17 @@ groups:
   - name: rag
     rules:
       - alert: RagHighLatencyP95
-        expr: histogram_quantile(0.95, sum by (le) (rate(rag_service_request_duration_seconds_bucket[5m]))) > 5
+        expr: histogram_quantile(0.95, sum by (le) (rate(rag_service_request_duration_seconds_bucket[5m]))) > 1.5
         for: 10m
         labels: { severity: warning }
         annotations:
-          summary: "P95 latency above the provisional ceiling (TBD by measurement)"
+          summary: "P95 latency above 1.5 s, about twice the 983 ms measured at 25 users on 2026-12-10"
       - alert: RagHighErrorRate
-        expr: sum(rate(rag_service_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(rag_service_requests_total[5m])), 0.001) > 0.05
+        expr: sum(rate(rag_service_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(rag_service_requests_total[5m])), 0.001) > 0.02
         for: 5m
         labels: { severity: critical }
         annotations:
-          summary: "5xx share above the provisional ceiling (TBD by measurement)"
+          summary: "5xx share above 2 percent; measured runs stayed at zero"
       - alert: RagServiceDown
         expr: up == 0
         for: 2m
