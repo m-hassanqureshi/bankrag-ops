@@ -48,4 +48,4 @@ git tag -a v0.1.0 -m "v0.1.0" && git push origin v0.1.0
 
 ## Commit messages
 
-`type(scope): summary` — types: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `perf`, `ci`.
+`type(scope): summary` - types: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `perf`, `ci`.
