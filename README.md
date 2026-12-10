@@ -24,7 +24,10 @@ python scripts/smoke_check.py --api-key "$GATEWAY_API_KEY"
 ```
 
 The corpus is not committed. The manifest with URLs and hashes is: `data/manifest.csv`.
-After ingestion, Qdrant holds about 623 chunks and the smoke check ends with `10 checks, 0 failed`.
+After ingestion, Qdrant holds about 398 chunks from the five legible documents and the smoke check
+ends with `10 checks, 0 failed`. The sixth manifest document, an SBP guideline copy, has a broken
+text layer and is rejected with a logged reason rather than indexed as glyph noise (see
+`data/raw/SOURCES.md`).
 
 Grafana runs on http://localhost:3000 (admin user from `.env`). Qdrant is bound to 127.0.0.1:6333,
 RabbitMQ management to 127.0.0.1:15672, nginx on port 80, and each service is published on
