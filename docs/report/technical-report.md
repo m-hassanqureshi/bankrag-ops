@@ -168,12 +168,13 @@ of the misses, but the index is now clean and the rejection is logged with a rea
 |---|---|---|
 | Qdrant 3-node cluster | formed; peer count 3; collection with shard_number 2 and replication_factor 2 | infra/qdrant/docker-compose.cluster.yml, 	ests/fault_tolerance/results/FT-02.md |
 | Qdrant node failure | search and upsert kept working; collection creation blocked until quorum returned; shard marked Dead then recovered; all 220 points present after node 3 returned | FT-02.md |
-| Gateway rate limit | token bucket, 429 with Retry-After after burst, disabled by default | 	ests/unit/test_gateway_rate_limit.py, live check 6 x 200 then 429 with 4, 2, 1 |
+| Gateway rate limit | token bucket, 429 with Retry-After after burst, disabled by default | `tests/unit/test_gateway_rate_limit.py`, live check 6 x 200 then 429 with 4, 2, 1 |
 | End to end smoke | 10 of 10 checks pass | scripts/smoke_check.py, make smoke |
 | Validation errors | FastAPI 422 mapped to the project error envelope | services/gateway/app/main.py |
 | Chunk size experiment | 256 and 512 index and evaluate; 1024 fails because it exceeds the 512 token model window | docs/plan/experiments.md section 7 |
-| Top-k experiment | 50 questions: citation hit 0.725 at 3, 0.800 at 5, 0.900 at 10, latency unchanged under mock | \docs/plan/experiments.md\ section 7 |
-| Overlap experiment | 0, 10 and 20 percent produce 616, 623 and 635 chunks; citation hit stays 1.00; latency differences are single-run noise | `docs/plan/experiments.md` section 7 |
+| Top-k experiment | 50 questions: citation hit 0.725 at 3, 0.800 at 5, 0.900 at 10, latency unchanged under mock | `docs/plan/experiments.md` section 7 |
+| Overlap experiment | 50 questions: 0.775 at 0 percent, 0.800 at 10, 0.825 at 20; within noise | same |
+| Entity grounding check | enabled it lifts abstention 0.50 to 0.60 but drops citation hit 0.80 to 0.75 with 3 false abstentions; kept disabled | `docs/plan/experiments.md` section 9 |
 
 Cluster caveat: three nodes on one host demonstrate consensus and replication behaviour, not
 host-level failure isolation. The first simultaneous start failed with a Raft leader election loop;

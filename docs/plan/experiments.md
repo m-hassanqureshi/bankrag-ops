@@ -147,3 +147,22 @@ Findings:
 | Answer correctness against reference text | reference answers exist, judge absent | Ragas or a deterministic exact-match layer |
 | Real provider latency and cost | mock only | repeat top-k 3, 5, 10 with a real model |
 | Full grid of 9 configurations | only five configurations measured | run the remaining overlap and size combinations |
+
+
+## 9. Entity grounding check, 2026-12-10
+
+A deterministic pre-generation check requires proper nouns, quoted phrases and numbers from the
+question to appear in the retrieved chunks. It abstains with OUT_OF_SCOPE when one is missing. Code:
+services/generation/app/grounding.py, unit tests in 	ests/unit/test_grounding.py, flag
+GROUNDING_CHECK_ENABLED, default off.
+
+| Setting | Citation hit | Abstention accuracy | False abstentions | Run |
+|---|---|---|---|---|
+| off (default) | 0.800 | 0.500 | 1 | eval_run-6558f59ea35f.json |
+| on | 0.750 | 0.600 | 3 | eval_run-abf6779e2ca7.json |
+
+Verdict: net negative at this scale. It recovered one unanswerable question (5 of 10 to 6 of 10
+abstentions correct) but suppressed two answerable ones and introduced three false abstentions,
+because valid cross-document questions name banks whose names are absent from the retrieved chunk
+text. Left disabled. A narrower variant, checking only place names and numbers, is the next
+candidate.

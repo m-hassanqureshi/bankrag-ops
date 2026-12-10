@@ -73,6 +73,7 @@ class Settings:
     guardrail_config_path: Path = field(default_factory=lambda: DEFAULT_RAIL_CONFIG)
     numeric_grounding: bool = True
     abstain_score_threshold: float = 0.0
+    grounding_check_enabled: bool = False
     redaction_version: str = "pii-v1"
     app_version: str = "0.0.0"
 
@@ -114,6 +115,7 @@ class Settings:
             ),
             numeric_grounding=_bool("RAIL_NUMERIC_GROUNDING", True),
             abstain_score_threshold=_float("ABSTAIN_SCORE_THRESHOLD", 0.0),
+            grounding_check_enabled=_bool("GROUNDING_CHECK_ENABLED", False),
             redaction_version=_str("PII_PATTERN_VERSION", "pii-v1") or "pii-v1",
             app_version=_str("APP_VERSION", "0.0.0") or "0.0.0",
         )
