@@ -3,8 +3,7 @@
 ## Current state, 2026-12-10 17:30 local
 
 Release candidate `v1.0.0-rc.1` on `main`, CI green. Working end to end slice on the real corpus with
-the mock LLM. 50 question evaluation baseline recorded. Traceability: 32 verified, 40 implemented,
-56 spec-only.
+the mock LLM. 50 question evaluation baseline recorded. Traceability: 52 verified, 20 implemented, 56 spec-only.
 
 ## Verified tonight
 

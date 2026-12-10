@@ -15,29 +15,29 @@ State values on 2026-12-10: `verified` means the evidence exists and the check r
 | ARCH-07 | 3 | docs/spec/architecture.md | T-001, T-045 | CT-01..06, IT-gateway-01 | checks.md | | verified |
 | ARCH-08 | 3 | docs/spec/architecture.md | T-001 | CT-01..06, IT-gateway-01 | tests/integration/test_health_metrics.py | | verified |
 | ARCH-09 | 3 | docs/spec/architecture.md | T-006, T-028 | CT-01..06, IT-gateway-01 | docs/spec/contracts/messages/ | | implemented |
-| ING-01 | 3.1 | docs/spec/architecture.md | T-007 | UT-ingestion, IT-ingestion-01..06, FT-04, FT-05 | tests/unit/test_parser.py | | implemented |
-| ING-02 | 3.1 | docs/spec/architecture.md | T-008 | UT-ingestion, IT-ingestion-01..06, FT-04, FT-05 | tests/unit/test_chunking.py | | implemented |
-| ING-03 | 3.1 | docs/spec/architecture.md | T-009 | UT-ingestion, IT-ingestion-01..06, FT-04, FT-05 | tests/integration/test_ingestion_embedding.py | | implemented |
+| ING-01 | 3.1 | docs/spec/architecture.md | T-007 | UT-ingestion, IT-ingestion-01..06, FT-04, FT-05 | tests/unit/test_parser.py | | verified |
+| ING-02 | 3.1 | docs/spec/architecture.md | T-008 | UT-ingestion, IT-ingestion-01..06, FT-04, FT-05 | tests/unit/test_chunking.py | | verified |
+| ING-03 | 3.1 | docs/spec/architecture.md | T-009 | UT-ingestion, IT-ingestion-01..06, FT-04, FT-05 | tests/integration/test_ingestion_embedding.py | | verified |
 | ING-04 | 3.1 | docs/spec/architecture.md | T-012 | UT-ingestion, IT-ingestion-01..06, FT-04, FT-05 | tests/integration/test_ingestion_qdrant.py | | verified |
-| ING-05 | 3.1 | docs/spec/architecture.md | T-011 | UT-ingestion, IT-ingestion-01..06, FT-04, FT-05 | tests/fault_tolerance/test_online_during_ingestion.md | | implemented |
+| ING-05 | 3.1 | docs/spec/architecture.md | T-011 | UT-ingestion, IT-ingestion-01..06, FT-04, FT-05 | tests/fault_tolerance/test_online_during_ingestion.md | | verified |
 | ING-06 | 3.1 | docs/spec/architecture.md | T-011 | UT-ingestion, IT-ingestion-01..06, FT-04, FT-05 | tests/unit/test_dedup.py | | verified |
-| ING-07 | 3.1 | docs/spec/architecture.md | T-013 | UT-ingestion, IT-ingestion-01..06, FT-04, FT-05 | tests/fault_tolerance/test_invalid_document.md | | implemented |
-| ING-08 | 3.1 | docs/spec/architecture.md | T-010 | UT-ingestion, IT-ingestion-01..06, FT-04, FT-05 | docs/spec/contracts/ingestion.openapi.yaml | | implemented |
-| ING-09 | 3.1 | docs/spec/architecture.md | T-006, T-011 | UT-ingestion, IT-ingestion-01..06, FT-04, FT-05 | tests/integration/test_rabbitmq_pipeline.py | | implemented |
+| ING-07 | 3.1 | docs/spec/architecture.md | T-013 | UT-ingestion, IT-ingestion-01..06, FT-04, FT-05 | tests/fault_tolerance/test_invalid_document.md | | verified |
+| ING-08 | 3.1 | docs/spec/architecture.md | T-010 | UT-ingestion, IT-ingestion-01..06, FT-04, FT-05 | docs/spec/contracts/ingestion.openapi.yaml | | verified |
+| ING-09 | 3.1 | docs/spec/architecture.md | T-006, T-011 | UT-ingestion, IT-ingestion-01..06, FT-04, FT-05 | tests/integration/test_rabbitmq_pipeline.py | | verified |
 | ING-10 | 3.1 | docs/spec/architecture.md | T-013 | UT-ingestion, IT-ingestion-01..06, FT-04, FT-05 | tests/fault_tolerance/test_poison_message.md | | implemented |
 | ING-11 | 3.1 | docs/spec/architecture.md | T-013 | UT-ingestion, IT-ingestion-01..06, FT-04, FT-05 | tests/unit/test_manifest_guard.py | | verified |
-| ING-12 | 3.1 | docs/spec/architecture.md | T-053 | UT-ingestion, IT-ingestion-01..06, FT-04, FT-05 | tests/unit/test_pii_redaction.py | | implemented |
-| ING-13 | 3.1 | docs/spec/architecture.md | T-054 | UT-ingestion, IT-ingestion-01..06, FT-04, FT-05 | tests/integration/test_document_lifecycle.py | | implemented |
+| ING-12 | 3.1 | docs/spec/architecture.md | T-053 | UT-ingestion, IT-ingestion-01..06, FT-04, FT-05 | tests/unit/test_pii_redaction.py | | verified |
+| ING-13 | 3.1 | docs/spec/architecture.md | T-054 | UT-ingestion, IT-ingestion-01..06, FT-04, FT-05 | tests/integration/test_document_lifecycle.py | | verified |
 | QRY-01 | 3.2 | docs/spec/architecture.md | T-016 | UT-generation, IT-generation-01..03, IT-gateway-01..02 | docs/spec/contracts/gateway.openapi.yaml | | verified |
-| QRY-02 | 3.2 | docs/spec/architecture.md | T-009 | UT-generation, IT-generation-01..03, IT-gateway-01..02 | tests/integration/test_embedding_parity.py | | implemented |
-| QRY-03 | 3.2 | docs/spec/architecture.md | T-015 | UT-generation, IT-generation-01..03, IT-gateway-01..02 | tests/integration/test_retrieval.py | | implemented |
-| QRY-04 | 3.2 | docs/spec/architecture.md | T-017 | UT-generation, IT-generation-01..03, IT-gateway-01..02 | tests/unit/test_prompt_builder.py | | implemented |
-| QRY-05 | 3.2 | docs/spec/architecture.md | T-016, T-018 | UT-generation, IT-generation-01..03, IT-gateway-01..02 | tests/fault_tolerance/test_llm_unavailable.md | | implemented |
+| QRY-02 | 3.2 | docs/spec/architecture.md | T-009 | UT-generation, IT-generation-01..03, IT-gateway-01..02 | tests/integration/test_embedding_parity.py | | verified |
+| QRY-03 | 3.2 | docs/spec/architecture.md | T-015 | UT-generation, IT-generation-01..03, IT-gateway-01..02 | tests/integration/test_retrieval.py | | verified |
+| QRY-04 | 3.2 | docs/spec/architecture.md | T-017 | UT-generation, IT-generation-01..03, IT-gateway-01..02 | tests/unit/test_prompt_builder.py | | verified |
+| QRY-05 | 3.2 | docs/spec/architecture.md | T-016, T-018 | UT-generation, IT-generation-01..03, IT-gateway-01..02 | tests/fault_tolerance/test_llm_unavailable.md | | verified |
 | QRY-06 | 3.2 | docs/spec/architecture.md | T-019 | UT-generation, IT-generation-01..03, IT-gateway-01..02 | tests/integration/test_citations.py | | verified |
 | QRY-07 | 3.2 | docs/spec/architecture.md | T-020 | UT-generation, IT-generation-01..03, IT-gateway-01..02 | tests/integration/test_abstention.py | | verified |
 | QRY-08 | 3.2 | docs/spec/architecture.md | T-024 | UT-generation, IT-generation-01..03, IT-gateway-01..02 | docs/spec/observability.md | | spec'd |
 | QRY-09 | 3.2 | docs/spec/architecture.md | T-039 | UT-generation, IT-generation-01..03, IT-gateway-01..02 | loadtests/results/scale_r4_u50.csv | | spec'd |
-| QRY-10 | 3.2, 7.2 | docs/spec/architecture.md | T-017 | UT-generation, IT-generation-01..03, IT-gateway-01..02 | tests/unit/test_context_budget.py | | implemented |
+| QRY-10 | 3.2, 7.2 | docs/spec/architecture.md | T-017 | UT-generation, IT-generation-01..03, IT-gateway-01..02 | tests/unit/test_context_budget.py | | verified |
 | QRY-11 | 3.2, 7.2 | docs/spec/architecture.md | T-035 | UT-generation, IT-generation-01..03, IT-gateway-01..02 | services/evaluation/results/eval_query_expansion.json | | spec'd |
 | DATA-01 | 4 | docs/spec/contracts/manifest-row.schema.json | T-004 | EV-01, EX-08, quota check | data/manifest.csv | | implemented |
 | DATA-02 | 4 | docs/spec/contracts/manifest-row.schema.json | T-004, T-031 | EV-01, EX-08, quota check | data/manifest.csv | | implemented |
@@ -80,7 +80,7 @@ State values on 2026-12-10: `verified` means the evidence exists and the check r
 | LOG-06 | 6.1 | docs/spec/observability.md | T-025 | CT-04, IT-gateway-01 | infra/prometheus/rules/ | | spec'd |
 | EVAL-01 | 7 | docs/spec/contracts/evaluation.openapi.yaml | T-032 | EV-01..05 | services/evaluation/results/eval_baseline.json | | verified |
 | EVAL-02 | 7 | docs/spec/contracts/evaluation.openapi.yaml | T-036 | EV-01..05 | services/evaluation/results/eval_baseline.json | | spec'd |
-| EVAL-03 | 7 | docs/spec/contracts/evaluation.openapi.yaml | T-036 | EV-01..05 | docs/evidence/latency-percentiles.csv | | implemented |
+| EVAL-03 | 7 | docs/spec/contracts/evaluation.openapi.yaml | T-036 | EV-01..05 | docs/evidence/latency-percentiles.csv | | verified |
 | EVAL-04 | 7.1 | docs/spec/contracts/evaluation.openapi.yaml | T-034 | EV-01..05 | services/evaluation/results/abstention.json | | verified |
 | EVAL-05 | 7 | docs/spec/contracts/evaluation.openapi.yaml | T-032 | EV-01..05 | services/evaluation/results/*.json | | spec'd |
 | EVAL-06 | 7 | docs/spec/contracts/evaluation.openapi.yaml | T-032 | EV-01..05 | Makefile, .github/workflows/ | | spec'd |
@@ -117,11 +117,11 @@ State values on 2026-12-10: `verified` means the evidence exists and the check r
 | SUB-09 | 10 | docs/spec/deployment.md | T-046 | clean checkout rehearsal, compose up check | docs/evidence/aws-budget-alert.md | | verified |
 | SUB-10 | 10 | docs/spec/deployment.md | T-049 | clean checkout rehearsal, compose up check | docs/spec/architecture.md, docs/report/figures/architecture.svg | | spec'd |
 | SUB-11 | 10 | docs/spec/deployment.md | T-002, T-052 | clean checkout rehearsal, compose up check | docs/spec/conventions.md | | verified |
-| GRD-01 | 3.2 | docs/spec/architecture.md | T-021 | UT-generation, FT-09, EX-05, EX-06 | services/generation/rails/ | | implemented |
-| GRD-02 | 3.2 | docs/spec/architecture.md | T-021 | UT-generation, FT-09, EX-05, EX-06 | tests/integration/test_output_rail.py | | implemented |
-| GRD-03 | 3.2 | docs/spec/architecture.md | T-030 | UT-generation, FT-09, EX-05, EX-06 | infra/grafana/dashboards/rag-guardrails.json | | implemented |
-| GRD-04 | 3.2 | docs/spec/architecture.md | T-021, T-042 | UT-generation, FT-09, EX-05, EX-06 | tests/fault_tolerance/test_guardrail_down.md | | implemented |
-| GRD-05 | 3.2 | docs/spec/architecture.md | T-021 | UT-generation, FT-09, EX-05, EX-06 | services/generation/rails/config.yml | | implemented |
+| GRD-01 | 3.2 | docs/spec/architecture.md | T-021 | UT-generation, FT-09, EX-05, EX-06 | services/generation/rails/ | | verified |
+| GRD-02 | 3.2 | docs/spec/architecture.md | T-021 | UT-generation, FT-09, EX-05, EX-06 | tests/integration/test_output_rail.py | | verified |
+| GRD-03 | 3.2 | docs/spec/architecture.md | T-030 | UT-generation, FT-09, EX-05, EX-06 | infra/grafana/dashboards/rag-guardrails.json | | verified |
+| GRD-04 | 3.2 | docs/spec/architecture.md | T-021, T-042 | UT-generation, FT-09, EX-05, EX-06 | tests/fault_tolerance/test_guardrail_down.md | | verified |
+| GRD-05 | 3.2 | docs/spec/architecture.md | T-021 | UT-generation, FT-09, EX-05, EX-06 | services/generation/rails/config.yml | | verified |
 | GRD-06 | 3.2 | docs/spec/architecture.md | T-021 | UT-generation, FT-09, EX-05, EX-06 | tests/unit/test_egress_redaction.py | | verified |
 | FE-01 | 10 | docs/spec/deployment.md | T-023 | browser checks, IT-gateway-02 | docs/spec/deployment.md | | implemented |
 | FE-02 | 10 | docs/spec/deployment.md | T-023 | browser checks, IT-gateway-02 | .env.example | | implemented |
