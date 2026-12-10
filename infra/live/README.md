@@ -1,7 +1,8 @@
 # Live Deployment Runbook
 
-Status: written and reviewed, NOT executed. No AWS or Vercel credentials were available tonight, so
-every step below is a procedure, not evidence. Treat it as ready to run, not as verified.
+Status: executed on 2026-12-10 for the EC2 instance, Docker Compose stack, real provider and TLS.
+Vercel was not executed. See `docs/evidence/live-deployment.md` for measured results. The instance
+runs at `15.206.148.100.nip.io` and the stack serves HTTPS on 443.
 
 Target: one EC2 instance, Docker Compose, public nginx and Grafana only. ADR-0011 records the choice.
 

@@ -5,7 +5,7 @@ executed and its result observed, not assumed. Full narrative: `docs/report/tech
 
 | Requirement | Check | Verdict | Evidence |
 |---|---|---|---|
-| ARCH-07 | `docker compose up --build -d` all services healthy | pass | 13 containers healthy, `docker compose ps` at 14:50 |
+| ARCH-07 | `docker compose up --build -d` all services healthy | pass | 16 containers healthy on the live host, `docker compose ps` at 17:30 |
 | ARCH-08 | `/health` and `/metrics` on every service | pass | curl each published port, 200 |
 | ARCH-06 | `.env` untracked, no secret in git | pass | working tree clean of secrets, env guard active |
 | ARCH-02 | embedding parity, same model for index and query | pass | `tests/integration/test_embedding_parity.py` |
@@ -22,11 +22,13 @@ executed and its result observed, not assumed. Full narrative: `docs/report/tech
 | GRD-06 | egress redaction | pass | `tests/unit/test_egress_redaction.py` |
 | EVAL-01 | automated evaluation run | pass | `services/evaluation/results/eval_run-2ac50b9990a4.json` |
 | EVAL-04 | abstention scored per category | pass | smoke run summary, 2 items, 1 correct |
-| EVAL-02 | Ragas metrics | not run | no judge provider, values null by design |
+| EVAL-02 | Ragas metrics | partial | 7 of 32 answerable judged before the free judge quota ran out; means in `docs/evidence/eval-ragas-partial.md` |
 | MON-05 | alert rules load and thresholds calibrated | pass | Prometheus rules health ok, latency 1.5 s and error 2 percent set from measured runs |
-| MON-01 | metrics scraped | pass | 8 Prometheus targets, all up |
-| MON-03 | five provisioned dashboards load | pass | provisioning log, docs/evidence/dashboards.md |
-| MON-09 | container metrics from cAdvisor | pass | 8 Prometheus targets up, container_cpu series present |
+| MON-01 | metrics scraped | pass | 9 Prometheus targets, all up including rabbitmq-exporter |
+| MON-03 | six provisioned dashboards load | pass | Grafana API reports 6 dashboards, all queries checked against the Prometheus catalogue |
+| MON-09 | container metrics from cAdvisor | pass | cAdvisor v0.55.1, 9 targets up, container_cpu and memory series carry container names |
+| MON-08 | ingestion queue depth exposed and alerted | pass | `rabbitmq_queue_messages_ready` scraped, two panels added, `RagQueueBacklog` above 10 for 5m; 6-document replay drained in 83.8 s |
+| SCALE-14 | only gateway HTTPS and Grafana public | pass | `https://15.206.148.100.nip.io` 200, Grafana at `/grafana/` returns 302 to login, internal ports bound to 127.0.0.1 |
 | LOG-01 | structured JSON logs with request id | pass | `docker compose logs ingestion` |
 | SCALE-07 | monitoring stack independent | pass | Grafana 200 at localhost:3000 |
 | SUB-01 | end to end smoke | pass | python scripts/smoke_check.py 10 of 10 checks pass |
