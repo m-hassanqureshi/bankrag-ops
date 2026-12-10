@@ -1,0 +1,20 @@
+# TLS override. Requires:
+#   - TLS_HOST in .env, for example 15.206.148.100.nip.io
+#   - infra/nginx/nginx.tls.conf rendered from nginx.tls.conf.template
+#   - a certificate at /etc/letsencrypt/live/$TLS_HOST
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.real.yml -f docker-compose.tls.yml up -d nginx grafana
+
+services:
+  nginx:
+    volumes:
+      - ./infra/nginx/nginx.tls.conf:/etc/nginx/nginx.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    ports:
+      - "443:443"
+
+  grafana:
+    environment:
+      GF_SERVER_ROOT_URL: https://${TLS_HOST}/grafana/
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
