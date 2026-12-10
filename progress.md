@@ -9,7 +9,7 @@ the mock LLM. 50 question evaluation baseline recorded. Traceability: 52 verifie
 
 | Item | Evidence |
 |---|---|
-| 13 containers healthy | `docker compose ps`, `checks.md` |
+| 15 containers healthy, including cAdvisor | `docker compose ps`, `checks.md` |
 | 5 legible documents, 398 chunks | `data/manifest.csv`, `data/raw/SOURCES.md` |
 | Unreadable SBP copy rejected with a reason | SBP ratio 0.086, job failed UNPARSEABLE_DOCUMENT |
 | Query with citations | report section 3 |
