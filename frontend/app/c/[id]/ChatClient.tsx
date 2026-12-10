@@ -401,12 +401,14 @@ export default function ChatClient({ chatId, user, initialChat }: Props) {
         <div className="messages">
           {isEmpty ? (
             <div className="empty-state">
-              <span className="empty-mark"><Sparkle size={22} weight="fill" /></span>
-              <h2>Ask the documents,<br />not the internet.</h2>
-              <p className="empty-copy">
-                Every answer is drawn from the indexed policy text, with the page it came from.
-                When the text does not support an answer, the service says so instead of guessing.
-              </p>
+              <div className="empty-intro">
+                <span className="empty-mark"><Sparkle size={22} weight="fill" /></span>
+                <h2>Ask the documents,<br />not the internet.</h2>
+                <p className="empty-copy">
+                  Every answer is drawn from the indexed policy text, with the page it came from.
+                  When the text does not support an answer, the service says so instead of guessing.
+                </p>
+              </div>
               <div className="suggestions">
                 {suggestions.map((suggestion) => (
                   <button key={suggestion.text} onClick={() => send(suggestion.text)}>
