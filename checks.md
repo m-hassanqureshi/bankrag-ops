@@ -17,6 +17,7 @@ executed and its result observed, not assumed. Full narrative: `docs/report/tech
 | QRY-06 | citations map to retrieved chunks | pass | `tests/integration/test_citations.py` |
 | QRY-07 | abstention on missing evidence | pass | unknown bank filter returns `NO_CONTEXT`, no citations (FT-07) |
 | REL-03 | provider unavailable handled | pass | mock provider stopped, typed `PROVIDER_UNAVAILABLE`, HTTP 502 (FT-03) |
+| Multi-model fallback | quota or bad model switches to next model | pass | invalid first Groq model skipped, qwen answered with 5 citations in 242 ms; six providers listed in `/v1/providers` |
 | REL-05 | duplicate prevention under fault test | pass | FT-05 |
 | REL-06 | rate limiting and load behaviour | pass | token bucket returns 429 with Retry-After after burst, 10 to 100 user runs recorded (FT-06) |
 | GRD-06 | egress redaction | pass | `tests/unit/test_egress_redaction.py` |
