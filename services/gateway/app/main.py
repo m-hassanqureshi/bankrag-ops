@@ -175,6 +175,57 @@ async def query(body: QueryRequest, request: Request) -> Response:
     if body.stream:
         return error(422, "STREAMING_NOT_IMPLEMENTED", "validation", "streaming is not implemented in M2", request_id)
 
+    intent_started = time.perf_counter()
+    intent = "policy"
+    try:
+        async with httpx.AsyncClient(timeout=min(UPSTREAM_TIMEOUT, 15.0)) as client:
+            classified = await client.post(
+                f"{GENERATION_URL}/v1/intent", json={"question": body.question}
+            )
+        if classified.status_code < 400:
+            intent = str(classified.json().get("intent") or "policy")
+    except Exception:  # noqa: BLE001 - routing failure must not block the answer
+        intent = "policy"
+    intent_ms = round((time.perf_counter() - intent_started) * 1000.0, 3)
+
+    if intent == "casual":
+        try:
+            async with httpx.AsyncClient(timeout=UPSTREAM_TIMEOUT) as client:
+                generated = await client.post(
+                    f"{GENERATION_URL}/v1/chat", json={"question": body.question}
+                )
+        except Exception as exc:  # noqa: BLE001
+            UPSTREAM_ERRORS.labels(upstream="generation", error_class=type(exc).__name__).inc()
+            return error(503, "GENERATION_UNAVAILABLE", "unavailable", "generation service unreachable", request_id, True)
+        if generated.status_code >= 400:
+            return _upstream_error("generation", request_id, generated.status_code, generated.text[:200])
+        answer = generated.json()
+        timings = {"intent_ms": intent_ms}
+        timings.update(answer.get("timings") or {})
+        total = sum(float(value) for value in timings.values() if isinstance(value, (int, float)))
+        timings["total_ms"] = round(total, 3)
+        return Response(
+            content=httpx._content.json_dumps(
+                {
+                    "request_id": request_id,
+                    "config_id": body.config_id or CONFIG_ID,
+                    "mode": "casual",
+                    "answer": answer.get("answer"),
+                    "abstained": False,
+                    "abstain_reason": None,
+                    "citations": [],
+                    "guardrails": answer.get("guardrails"),
+                    "provider": answer.get("provider"),
+                    "model": answer.get("model"),
+                    "fallback_used": bool(answer.get("fallback_used")),
+                    "timings": timings,
+                    "tokens": answer.get("tokens"),
+                    "error": None,
+                }
+            ),
+            media_type="application/json",
+        )
+
     top_k = body.top_k or TOP_K
     payload: dict = {"query_text": body.question, "top_k": top_k, "collection": DEFAULT_COLLECTION}
     if body.filters:
@@ -197,10 +248,14 @@ async def query(body: QueryRequest, request: Request) -> Response:
     base = {
         "request_id": request_id,
         "config_id": body.config_id or CONFIG_ID,
+        "mode": "policy",
         "provider": None,
         "model": None,
         "fallback_used": False,
-        "timings": {"retrieval_ms": retrieval_stats.get("qdrant_latency_ms")},
+        "timings": {
+            "intent_ms": intent_ms,
+            "retrieval_ms": retrieval_stats.get("qdrant_latency_ms"),
+        },
         "tokens": None,
         "guardrails": None,
         "error": None,
@@ -234,6 +289,7 @@ async def query(body: QueryRequest, request: Request) -> Response:
     body_out = {
         "request_id": request_id,
         "config_id": body.config_id or CONFIG_ID,
+        "mode": "policy",
         "answer": answer.get("answer"),
         "abstained": bool(answer.get("abstained")),
         "abstain_reason": answer.get("abstain_reason"),

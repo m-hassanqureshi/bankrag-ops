@@ -33,3 +33,9 @@ class AnswerRequest(BaseModel):
     chunks: list[RetrievedChunk]
     config_id: str | None = None
     prompt_version: str | None = None
+
+
+class TextRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    question: str = Field(min_length=1, max_length=2000)
