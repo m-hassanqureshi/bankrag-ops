@@ -30,8 +30,9 @@ executed and its result observed, not assumed. Full narrative: `docs/report/tech
 | SUB-01 | end to end smoke | pass | python scripts/smoke_check.py 10 of 10 checks pass |
 | LOG-05 | Loki receives only this project | pass | promtail keep rule on compose project, gateway stream verified |
 | SUB-09 | Grafana login with configured password | pass | basic auth 200 with the configured admin password |
+| SUB-06 | CI runs unit, eval and style jobs | pending | workflow added, first run on the next push |
 | SUB-11 | no emoji, no em dash in docs | pass | scan across `docs/`, zero matches |
-| Unit suite | `pytest tests/unit` | pass with 1 known failure | 121 passed, 1 failed (test_dedup point id) |
+| Unit suite | `pytest tests/unit` | pass | 126 passed, no failures |
 | Load | k6 10 users 60s | pass | 34.58 rps, P95 438 ms, `loadtests/results/lt-light-r1.json` |
 
 | REL-01 | embedding replica failure | pass with caveat | one of two replicas stopped, 20 of 20 requests succeeded, DNS-based routing not health-based (FT-01) |
@@ -43,7 +44,7 @@ executed and its result observed, not assumed. Full narrative: `docs/report/tech
 
 | Item | Detail |
 |---|---|
-| `test_dedup.py::test_point_id_is_stable_for_a_chunk_id` | fails in the combined suite, passes alone; import binding defect |
+| `test_dedup.py` import binding | resolved with qdrant-client 1.13.3; full suite is green |
 | Ingestion `chunks_indexed` counter | reports 0 for the first successful document, data itself is correct |
 | Qdrant collection bootstrap | fixed: ingestion creates the collection before the dedupe scroll, verified by deleting the collection and re-ingesting |
 | Input rail false positive | "What did the addendum waive?" blocked as OFF_DOMAIN |
