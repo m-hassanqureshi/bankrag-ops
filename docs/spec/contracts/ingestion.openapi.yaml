@@ -1,0 +1,435 @@
+openapi: 3.1.0
+info:
+  title: Ingestion API
+  version: 1.0.0
+  summary: Asynchronous document ingestion control plane.
+  description: |
+    Accepts one document per request, validates the manifest row and SHA-256, then publishes one
+    message per document to the durable RabbitMQ queue rag.ingest.document. A pool of workers
+    consumes the queue, so worker count is independent of the API process. Job status is read from
+    the ingestion store, which is advanced by the document.indexed.v1 and document.failed.v1 events.
+    Ack mode is manual; poison messages go to rag.ingest.document.dlq. Prefetch and retry budget are
+    configuration, see ADR-0006.
+  license:
+    name: Internal coursework use
+servers:
+  - url: http://ingestion:8081
+    description: Internal network only, never exposed publicly
+tags:
+  - name: documents
+    description: Document submission.
+  - name: jobs
+    description: Job status, listing and retry.
+  - name: ops
+    description: Health and metrics endpoints.
+paths:
+  /v1/documents:
+    post:
+      operationId: postDocument
+      tags: [documents]
+      summary: Submit one document.
+      description: |
+        Accepts a manifest row reference as JSON or the file bytes as multipart. The SHA-256 is
+        checked against the manifest entry before anything is enqueued. A document whose content_hash
+        already exists is reported as deduplicated and is not enqueued again.
+      x-requirements: [ING-01, ING-02, ING-06, ING-09, ING-11, ARCH-09, DATA-06, REL-05]
+      parameters:
+        - $ref: '#/components/parameters/RequestIdInbound'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DocumentUpload'
+      responses:
+        '202':
+          description: Enqueued, or deduplicated without enqueueing.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestID'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobAccepted'
+        '422':
+          description: Manifest row invalid or SHA-256 mismatch. Both hashes are logged.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: RabbitMQ or Qdrant unavailable; nothing was enqueued.
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /v1/jobs/{job_id}:
+    get:
+      operationId: getJob
+      tags: [jobs]
+      summary: Job status.
+      description: Counts plus per-document errors. A failed document does not stop the remaining batch.
+      x-requirements: [ING-07, ING-08, MON-08, LOG-02]
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+      responses:
+        '200':
+          description: Current job state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '404':
+          description: Unknown job_id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /v1/jobs:
+    get:
+      operationId: listJobs
+      tags: [jobs]
+      summary: List recent jobs.
+      description: Ordered newest first and capped by configuration. The cap is a config value, not a contract constant.
+      x-requirements: [ING-08, MON-08]
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Optional page size. The service applies its configured cap regardless.
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Job summaries.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobList'
+  /v1/jobs/{job_id}/retry:
+    post:
+      operationId: retryJob
+      tags: [jobs]
+      summary: Re-enqueue failed documents of a job.
+      description: |
+        Re-publishes only the documents that failed with retryable=true. Succeeded documents are
+        never reprocessed, because the dedupe_key makes a repeat a no-op.
+      x-requirements: [ING-07, ING-10, REL-04, ING-06]
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+      responses:
+        '202':
+          description: Retry accepted for the retryable failures.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobAccepted'
+        '404':
+          description: Unknown job_id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '409':
+          description: Job is still running or has no retryable failures.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /v1/health:
+    get:
+      operationId: getHealth
+      tags: [ops]
+      summary: Liveness and readiness.
+      description: |
+        Reports readiness for the three hard dependencies used by workers: Qdrant, RabbitMQ and the
+        embedding service. embedding.model_ready is false when the embedding model is still loading
+        or its version does not match the expected version.
+      x-requirements: [ARCH-08, ING-10, REL-01, REL-02]
+      security: []
+      responses:
+        '200':
+          description: Dependency states.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: At least one dependency is down; body still follows HealthResponse.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /v1/metrics:
+    get:
+      operationId: getMetrics
+      tags: [ops]
+      summary: Prometheus metrics.
+      description: Documents and chunks per second, queue depth and per-stage counters.
+      x-requirements: [ARCH-08, MON-08, MON-05]
+      security: []
+      responses:
+        '200':
+          description: Metrics text.
+          content:
+            text/plain:
+              schema:
+                type: string
+components:
+  parameters:
+    RequestIdInbound:
+      name: X-Request-ID
+      in: header
+      required: false
+      description: Correlation ID from the gateway; generated locally when absent.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+    JobId:
+      name: job_id
+      in: path
+      required: true
+      description: Job identifier.
+      schema:
+        type: string
+        minLength: 1
+  headers:
+    XRequestID:
+      description: Effective request ID for this response.
+      schema:
+        type: string
+        minLength: 1
+    RetryAfter:
+      description: Seconds to wait before retrying.
+      schema:
+        type: integer
+        minimum: 0
+  schemas:
+    ErrorEnvelope:
+      $ref: 'error-envelope.schema.json'
+    DocumentRequest:
+      type: object
+      additionalProperties: false
+      required: [manifest_row_id, doc_id, url, bank, doc_type, title, sha256]
+      x-requirements: [ING-01, ING-02, ING-11, DATA-06]
+      properties:
+        manifest_row_id:
+          type: string
+          minLength: 1
+          description: Row identity in data/manifest.csv.
+        doc_id:
+          type: string
+          minLength: 1
+          description: Document identifier reused in chunks and payloads.
+        url:
+          type: string
+          format: uri
+          description: Source URL from the manifest.
+        bank:
+          type: string
+          minLength: 1
+          description: Issuer short name.
+        doc_type:
+          type: string
+          enum: [circular, terms, schedule_of_charges, wallet_terms, other]
+          description: Document class.
+        title:
+          type: string
+          minLength: 1
+          description: Document title.
+        sha256:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+          description: Expected SHA-256 of the stored file.
+        dry_run:
+          type: boolean
+          default: false
+          description: Validate and deduplicate without enqueueing.
+    DocumentUpload:
+      type: object
+      additionalProperties: false
+      required: [manifest_row_id, file, sha256]
+      x-requirements: [ING-09, ING-11]
+      properties:
+        manifest_row_id:
+          type: string
+          minLength: 1
+          description: Row identity in data/manifest.csv.
+        file:
+          type: string
+          format: binary
+          description: Document bytes.
+        sha256:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+          description: Expected SHA-256 of the uploaded file.
+        dry_run:
+          type: boolean
+          default: false
+          description: Validate without enqueueing.
+    JobAccepted:
+      type: object
+      additionalProperties: false
+      required: [job_id, deduplicated]
+      x-requirements: [ING-08, ING-06, ING-09]
+      properties:
+        job_id:
+          type: string
+          minLength: 1
+          description: Job to poll at /v1/jobs/{job_id}.
+        deduplicated:
+          type: boolean
+          description: True when the sha256 already exists and no message was published.
+    Job:
+      type: object
+      additionalProperties: false
+      required: [job_id, status, documents_total, documents_done, chunks_indexed, errors]
+      x-requirements: [ING-07, ING-08, MON-08]
+      properties:
+        job_id:
+          type: string
+          minLength: 1
+          description: Job identifier.
+        status:
+          type: string
+          enum: [queued, running, succeeded, partial, failed]
+          description: partial means some documents failed while others succeeded.
+        documents_total:
+          type: integer
+          minimum: 0
+          description: Documents accepted into the job.
+        documents_done:
+          type: integer
+          minimum: 0
+          description: Documents finished, succeeded or failed.
+        chunks_indexed:
+          type: integer
+          minimum: 0
+          description: Chunks upserted so far.
+        errors:
+          type: array
+          description: Per-document failures.
+          items:
+            $ref: '#/components/schemas/JobError'
+    JobError:
+      type: object
+      additionalProperties: false
+      required: [doc_id, stage, code, message]
+      x-requirements: [ING-07, REL-04]
+      properties:
+        doc_id:
+          type: string
+          minLength: 1
+          description: Failed document.
+        stage:
+          type: string
+          enum: [parse, chunk, embed, upsert]
+          description: Stage where processing stopped.
+        code:
+          type: string
+          minLength: 1
+          description: Stable failure code.
+        message:
+          type: string
+          minLength: 1
+          description: Redacted failure detail.
+    JobList:
+      type: object
+      additionalProperties: false
+      required: [jobs, truncated]
+      x-requirements: [ING-08]
+      properties:
+        jobs:
+          type: array
+          description: Job summaries, newest first.
+          items:
+            $ref: '#/components/schemas/Job'
+        truncated:
+          type: boolean
+          description: True when more jobs exist than the configured cap returned.
+    HealthResponse:
+      type: object
+      additionalProperties: false
+      required: [service, status, version, dependencies]
+      x-requirements: [ARCH-08, ING-10]
+      properties:
+        service:
+          type: string
+          minLength: 1
+          description: Service name.
+        status:
+          type: string
+          enum: [ok, degraded, unavailable]
+          description: Aggregate readiness.
+        version:
+          type: string
+          minLength: 1
+          description: Build version.
+        dependencies:
+          type: object
+          additionalProperties: false
+          required: [qdrant, rabbitmq, embedding]
+          properties:
+            qdrant:
+              $ref: '#/components/schemas/DependencyState'
+            rabbitmq:
+              $ref: '#/components/schemas/RabbitState'
+            embedding:
+              $ref: '#/components/schemas/EmbeddingState'
+    DependencyState:
+      type: object
+      additionalProperties: false
+      required: [status, latency_ms]
+      x-requirements: [ARCH-08]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded, down]
+          description: Reachability.
+        latency_ms:
+          type: [number, 'null']
+          minimum: 0
+          description: Probe duration; null when the probe did not complete.
+    RabbitState:
+      type: object
+      additionalProperties: false
+      required: [status, latency_ms, queue_depth]
+      x-requirements: [ARCH-08, MON-08]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded, down]
+          description: Broker reachability and consumer state.
+        latency_ms:
+          type: [number, 'null']
+          minimum: 0
+          description: Probe duration.
+        queue_depth:
+          type: [integer, 'null']
+          minimum: 0
+          description: Messages waiting on rag.ingest.document; null when unavailable.
+    EmbeddingState:
+      type: object
+      additionalProperties: false
+      required: [status, latency_ms, model_ready]
+      x-requirements: [ARCH-08, ARCH-02, REL-01]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded, down]
+          description: Embedding service reachability.
+        latency_ms:
+          type: [number, 'null']
+          minimum: 0
+          description: Probe duration.
+        model_ready:
+          type: boolean
+          description: True when the expected embedding_version is loaded and serving.

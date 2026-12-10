@@ -1,0 +1,368 @@
+openapi: 3.1.0
+info:
+  title: Retrieval API
+  version: 1.0.0
+  summary: Vector search over the shared Qdrant store.
+  description: |
+    Fetches top-k chunks with metadata filters and returns scores plus payloads. The service holds
+    no index state of its own: it reads the shared Qdrant collection written by the ingestion
+    pipeline, so indexing and querying remain independent. Exactly one of query_vector or
+    query_text must be supplied; both or neither is rejected with 422.
+  license:
+    name: Internal coursework use
+servers:
+  - url: http://retrieval:8083
+    description: Internal network only
+tags:
+  - name: retrieve
+    description: Vector search.
+  - name: collections
+    description: Collection metadata.
+  - name: ops
+    description: Health and metrics endpoints.
+paths:
+  /v1/retrieve:
+    post:
+      operationId: postRetrieve
+      tags: [retrieve]
+      summary: Retrieve top-k chunks.
+      description: |
+        query_text is embedded through the embedding service with the active embedding_version.
+        query_vector is used as supplied and must already be in that version. Filters are applied
+        as Qdrant payload filters before scoring.
+      x-requirements: [QRY-03, QRY-02, ARCH-01, ARCH-02, QRY-09, EXP-02, EXP-04]
+      parameters:
+        - $ref: '#/components/parameters/RequestIdInbound'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RetrieveRequest'
+      responses:
+        '200':
+          description: Ranked chunks plus retrieval statistics.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RetrieveResponse'
+        '422':
+          description: Both or neither of query_vector and query_text supplied, or an invalid filter.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Qdrant unavailable or collection missing.
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /v1/collections/{name}:
+    get:
+      operationId: getCollection
+      tags: [collections]
+      summary: Collection metadata.
+      description: Vector count, dimension, sharding and replication state as reported by Qdrant.
+      x-requirements: [SCALE-03, MON-09, EXP-02, REL-02]
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: Qdrant collection name.
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        '200':
+          description: Collection descriptor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CollectionInfo'
+        '404':
+          description: Unknown collection.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /v1/health:
+    get:
+      operationId: getHealth
+      tags: [ops]
+      summary: Liveness and readiness.
+      description: Reports Qdrant node reachability, not only process liveness, so a degraded cluster is visible.
+      x-requirements: [ARCH-08, REL-02, SCALE-03]
+      security: []
+      responses:
+        '200':
+          description: Service and Qdrant state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: Qdrant unreachable; body still follows HealthResponse.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /v1/metrics:
+    get:
+      operationId: getMetrics
+      tags: [ops]
+      summary: Prometheus metrics.
+      description: Query latency, candidate counts, vector count and storage utilisation.
+      x-requirements: [ARCH-08, MON-04, MON-09, MON-05]
+      security: []
+      responses:
+        '200':
+          description: Metrics text.
+          content:
+            text/plain:
+              schema:
+                type: string
+components:
+  parameters:
+    RequestIdInbound:
+      name: X-Request-ID
+      in: header
+      required: false
+      description: Correlation ID propagated from the caller.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+  headers:
+    RetryAfter:
+      description: Seconds to wait before retrying.
+      schema:
+        type: integer
+        minimum: 0
+  schemas:
+    ErrorEnvelope:
+      $ref: 'error-envelope.schema.json'
+    RetrieveRequest:
+      type: object
+      additionalProperties: false
+      required: [top_k, collection]
+      x-requirements: [QRY-03, QRY-02, EXP-04]
+      allOf:
+        - oneOf:
+            - required: [query_vector]
+            - required: [query_text]
+          description: Exactly one of query_vector and query_text is required. Both or neither is a 422.
+      properties:
+        query_vector:
+          type: array
+          minItems: 1
+          description: Precomputed query vector in the collection embedding_version. Mutually exclusive with query_text.
+          items:
+            type: number
+        query_text:
+          type: string
+          minLength: 1
+          description: Raw query text, embedded server-side with the active embedding_version. Mutually exclusive with query_vector.
+        top_k:
+          type: integer
+          minimum: 1
+          description: Number of chunks to return after filtering.
+        filters:
+          type: object
+          additionalProperties: false
+          description: Payload filters applied before scoring.
+          properties:
+            bank:
+              type: string
+              minLength: 1
+              description: Restrict to one issuer.
+            doc_type:
+              type: string
+              enum: [circular, terms, schedule_of_charges, wallet_terms, other]
+              description: Restrict to one document class.
+            effective_date_from:
+              type: string
+              format: date
+              description: Inclusive lower bound on effective_date.
+            effective_date_to:
+              type: string
+              format: date
+              description: Inclusive upper bound on effective_date.
+            doc_id:
+              type: string
+              minLength: 1
+              description: Restrict to one document.
+        collection:
+          type: string
+          minLength: 1
+          description: Qdrant collection to search. Each experiment configuration has its own collection.
+        score_threshold:
+          type: [number, 'null']
+          description: Minimum similarity score to keep a chunk. null disables the threshold.
+    RetrieveResponse:
+      type: object
+      additionalProperties: false
+      required: [chunks, stats]
+      x-requirements: [QRY-03, QRY-08, MON-04]
+      properties:
+        chunks:
+          type: array
+          description: Ranked chunks, best first. Empty when nothing passed the threshold.
+          items:
+            $ref: '#/components/schemas/RetrievedChunk'
+        stats:
+          $ref: '#/components/schemas/RetrievalStats'
+    RetrievedChunk:
+      type: object
+      additionalProperties: false
+      required: [chunk_id, doc_id, bank, doc_type, title, url, effective_date, page, section, chunk_index, text, score]
+      x-requirements: [QRY-03, QRY-06, ING-04]
+      properties:
+        chunk_id:
+          type: string
+          minLength: 1
+          description: Chunk identifier, unique within the collection.
+        doc_id:
+          type: string
+          minLength: 1
+          description: Source document identifier.
+        bank:
+          type: string
+          minLength: 1
+          description: Issuer short name.
+        doc_type:
+          type: string
+          enum: [circular, terms, schedule_of_charges, wallet_terms, other]
+          description: Document class.
+        title:
+          type: string
+          minLength: 1
+          description: Document title for citations.
+        url:
+          type: string
+          format: uri
+          description: Source URL for citations.
+        effective_date:
+          type: [string, 'null']
+          format: date
+          description: Effective date from the payload; null when absent in the source.
+        page:
+          type: integer
+          minimum: 1
+          description: 1-based source page.
+        section:
+          type: [string, 'null']
+          description: Section or clause label when known.
+        chunk_index:
+          type: integer
+          minimum: 0
+          description: 0-based chunk position within the document.
+        text:
+          type: string
+          minLength: 1
+          description: Chunk text used as context.
+        score:
+          type: number
+          description: Similarity score under the collection metric.
+    RetrievalStats:
+      type: object
+      additionalProperties: false
+      required: [candidates_scanned, returned, collection, qdrant_latency_ms]
+      x-requirements: [QRY-08, MON-04, MON-09]
+      properties:
+        candidates_scanned:
+          type: integer
+          minimum: 0
+          description: Points examined by the search after filtering.
+        returned:
+          type: integer
+          minimum: 0
+          description: Chunks returned to the caller.
+        collection:
+          type: string
+          minLength: 1
+          description: Collection searched.
+        qdrant_latency_ms:
+          type: number
+          minimum: 0
+          description: Time spent inside the Qdrant call.
+    CollectionInfo:
+      type: object
+      additionalProperties: false
+      required: [name, vector_count, dim, shard_number, replication_factor, status]
+      x-requirements: [SCALE-03, MON-09, REL-02]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: Collection name.
+        vector_count:
+          type: integer
+          minimum: 0
+          description: Points in the collection as reported by Qdrant.
+        dim:
+          type: integer
+          minimum: 1
+          description: Vector dimension; must match the configured embedding dimension.
+        shard_number:
+          type: integer
+          minimum: 1
+          description: Configured shard count.
+        replication_factor:
+          type: integer
+          minimum: 1
+          description: Configured replication factor.
+        status:
+          type: string
+          enum: [green, yellow, red]
+          description: Qdrant collection status.
+    HealthResponse:
+      type: object
+      additionalProperties: false
+      required: [service, status, version, dependencies]
+      x-requirements: [ARCH-08, REL-02]
+      properties:
+        service:
+          type: string
+          minLength: 1
+          description: Service name.
+        status:
+          type: string
+          enum: [ok, degraded, unavailable]
+          description: Aggregate readiness.
+        version:
+          type: string
+          minLength: 1
+          description: Build version.
+        dependencies:
+          type: object
+          additionalProperties: false
+          required: [qdrant]
+          properties:
+            qdrant:
+              $ref: '#/components/schemas/QdrantState'
+    QdrantState:
+      type: object
+      additionalProperties: false
+      required: [status, latency_ms, nodes_reachable, nodes_configured]
+      x-requirements: [ARCH-08, REL-02, SCALE-03]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded, down]
+          description: Cluster reachability.
+        latency_ms:
+          type: [number, 'null']
+          minimum: 0
+          description: Probe duration; null when the probe did not complete.
+        nodes_reachable:
+          type: [integer, 'null']
+          minimum: 0
+          description: Nodes answering the health probe; null when unknown.
+        nodes_configured:
+          type: [integer, 'null']
+          minimum: 1
+          description: Nodes in the configured cluster; null when not in cluster mode.

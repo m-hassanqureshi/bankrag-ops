@@ -1,0 +1,248 @@
+openapi: 3.1.0
+info:
+  title: Embedding API
+  version: 1.0.0
+  summary: Text embedding service pinned to one model artefact.
+  description: |
+    Serves dense embeddings for both ingestion and querying from the same pinned artefact, so
+    indexing and querying cannot drift. Ingestion never loads a model locally; it calls this
+    service over HTTP. Batch size is enforced by configuration, see ADR-0004. The vector dimension
+    is configuration, validated at boot against the loaded model.
+  license:
+    name: Internal coursework use
+servers:
+  - url: http://embedding:8082
+    description: Internal network only
+tags:
+  - name: embeddings
+    description: Vector production.
+  - name: models
+    description: Active model metadata.
+  - name: ops
+    description: Health and metrics endpoints.
+paths:
+  /v1/embeddings:
+    post:
+      operationId: postEmbeddings
+      tags: [embeddings]
+      summary: Embed a batch of texts.
+      description: |
+        Returns one vector per input text, in input order. The batch cap is configured, see
+        ADR-0004; exceeding it returns 422 and the effective cap is advertised in the error detail.
+        The caller must send the embedding_version it expects; a mismatch is rejected rather than
+        silently served.
+      x-requirements: [ARCH-02, ING-03, QRY-02, REL-01]
+      parameters:
+        - $ref: '#/components/parameters/RequestIdInbound'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmbeddingRequest'
+      responses:
+        '200':
+          description: Vectors in input order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmbeddingResponse'
+        '422':
+          description: Empty batch, batch above the configured cap, or embedding_version mismatch.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Model still loading or unavailable.
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /v1/models/current:
+    get:
+      operationId: getCurrentModel
+      tags: [models]
+      summary: Active model metadata.
+      description: Identity of the loaded artefact. Used by ingestion and retrieval to assert parity.
+      x-requirements: [ARCH-02, QRY-02, DATA-04]
+      responses:
+        '200':
+          description: Active model descriptor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelInfo'
+  /v1/health:
+    get:
+      operationId: getHealth
+      tags: [ops]
+      summary: Liveness and readiness.
+      description: Readiness is true only when the configured model is loaded and its dimension matches configuration.
+      x-requirements: [ARCH-08, ARCH-02, REL-01]
+      security: []
+      responses:
+        '200':
+          description: Service state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: Model not ready; body still follows HealthResponse.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /v1/metrics:
+    get:
+      operationId: getMetrics
+      tags: [ops]
+      summary: Prometheus metrics.
+      description: Embedding stage latency, batch sizes, error classes.
+      x-requirements: [ARCH-08, MON-04, MON-05]
+      security: []
+      responses:
+        '200':
+          description: Metrics text.
+          content:
+            text/plain:
+              schema:
+                type: string
+components:
+  parameters:
+    RequestIdInbound:
+      name: X-Request-ID
+      in: header
+      required: false
+      description: Correlation ID propagated from the caller.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+  headers:
+    RetryAfter:
+      description: Seconds to wait before retrying.
+      schema:
+        type: integer
+        minimum: 0
+  schemas:
+    ErrorEnvelope:
+      $ref: 'error-envelope.schema.json'
+    EmbeddingRequest:
+      type: object
+      additionalProperties: false
+      required: [texts, model, embedding_version]
+      x-requirements: [ARCH-02, ING-03, QRY-02]
+      properties:
+        texts:
+          type: array
+          minItems: 1
+          description: Texts to embed, in the order the vectors must be returned. The upper bound is the configured batch cap, see ADR-0004, not a schema constant.
+          items:
+            type: string
+            minLength: 1
+        model:
+          type: string
+          minLength: 1
+          description: Requested model identifier; must match the loaded model.
+        embedding_version:
+          type: string
+          minLength: 1
+          description: Pinned artefact version the caller expects; a mismatch is a 422, never a silent substitution.
+    EmbeddingResponse:
+      type: object
+      additionalProperties: false
+      required: [vectors, dim, model, embedding_version, model_revision, usage]
+      x-requirements: [ARCH-02, ING-03, QRY-02]
+      properties:
+        vectors:
+          type: array
+          description: One vector per input text, same order as the request.
+          items:
+            type: array
+            description: Embedding components.
+            items:
+              type: number
+        dim:
+          type: integer
+          minimum: 1
+          description: Vector dimension; equal to the configured dimension and the collection dimension.
+        model:
+          type: string
+          minLength: 1
+          description: Model identifier that served the request.
+        embedding_version:
+          type: string
+          minLength: 1
+          description: Pinned artefact version that served the request.
+        model_revision:
+          type: string
+          minLength: 1
+          description: Upstream model revision or weight hash, recorded for reproducibility.
+        usage:
+          type: object
+          additionalProperties: false
+          required: [texts]
+          properties:
+            texts:
+              type: integer
+              minimum: 1
+              description: Number of texts embedded.
+            tokens:
+              type: [integer, 'null']
+              minimum: 0
+              description: Token count when the tokenizer reports it; null otherwise.
+    ModelInfo:
+      type: object
+      additionalProperties: false
+      required: [model, revision, dim, embedding_version, normalized]
+      x-requirements: [ARCH-02, QRY-02, DATA-04]
+      properties:
+        model:
+          type: string
+          minLength: 1
+          description: Model identifier.
+        revision:
+          type: string
+          minLength: 1
+          description: Upstream revision or weight hash.
+        dim:
+          type: integer
+          minimum: 1
+          description: Vector dimension.
+        embedding_version:
+          type: string
+          minLength: 1
+          description: Pinned artefact version recorded in every chunk and query.
+        normalized:
+          type: boolean
+          description: True when vectors are L2-normalised before storage.
+    HealthResponse:
+      type: object
+      additionalProperties: false
+      required: [service, status, version, model_ready, dim]
+      x-requirements: [ARCH-08, ARCH-02]
+      properties:
+        service:
+          type: string
+          minLength: 1
+          description: Service name.
+        status:
+          type: string
+          enum: [ok, degraded, unavailable]
+          description: Aggregate readiness.
+        version:
+          type: string
+          minLength: 1
+          description: Build version.
+        model_ready:
+          type: boolean
+          description: True when the configured artefact is loaded and serving.
+        dim:
+          type: [integer, 'null']
+          minimum: 1
+          description: Loaded dimension; null before the model is ready.

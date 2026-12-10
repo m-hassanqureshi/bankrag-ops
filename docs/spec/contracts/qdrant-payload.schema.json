@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bank-rag-ops.local/contracts/qdrant-payload.schema.json",
+  "title": "QdrantPayload",
+  "description": "Exact payload object stored with each point in Qdrant. Vector is 384-dim bge-small-en-v1.5 per ADR-0004; the dimension is config validated at boot, not a schema constant. The payload is duplicated into the point alongside the vector and is the only source retrieval may read. NOTE: this file is the payload only; the point also carries a named vector.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "doc_id",
+    "bank",
+    "doc_type",
+    "effective_date",
+    "page",
+    "section",
+    "content_hash",
+    "chunk_id",
+    "chunk_index",
+    "title",
+    "url",
+    "text",
+    "token_count",
+    "embedding_version",
+    "parser_version",
+    "config_id"
+  ],
+  "x-requirements": ["ING-04", "ING-06", "ARCH-01", "ARCH-02", "QRY-03"],
+  "properties": {
+    "doc_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Manifest document identifier; indexed for filtering and citation lookup."
+    },
+    "bank": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Issuer short name; keyword indexed for metadata filters."
+    },
+    "doc_type": {
+      "type": "string",
+      "enum": ["circular", "terms", "schedule_of_charges", "wallet_terms", "other"],
+      "description": "Document class; keyword indexed for metadata filters."
+    },
+    "effective_date": {
+      "type": ["string", "null"],
+      "format": "date",
+      "description": "Effective date used by date-range filters; null when the source states none."
+    },
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "1-based source page number."
+    },
+    "section": {
+      "type": ["string", "null"],
+      "description": "Section or clause label when detected; null otherwise."
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 of the normalised chunk text; point upsert key."
+    },
+    "chunk_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Deterministic chunk identifier."
+    },
+    "chunk_index": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "0-based chunk position within the document."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Document title for citations."
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Source URL for citations."
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Chunk text returned to generation as retrieved context."
+    },
+    "token_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Token count under the embedding tokenizer."
+    },
+    "embedding_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Embedding artefact that produced the vector; checked against the query-time version."
+    },
+    "parser_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Parser rules version that produced text."
+    },
+    "config_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Experiment configuration that produced the collection contents."
+    }
+  }
+}
