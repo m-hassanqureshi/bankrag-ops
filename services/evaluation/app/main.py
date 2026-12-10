@@ -121,6 +121,13 @@ def summarise(rows: list[dict]) -> dict:
     hits = [r for r in answerable if r["citation_hit"]]
     correct_abstain = [r for r in abstain if r["abstained"]]
     false_abstain = [r for r in answerable if r["abstained"]]
+    by_category: dict[str, dict] = {}
+    for row in rows:
+        bucket = by_category.setdefault(row["category"], {"questions": 0, "abstained": 0, "required_abstain": 0, "citation_hits": 0})
+        bucket["questions"] += 1
+        bucket["abstained"] += 1 if row["abstained"] else 0
+        bucket["required_abstain"] += 1 if row["required_abstain"] else 0
+        bucket["citation_hits"] += 1 if row["citation_hit"] else 0
     return {
         "questions": len(rows),
         "answerable": len(answerable),
@@ -129,6 +136,7 @@ def summarise(rows: list[dict]) -> dict:
         "abstention_correct": len(correct_abstain),
         "abstention_accuracy": round(len(correct_abstain) / len(abstain), 4) if abstain else None,
         "false_abstentions": len(false_abstain),
+        "by_category": by_category,
         "http_failures": len([r for r in rows if r["http_status"] >= 400]),
         "latency_avg_ms": round(sum(r["latency_ms"] for r in rows) / len(rows), 1) if rows else None,
         "quality_measured": False,
