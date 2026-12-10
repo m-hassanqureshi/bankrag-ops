@@ -1,0 +1,6 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+prometheus-client==0.21.1
+httpx==0.28.1
+tiktoken==0.8.0
+PyYAML==6.0.2

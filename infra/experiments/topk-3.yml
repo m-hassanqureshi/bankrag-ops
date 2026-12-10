@@ -1,0 +1,7 @@
+# Experiment override: top-k 3 on the baseline collection.
+# Usage: docker compose -f docker-compose.yml -f infra/experiments/topk-3.yml up -d gateway
+
+services:
+  gateway:
+    environment:
+      RETRIEVAL_TOP_K: "3"

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bank-rag-ops.local/contracts/messages/document.requested.v1.schema.json",
+  "title": "DocumentRequestedV1",
+  "description": "Command published by the ingestion API, one message per document, consumed by ingestion workers. The message is validated at both ends and carries request_id, job_id and schema_version.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "job_id",
+    "request_id",
+    "manifest_row",
+    "payload_ref",
+    "dedupe_key",
+    "attempt",
+    "enqueued_at"
+  ],
+  "x-requirements": ["ARCH-09", "ING-09", "ING-06", "ING-10", "ING-11"],
+  "properties": {
+    "schema_version": {
+      "const": "v1",
+      "description": "Message schema version, checked by both producer and consumer."
+    },
+    "job_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Ingestion job the document belongs to."
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Request ID of the originating API call, propagated for log correlation."
+    },
+    "manifest_row": {
+      "$ref": "../manifest-row.schema.json",
+      "description": "Validated manifest row for the document; sha256 is checked before parsing."
+    },
+    "payload_ref": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Reference to the document bytes: a path for a local run or an object key for a shared store. Never the bytes themselves."
+    },
+    "dedupe_key": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Equals manifest_row.sha256. Upsert key for idempotent at-least-once processing."
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Delivery attempt counter, starting at 1; incremented on redelivery."
+    },
+    "enqueued_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC time the message was published."
+    }
+  }
+}
