@@ -20,7 +20,9 @@ dist/
 htmlcov/
 
 # Data and artifacts
-data/
+data/*
+!data/manifest.csv
+!data/eval/
 artifacts/
 *.sqlite3
 *.db
