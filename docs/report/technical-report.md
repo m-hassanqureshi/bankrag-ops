@@ -85,22 +85,35 @@ beyond these four configurations.
 
 ## 5. Evaluation
 
-Smoke run, 6 questions, `services/evaluation/results/eval_run-2ac50b9990a4.json`.
+Full set: 50 questions, quotas met (15 simple, 10 complex, 10 cross-document, 5 exclusions, 5
+unanswerable, 5 irrelevant). Run `eval_run-97e093a7de1a.json`, `eval-v1`, mock LLM, 398 chunks.
 
 | Metric | Value |
 |---|---|
-| Questions | 6 |
-| Answerable | 4 |
-| Citation hit rate (doc and page) | 1.00 |
-| Abstention items | 2 |
-| Abstention correct | 1 |
-| False abstentions | 0 |
-| Average latency | 80.2 ms |
+| Questions | 50 |
+| Answerable | 40 |
+| Citation hit rate (doc and page) | 0.80 |
+| Abstention items | 10 |
+| Abstention correct | 5 (all 5 irrelevant, 0 of 5 unanswerable) |
+| False abstentions | 1 |
+| Average latency | 72.8 ms |
 | Ragas quality metrics | null, no judge provider configured |
 
-The miss is the Bitcoin question: retrieval returned corpus chunks and the mock model answered
-instead of abstaining. Score-threshold abstention is not tuned (`ABSTAIN_SCORE_THRESHOLD=0`), and a
-mock model never refuses. Reported as a defect, not hidden.
+Per category citation hits: simple 10 of 15, complex 9 of 10, cross-document 9 of 10, exclusions 4 of
+5. The abstention result is the honest weak spot: the input rail catches out-of-domain questions, but
+an unanswerable banking question still retrieves plausible chunks and the mock model always answers.
+Score-threshold abstention cannot fix this, because the unanswerable question scored 0.732 while a
+genuine one scored 0.744.
+
+Earlier smoke run on 6 questions gave citation hit 1.00; the full set is the number to quote.
+
+### Corpus quality finding
+
+The SBP guidelines document has a broken text layer: only 5.8 percent of extracted characters are
+printable ASCII, and the parser reported a ratio of 0.086. Ingestion now rejects it with
+`UNPARSEABLE_DOCUMENT` instead of indexing 225 chunks of glyph noise. The collection dropped from 623
+to 398 chunks. Citation hit and abstention did not change measurably, so the noise was not the cause
+of the misses, but the index is now clean and the rejection is logged with a reason.
 
 ## 6. Bottlenecks observed
 
