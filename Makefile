@@ -18,5 +18,8 @@ build:
 test:
 	python -m pytest tests/unit -q
 
+smoke:
+	python scripts/smoke_check.py
+
 clean:
 	docker compose down -v
