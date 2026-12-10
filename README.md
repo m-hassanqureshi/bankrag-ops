@@ -14,6 +14,7 @@ run. Answer quality is unmeasured because no provider key was supplied; see
 
 ```bash
 cp .env.example .env                  # set GATEWAY_API_KEY and GRAFANA_ADMIN_PASSWORD
+python -m pip install -r requirements-dev.txt   # httpx and pytest for the scripts
 docker compose up --build -d
 docker compose ps                     # wait until every service is healthy
 
