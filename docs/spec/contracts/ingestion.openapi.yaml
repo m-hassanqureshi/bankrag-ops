@@ -12,6 +12,7 @@ info:
     configuration, see ADR-0006.
   license:
     name: Internal coursework use
+x-requirements: [ARCH-04, ARCH-09, ING-05]
 servers:
   - url: http://ingestion:8081
     description: Internal network only, never exposed publicly
@@ -32,7 +33,7 @@ paths:
         Accepts a manifest row reference as JSON or the file bytes as multipart. The SHA-256 is
         checked against the manifest entry before anything is enqueued. A document whose content_hash
         already exists is reported as deduplicated and is not enqueued again.
-      x-requirements: [ING-01, ING-02, ING-06, ING-09, ING-11, ARCH-09, DATA-06, REL-05]
+      x-requirements: [ING-01, ING-02, ING-05, ING-06, ING-09, ING-11, ARCH-09, DATA-06, REL-05]
       parameters:
         - $ref: '#/components/parameters/RequestIdInbound'
       requestBody:
@@ -219,7 +220,7 @@ components:
     DocumentRequest:
       type: object
       additionalProperties: false
-      required: [manifest_row_id, doc_id, url, bank, doc_type, title, sha256]
+      required: [manifest_row_id, url, bank, doc_type, title, sha256]
       x-requirements: [ING-01, ING-02, ING-11, DATA-06]
       properties:
         manifest_row_id:
@@ -229,7 +230,7 @@ components:
         doc_id:
           type: string
           minLength: 1
-          description: Document identifier reused in chunks and payloads.
+          description: Document identifier reused in chunks and payloads. Optional; when absent the service resolves it from the manifest row and rejects the request if no row matches.
         url:
           type: string
           format: uri

@@ -5,11 +5,13 @@ info:
   summary: Public REST entry point for the banking policy RAG system.
   description: |
     Single public surface. Terminates TLS, enforces the API key and per-client rate limiting,
-    assigns and propagates X-Request-ID, and fans out to retrieval, generation and ingestion.
+    restricts CORS to the configured frontend origin, assigns and propagates X-Request-ID, and
+    fans out to retrieval, generation and ingestion.
     Every error body is the shared ErrorEnvelope.
     Streaming is not implemented in M2: POST /v1/query always returns one complete response.
   license:
     name: Internal coursework use
+x-requirements: [ARCH-04, SCALE-13, LOG-02]
 servers:
   - url: https://localhost:8080
     description: TLS terminated by nginx in the default profile
@@ -37,7 +39,7 @@ paths:
         builds a prompt from retrieved context only, calls the ordered LLM chain and returns the
         answer with citations. Returns abstained=true with a reason code when evidence is
         insufficient, out of scope or blocked by a rail.
-      x-requirements: [QRY-01, QRY-02, QRY-03, QRY-04, QRY-05, QRY-06, QRY-07, QRY-08, ARCH-02, REL-06, REL-07, LOG-02, MON-02, GRD-01, GRD-02]
+      x-requirements: [QRY-01, QRY-02, QRY-03, QRY-04, QRY-05, QRY-06, QRY-07, QRY-08, ARCH-02, REL-06, REL-07, LOG-02, MON-02, GRD-01, GRD-02, SCALE-13]
       parameters:
         - $ref: '#/components/parameters/RequestIdInbound'
       requestBody:
@@ -335,7 +337,7 @@ components:
         stream:
           type: boolean
           default: false
-          description: Reserved. Only false is accepted in M2; true is rejected with 422 because streaming is not implemented.
+          description: Reserved. Only false is accepted in M2; true is rejected with 422. The generation service documents POST /v1/answer/stream and returns 501 until streaming is implemented.
     ConfigView:
       type: object
       additionalProperties: false

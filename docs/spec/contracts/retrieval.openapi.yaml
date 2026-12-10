@@ -10,6 +10,7 @@ info:
     query_text must be supplied; both or neither is rejected with 422.
   license:
     name: Internal coursework use
+x-requirements: [ARCH-04, ARCH-01]
 servers:
   - url: http://retrieval:8083
     description: Internal network only

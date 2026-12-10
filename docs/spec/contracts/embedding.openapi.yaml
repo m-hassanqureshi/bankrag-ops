@@ -10,6 +10,7 @@ info:
     is configuration, validated at boot against the loaded model.
   license:
     name: Internal coursework use
+x-requirements: [ARCH-04, ARCH-02]
 servers:
   - url: http://embedding:8082
     description: Internal network only

@@ -13,6 +13,7 @@ info:
     answer. All numeric values are configuration, see ADR-0005.
   license:
     name: Internal coursework use
+x-requirements: [ARCH-04]
 servers:
   - url: http://generation:8084
     description: Internal network only

@@ -7,9 +7,11 @@ info:
     Starts and controls evaluation runs that call the deployed gateway, score each answer with the
     configured judge provider, and persist per-question results. Runs are resumable per question and
     capped by the verified provider quota. Scores only appear once a run has measured them; the API
-    never returns a placeholder or an illustrative value.
+    never returns a placeholder or an illustrative value. End-to-end latency is not scored here: it
+    comes from application instrumentation.
   license:
     name: Internal coursework use
+x-requirements: [ARCH-04, EVAL-03]
 servers:
   - url: http://evaluation:8085
     description: Internal network only
@@ -295,17 +297,29 @@ components:
         abstention:
           type: object
           additionalProperties: false
-          required: [unanswerable_correct, irrelevant_correct, total]
-          description: Abstention counts, scored separately for the unanswerable and irrelevant categories.
+          required: [unanswerable_correct, unanswerable_total, irrelevant_correct, irrelevant_total, false_abstentions, total]
+          description: Abstention counts, scored separately for the unanswerable and irrelevant categories, plus false abstentions on answerable questions.
           properties:
             unanswerable_correct:
               type: integer
               minimum: 0
               description: Unanswerable questions correctly refused.
+            unanswerable_total:
+              type: integer
+              minimum: 0
+              description: Unanswerable questions in this run.
             irrelevant_correct:
               type: integer
               minimum: 0
               description: Irrelevant questions correctly refused.
+            irrelevant_total:
+              type: integer
+              minimum: 0
+              description: Irrelevant questions in this run.
+            false_abstentions:
+              type: integer
+              minimum: 0
+              description: Answerable questions where the system abstained. Quality defect, reported separately.
             total:
               type: integer
               minimum: 0
