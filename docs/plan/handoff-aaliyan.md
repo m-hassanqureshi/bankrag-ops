@@ -2,6 +2,30 @@
 
 Read `docs/plan/tonight.md` first. This file is only your work package and the commands.
 
+## State at handoff, 2026-12-10 15:30 local (develop branch)
+
+The stack runs on Hassan's machine and everything below is measured, not planned.
+
+| Thing | State | Artifact |
+|---|---|---|
+| 13 containers healthy | yes | `docker compose ps` |
+| Corpus | 6 real documents, 623 chunks in Qdrant | `data/manifest.csv`, `loadtests/results/summary.csv` |
+| Query with citations | working, 5 citations with page and section | `docs/report/technical-report.md` section 3 |
+| Abstention | working for the no-context path | `tests/fault_tolerance/results/FT-07.md` |
+| Provider failure | typed error, HTTP 502 | `FT-03.md` |
+| Duplicate prevention | working | `FT-05.md` |
+| Load | 1, 10, 25, 50, 100 users at one replica | `loadtests/results/summary.csv` |
+| Evaluation runner | working, smoke set only, 6 questions | `services/evaluation/results/eval_run-2ac50b9990a4.json` |
+| Unit tests | 121 passed, 1 known failure | `checks.md` |
+
+Services are published on 127.0.0.1: 8080 gateway, 8081 ingestion, 8082 embedding, 8083 retrieval,
+8084 generation, 8085 evaluation, 8090 mock LLM, 6333 Qdrant, 15672 RabbitMQ UI, 9090 Prometheus,
+3000 Grafana. Gateway calls need header `X-API-Key` equal to `GATEWAY_API_KEY` from `.env`.
+
+Do not redo work that is already merged. The evaluation runner, load harness, mock LLM, fault reports
+and the report skeleton exist. Extend them; do not replace them.
+
+
 ## Setup on your machine
 
 ```bash
