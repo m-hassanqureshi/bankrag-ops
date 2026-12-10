@@ -1,46 +1,66 @@
 # bankrag-ops
 
-Operational platform for a banking-domain Retrieval-Augmented Generation (RAG) service:
-ingestion of regulated document sources, retrieval quality control, and evaluation of answers.
+Scalable RAG system with RAGOps for banking and fintech policy Q&A: SBP circulars, bank terms and
+conditions, schedules of charges, wallet and fintech terms. Two pipelines share one Qdrant store:
+an offline ingestion pipeline fed by RabbitMQ, and an online query pipeline with citations,
+abstention and NeMo Guardrails.
 
-## Status
+Status: Phase 5 skeleton. Services answer `/health` and `/metrics`; no retrieval or generation logic
+yet. Milestones and tasks: `docs/plan/milestones.md`.
 
-Early scaffold. No functional code yet.
+## Quickstart
 
-## Branches
+```bash
+cp .env.example .env      # fill secrets, leave placeholders otherwise
+docker compose up --build -d
+docker compose ps
+curl -s localhost:8080/health
+```
 
-`main` = production, `staging` = release candidate, `develop` = integration (default).
-Work happens on short-lived `feat/`, `fix/`, `chore/`, `docs/` branches off `develop`.
-See `CONTRIBUTING.md` and `docs/architecture/decisions/ADR-0001-branching-model.md`.
+Grafana runs on http://localhost:3000 (admin user from `.env`). Qdrant is bound to 127.0.0.1:6333,
+RabbitMQ management to 127.0.0.1:15672. Only the gateway enters through nginx and Grafana is exposed
+publicly; everything else stays on the internal network.
+
+Local unit tests:
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest tests/unit -q
+```
 
 ## Layout
 
 ```
-src/bankrag/        application package
-tests/              unit and integration tests
-docs/architecture/  system overview and decision records
-data/               local corpora and artifacts (not committed)
+services/{gateway,ingestion,embedding,retrieval,generation,evaluation}
+common/                     shared settings, logging, request id (M0)
+infra/{nginx,qdrant,prometheus,grafana,loki,promtail}
+loadtests/{k6,mock_llm,results}
+tests/{unit,integration,contract,fault_tolerance}
+data/{raw,eval}
+scripts/
+docs/spec/                  requirements, architecture, contracts, observability, test plan
+docs/adr/                   decisions ADR-0001 to ADR-0016
+docs/plan/                  milestones, 54 task files, experiment grid
 ```
 
-## Setup
+## Documentation
 
-```bash
-python -m venv .venv
-.venv\Scripts\activate        # Windows
-pip install -e ".[dev]"
-```
+| Document | Content |
+|---|---|
+| `docs/spec/requirements.md` | 128 requirements with verification method, evidence path, owner |
+| `docs/spec/architecture.md` | components, flows, scaling model, failure modes, trust boundaries |
+| `docs/spec/contracts/` | OpenAPI for 6 services, JSON Schemas, RabbitMQ message schemas |
+| `docs/spec/observability.md` | metric catalogue, log fields, alerts, dashboard panels |
+| `docs/spec/test-plan.md` | unit and integration scope, 7 fault scenarios, load matrix, eval set spec |
+| `docs/spec/rag-best-practices.md` | production RAG practices, adopted, deferred or rejected |
+| `docs/plan/milestones.md` | M0 to M6, owners, critical path, risks |
 
-Copy `.env.example` to `.env` and fill in values. `.env` is never committed.
+## Branches
 
-## Development
+`main` = production, `staging` = release candidate, `develop` = integration (default). Work happens
+on short-lived `feat/`, `fix/`, `chore/`, `docs/` branches off `develop`. See `CONTRIBUTING.md`.
 
-```bash
-pytest
-```
+## Conventions
 
-## Roadmap
-
-- [ ] Document ingestion pipeline with PII handling
-- [ ] Vector store and retrieval evaluation baseline
-- [ ] Answer grounding and citation checks
-- [ ] Deployment and observability
+No emoji, icons as inline SVG, no em dashes, ASCII punctuation in code, no invented numbers.
+See `docs/spec/conventions.md`.

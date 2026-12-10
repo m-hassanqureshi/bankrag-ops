@@ -1,0 +1,291 @@
+name: bankrag-ops
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    environment:
+      QDRANT__SERVICE__HTTP_PORT: 6333
+      QDRANT__SERVICE__GRPC_PORT: 6334
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    ports:
+      - "127.0.0.1:6333:6333"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+    networks: [ragnet]
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-rag}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-rag}
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    ports:
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+      start_period: 20s
+    networks: [ragnet]
+
+  nginx:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "8080:80"
+    depends_on:
+      gateway:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://localhost/health || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+    networks: [ragnet]
+
+  gateway:
+    build:
+      context: ./services/gateway
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      GATEWAY_API_KEY: ${GATEWAY_API_KEY:-dev-key}
+      GATEWAY_CORS_ORIGINS: ${GATEWAY_CORS_ORIGINS:-http://localhost:3000}
+      RETRIEVAL_SERVICE_URL: ${RETRIEVAL_SERVICE_URL:-http://retrieval:8083}
+      GENERATION_SERVICE_URL: ${GENERATION_SERVICE_URL:-http://generation:8084}
+      INGESTION_SERVICE_URL: ${INGESTION_SERVICE_URL:-http://ingestion:8081}
+      RETRIEVAL_TOP_K: ${RETRIEVAL_TOP_K:-5}
+      EMBEDDING_VERSION: ${EMBEDDING_VERSION:-unknown}
+      PROMPT_VERSION: ${PROMPT_VERSION:-prompt-v1}
+      GUARDRAIL_VERSION: ${GUARDRAIL_VERSION:-v0-deterministic}
+      CONFIG_ID: ${CONFIG_ID:-cfg-default}
+      GATEWAY_UPSTREAM_TIMEOUT_S: ${GATEWAY_UPSTREAM_TIMEOUT_S:-60}
+    depends_on:
+      embedding:
+        condition: service_healthy
+      retrieval:
+        condition: service_healthy
+      generation:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8080/health', timeout=2).status < 500 else 1)"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 15s
+    networks: [ragnet]
+  ingestion:
+    build:
+      context: ./services/ingestion
+    volumes:
+      - ./data:/app/data:ro
+    ports:
+      - "127.0.0.1:8081:8081"
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      QDRANT_URL: ${QDRANT_URL:-http://qdrant:6333}
+      RABBITMQ_URL: ${RABBITMQ_URL:-amqp://rag:rag@rabbitmq:5672/}
+      INGESTION_PREFETCH: ${INGESTION_PREFETCH:-4}
+      INGESTION_INLINE_WORKER: ${INGESTION_INLINE_WORKER:-true}
+      INGESTION_CHUNK_SIZE: ${INGESTION_CHUNK_SIZE:-512}
+      INGESTION_CHUNK_OVERLAP: ${INGESTION_CHUNK_OVERLAP:-0.1}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-chunks}
+      EMBEDDING_SERVICE_URL: ${EMBEDDING_SERVICE_URL:-http://embedding:8082}
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8081/health', timeout=2).status < 500 else 1)"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 15s
+    networks: [ragnet]
+  embedding:
+    build:
+      context: ./services/embedding
+    ports:
+      - "127.0.0.1:8082:8082"
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-small-en-v1.5}
+      EMBEDDING_VERSION: ${EMBEDDING_VERSION:-bge-small-en-v1.5@pending}
+      EMBEDDING_BACKEND: ${EMBEDDING_BACKEND:-fastembed}
+      EMBEDDING_THREADS: ${EMBEDDING_THREADS:-2}
+      EMBEDDING_BATCH_SIZE: ${EMBEDDING_BATCH_SIZE:-16}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8082/health', timeout=2).status < 500 else 1)"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 15s
+    networks: [ragnet]
+  retrieval:
+    build:
+      context: ./services/retrieval
+    ports:
+      - "127.0.0.1:8083:8083"
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      QDRANT_URL: ${QDRANT_URL:-http://qdrant:6333}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-chunks}
+      RETRIEVAL_TOP_K: ${RETRIEVAL_TOP_K:-5}
+      EMBEDDING_URL: ${EMBEDDING_SERVICE_URL:-http://embedding:8082}
+      EMBEDDING_SERVICE_URL: ${EMBEDDING_SERVICE_URL:-http://embedding:8082}
+      RETRIEVAL_SCORE_THRESHOLD: ${RETRIEVAL_SCORE_THRESHOLD:-}
+    depends_on:
+      qdrant:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8083/health', timeout=2).status < 500 else 1)"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 15s
+    networks: [ragnet]
+  generation:
+    build:
+      context: ./services/generation
+    ports:
+      - "127.0.0.1:8084:8084"
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LLM_PROVIDER_ORDER: ${LLM_PROVIDER_ORDER:-groq,gemini}
+      LLM_TIMEOUT_S: ${LLM_TIMEOUT_S:-20}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-2}
+      GUARDRAIL_ENABLED: ${GUARDRAIL_ENABLED:-false}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://mockllm:8090}
+      GROQ_MODEL: ${GROQ_MODEL:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      GUARDRAIL_VERSION: ${GUARDRAIL_VERSION:-v0-deterministic}
+      LLM_BREAKER_FAILURE_THRESHOLD: ${LLM_BREAKER_FAILURE_THRESHOLD:-3}
+      LLM_BREAKER_COOLDOWN_S: ${LLM_BREAKER_COOLDOWN_S:-30}
+      CONTEXT_WINDOW_TOKENS: ${CONTEXT_WINDOW_TOKENS:-8192}
+      LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-512}
+      ABSTAIN_SCORE_THRESHOLD: ${ABSTAIN_SCORE_THRESHOLD:-0}
+      RETRIEVAL_SERVICE_URL: ${RETRIEVAL_SERVICE_URL:-http://retrieval:8083}
+      EMBEDDING_SERVICE_URL: ${EMBEDDING_SERVICE_URL:-http://embedding:8082}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8084/health', timeout=2).status < 500 else 1)"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 15s
+    networks: [ragnet]
+  evaluation:
+    build:
+      context: ./services/evaluation
+    volumes:
+      - ./data:/data:ro
+      - ./services/evaluation/results:/results
+    ports:
+      - "127.0.0.1:8085:8085"
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      GATEWAY_URL: ${GATEWAY_URL:-http://gateway:8080}
+      EVAL_JUDGE_PROVIDER: ${EVAL_JUDGE_PROVIDER:-gemini}
+      GATEWAY_API_KEY: ${GATEWAY_API_KEY:-dev-key}
+      EVAL_RESULTS_DIR: /results
+      EVAL_DATA_DIR: /data/eval
+      RAGAS_ENABLED: ${RAGAS_ENABLED:-false}
+      EVAL_REQUEST_TIMEOUT_S: ${EVAL_REQUEST_TIMEOUT_S:-120}
+    depends_on:
+      gateway:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8085/health', timeout=2).status < 500 else 1)"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 15s
+    networks: [ragnet]
+  mockllm:
+    build:
+      context: ./loadtests/mock_llm
+    ports:
+      - "127.0.0.1:8090:8090"
+    environment:
+      MOCK_LLM_LATENCY_MS: ${MOCK_LLM_LATENCY_MS:-0}
+      MOCK_LLM_MODE: ${MOCK_LLM_MODE:-ok}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8090/health', timeout=2).status < 500 else 1)"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+    networks: [ragnet]
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/prometheus/rules:/etc/prometheus/rules:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    networks: [ragnet]
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on: [prometheus, loki]
+    networks: [ragnet]
+
+  loki:
+    image: grafana/loki:3.3.2
+    command: -config.file=/etc/loki/config.yml
+    volumes:
+      - ./infra/loki/config.yml:/etc/loki/config.yml:ro
+      - loki_data:/loki
+    ports:
+      - "127.0.0.1:3100:3100"
+    networks: [ragnet]
+
+  promtail:
+    image: grafana/promtail:3.3.2
+    command: -config.file=/etc/promtail/config.yml
+    volumes:
+      - ./infra/promtail/config.yml:/etc/promtail/config.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on: [loki]
+    networks: [ragnet]
+
+volumes:
+  qdrant_storage:
+  rabbitmq_data:
+  prometheus_data:
+  grafana_data:
+  loki_data:
+
+networks:
+  ragnet:
+    driver: bridge

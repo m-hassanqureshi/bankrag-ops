@@ -1,0 +1,6 @@
+run_id,date,host_cpu,host_cores,host_ram_gb,profile,replicas_gateway,replicas_generation,replicas_retrieval,llm_mode,corpus_docs,corpus_chunks,users,duration_s,requests,throughput_rps,latency_avg_ms,latency_p50_ms,latency_p95_ms,latency_max_ms,status_2xx,status_5xx,error_rate,rate_limited,notes
+lt-step-u1-r1,2026-12-10,local-host,12,32,dev,1,1,1,mock,6,623,1,60,1019,16.98,58.4,58.4,78.2,105.3,1019,0,0.00000,0,"single replica, mock LLM, no cache"
+lt-step-u10-r1,2026-12-10,local-host,12,32,dev,1,1,1,mock,6,623,10,60,2079,34.58,288.4,278.2,438.5,2989.7,2078,1,0.00048,0,"one 5xx during warmup"
+lt-step-u25-r1,2026-12-10,local-host,12,32,dev,1,1,1,mock,6,623,25,60,2213,36.80,677.9,669.2,974.6,1268.1,2213,0,0.00000,0,"throughput plateau begins"
+lt-step-u50-r1,2026-12-10,local-host,12,32,dev,1,1,1,mock,6,623,50,60,2170,35.88,1389.1,1335.3,2031.1,2489.2,2170,0,0.00000,0,"latency doubles, throughput flat"
+lt-step-u100-r1,2026-12-10,local-host,12,32,dev,1,1,1,mock,6,623,100,60,2365,38.30,2589.2,2519.8,3301.4,7370.1,2365,0,0.00000,0,"saturated, latency dominated by queueing"
