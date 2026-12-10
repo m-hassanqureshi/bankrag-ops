@@ -9,7 +9,6 @@ Covers: ING-04, ING-06, ING-13, QRY-03.
 
 from __future__ import annotations
 
-import uuid
 from typing import Any, Iterable
 
 from qdrant_client import QdrantClient
@@ -17,13 +16,7 @@ from qdrant_client.http import models as qmodels
 
 from app.chunker import Chunk
 from app.errors import IndexingError
-
-_POINT_NAMESPACE = uuid.UUID("6f1d4c2a-3b6e-4b7f-9a1c-2d8e5f0a7c41")
-
-
-def point_id_for(chunk_id: str) -> str:
-    """Stable UUID point id for a chunk id."""
-    return str(uuid.uuid5(_POINT_NAMESPACE, chunk_id))
+from app.ids import point_id_for
 
 
 class QdrantIndexer:
@@ -95,6 +88,7 @@ class QdrantIndexer:
 
     def existing_content_hashes(self, doc_id: str) -> dict[str, str]:
         """Map point id to stored content_hash for a document."""
+        self.ensure_collection()
         existing: dict[str, str] = {}
         offset = None
         while True:
@@ -151,7 +145,7 @@ class QdrantIndexer:
                     ingested_at=ingested_at,
                 ),
             )
-            for chunk, vector in zip(chunks, vectors)
+            for chunk, vector in zip(chunks, vectors, strict=True)
         ]
         try:
             self.client.upsert(

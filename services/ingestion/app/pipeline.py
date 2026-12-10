@@ -18,15 +18,7 @@ from pathlib import Path
 from app.chunker import chunk_document
 from app.config import Settings
 from app.embedder import EmbeddingClient
-from app.errors import (
-    ChunkingError,
-    EmbeddingError,
-    HashMismatch,
-    IndexingError,
-    IngestionError,
-    InvalidDocument,
-    UnparseableDocument,
-)
+from app.errors import HashMismatch, IngestionError, InvalidDocument
 from app.indexer import QdrantIndexer
 from app.jobs import JobDocument, JobStore, utc_now
 from app.log import log_event
@@ -54,7 +46,7 @@ def _redacted_document(parsed: ParsedDocument, version: str) -> tuple[ParsedDocu
     redacted_pages, mapping, _counts = redact_pages(page_texts, version=version)
     pages = [
         Page(number=page.number, text=text)
-        for page, text in zip(parsed.pages, redacted_pages)
+        for page, text in zip(parsed.pages, redacted_pages, strict=True)
     ]
     redacted = ParsedDocument(
         pages=pages,
@@ -67,7 +59,7 @@ def _redacted_document(parsed: ParsedDocument, version: str) -> tuple[ParsedDocu
     return redacted, mapping
 
 
-def _actual_digest(path: Path, expected: str) -> str:
+def _actual_digest(path: Path) -> str:
     from app.manifest import sha256_file
 
     return sha256_file(path)
@@ -99,7 +91,7 @@ def process_document(
             raise InvalidDocument("manifest row has no sha256")
         if not path.exists():
             raise InvalidDocument(f"document file not found: {path.name}")
-        actual = _actual_digest(path, expected)
+        actual = _actual_digest(path)
         if actual != expected.strip().lower():
             raise HashMismatch(expected.strip().lower(), actual)
         parsed = parse_pdf(path)
@@ -247,13 +239,3 @@ def process_document(
         retryable=retryable,
         duration_ms=duration_ms,
     )
-
-
-__all__ = [
-    "PipelineOutcome",
-    "process_document",
-    "ChunkingError",
-    "EmbeddingError",
-    "IndexingError",
-    "UnparseableDocument",
-]

@@ -48,6 +48,9 @@ out/
 frontend/.next/
 frontend/node_modules/
 
+# Local tool binaries (k6 download)
+tools/
+
 # Local run artifacts
 compose-up.log
 *.log

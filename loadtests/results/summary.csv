@@ -1,0 +1,2 @@
+run_id,date,host_cpu,host_cores,host_ram_gb,profile,replicas_gateway,replicas_generation,replicas_retrieval,llm_mode,corpus_docs,corpus_chunks,users,duration_s,requests,throughput_rps,latency_avg_ms,latency_p50_ms,latency_p95_ms,latency_max_ms,status_2xx,status_5xx,error_rate,rate_limited,notes
+lt-light-r1,2026-12-10,UNRECORDED,UNRECORDED,UNRECORDED,dev,1,1,1,mock,6,623,10,60,2079,34.58,288.36,278.22,438.52,2989.74,2078,1,0.00048,0,"single 5xx during warmup, mock LLM, answer quality not measured"

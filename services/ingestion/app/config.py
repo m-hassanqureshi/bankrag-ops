@@ -10,7 +10,7 @@ Covers: ING-02, ING-09, ING-10, ARCH-08.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 try:  # the container image copies only app/, so common is optional there
     from common.settings import env_bool, env_float, env_int, env_str, is_secret_name

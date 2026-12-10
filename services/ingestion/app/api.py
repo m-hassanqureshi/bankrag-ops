@@ -23,7 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 
 from app.config import Settings, settings as default_settings
 from app.embedder import EmbeddingClient
-from app.errors import HashMismatch, IngestionError, ManifestError
+from app.errors import HashMismatch, ManifestError
 from app.indexer import QdrantIndexer
 from app.jobs import JobDocument, JobStore
 from app.log import configure_logging, log_event
@@ -33,7 +33,6 @@ from app.producer import publish_document
 router = APIRouter(tags=["documents", "jobs"])
 logger = configure_logging(default_settings.service, default_settings.log_level)
 
-_DOC_TYPES = ("circular", "terms", "schedule_of_charges", "wallet_terms", "other")
 _SHA256 = re.compile(r"^[a-f0-9]{64}$")
 
 _store: JobStore | None = None

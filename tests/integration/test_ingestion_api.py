@@ -14,10 +14,10 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "services" / "ingestion"))
 sys.path.insert(0, str(ROOT / "tests" / "fixtures"))
 
 from pdf_builder import write_pdf  # noqa: E402
+from runtime import claim_app_package, release_app_package  # noqa: E402
 
 WORKDIR = Path(tempfile.mkdtemp(prefix="ingestion-api-"))
 PDF_PATH = write_pdf(WORKDIR / "raw" / "terms.pdf", [["Monthly account fee applies."]])
@@ -35,7 +35,11 @@ os.environ["INGESTION_INLINE_WORKER"] = "false"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+claim_app_package()
+
 from app.main import app  # noqa: E402
+
+release_app_package()
 
 client = TestClient(app)
 

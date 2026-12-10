@@ -1,10 +1,42 @@
 # Checks
 
+Every row was run on this host on 2026-12-10 unless stated otherwise. "pass" means the command was
+executed and its result observed, not assumed. Full narrative: `docs/report/technical-report.md`.
+
 | Requirement | Check | Verdict | Evidence |
 |---|---|---|---|
-| ARCH-07 | `docker compose config --quiet` | pass | exit 0 on 2026-12-10 13:10 local |
-| ARCH-07 | `docker compose up --build -d` reaches all healthy | pending | Docker daemon starting at time of writing |
-| ARCH-08 | every stub exposes `/health` and `/metrics` | pass | `python -m pytest tests/unit -q` |
-| ARCH-06 | no secret committed | pending | gitleaks arrives in T-002 |
-| SCALE-07 | monitoring stack starts with the app | pending | depends on compose up |
-| SUB-11 | no emoji, no em dash in docs | pass | scan across `docs/` returns zero |
+| ARCH-07 | `docker compose up --build -d` all services healthy | pass | 13 containers healthy, `docker compose ps` at 14:50 |
+| ARCH-08 | `/health` and `/metrics` on every service | pass | curl each published port, 200 |
+| ARCH-06 | `.env` untracked, no secret in git | pass | working tree clean of secrets, env guard active |
+| ARCH-02 | embedding parity, same model for index and query | pass | `tests/integration/test_embedding_parity.py` |
+| ING-04 | real corpus upsert | pass | 623 points in `chunks` from 6 documents |
+| ING-06 | duplicate upload skipped | pass | second submit `deduplicated=true`, count unchanged (FT-05) |
+| ING-11 | manifest hash guard | pass | `tests/unit/test_manifest_guard.py`, tampered hash rejected |
+| QRY-01 | answer with citations | pass | 5 citations with doc_id, page, section |
+| QRY-06 | citations map to retrieved chunks | pass | `tests/integration/test_citations.py` |
+| QRY-07 | abstention on missing evidence | pass | unknown bank filter returns `NO_CONTEXT`, no citations (FT-07) |
+| REL-03 | provider unavailable handled | pass | mock provider stopped, typed `PROVIDER_UNAVAILABLE`, HTTP 502 (FT-03) |
+| REL-05 | duplicate prevention under fault test | pass | FT-05 |
+| REL-06 | load behaviour | partial | 10 users, 0.048 percent 5xx, no rate limiter yet (FT-06) |
+| GRD-06 | egress redaction | pass | `tests/unit/test_egress_redaction.py` |
+| EVAL-01 | automated evaluation run | pass | `services/evaluation/results/eval_run-2ac50b9990a4.json` |
+| EVAL-04 | abstention scored per category | pass | smoke run summary, 2 items, 1 correct |
+| EVAL-02 | Ragas metrics | not run | no judge provider, values null by design |
+| MON-01 | metrics scraped | pass | 7 Prometheus targets, 6 up, evaluation restarted after |
+| LOG-01 | structured JSON logs with request id | pass | `docker compose logs ingestion` |
+| SCALE-07 | monitoring stack independent | pass | Grafana 200 at localhost:3000 |
+| SUB-11 | no emoji, no em dash in docs | pass | scan across `docs/`, zero matches |
+| Unit suite | `pytest tests/unit` | pass with 1 known failure | 121 passed, 1 failed (test_dedup point id) |
+| Load | k6 10 users 60s | pass | 34.58 rps, P95 438 ms, `loadtests/results/lt-light-r1.json` |
+
+## Known failures and gaps
+
+| Item | Detail |
+|---|---|
+| `test_dedup.py::test_point_id_is_stable_for_a_chunk_id` | fails in the combined suite, passes alone; import binding defect |
+| Ingestion `chunks_indexed` counter | reports 0 for the first successful document, data itself is correct |
+| Qdrant collection bootstrap | collection had to be created out of band; ingestion must create it at boot |
+| Input rail false positive | "What did the addendum waive?" blocked as OFF_DOMAIN |
+| Ragas | not executed, no judge key |
+| Replica sweeps 1/2/4 | not executed, host port bindings block `--scale` |
+| FT-01, FT-02 | not executed, single node and single replica tonight |

@@ -8,8 +8,6 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests" / "fixtures"))
 
@@ -18,12 +16,8 @@ from runtime import claim_app_package, release_app_package  # noqa: E402
 claim_app_package()
 
 from app.chunker import content_hash  # noqa: E402
+from app.ids import point_id_for  # noqa: E402
 from app.jobs import JobDocument, JobStore  # noqa: E402
-
-try:
-    from app.indexer import point_id_for  # noqa: E402
-except ModuleNotFoundError:  # qdrant-client is optional for the unit run
-    point_id_for = None  # type: ignore[assignment]
 
 release_app_package()
 
@@ -43,8 +37,6 @@ def test_same_text_has_same_content_hash():
 
 
 def test_point_id_is_stable_for_a_chunk_id():
-    if point_id_for is None:
-        pytest.skip("qdrant-client is not installed")
     assert point_id_for("doc-1-0000") == point_id_for("doc-1-0000")
     assert point_id_for("doc-1-0000") != point_id_for("doc-1-0001")
     assert len(point_id_for("doc-1-0000")) == 36

@@ -14,14 +14,17 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "services" / "ingestion"))
 sys.path.insert(0, str(ROOT / "tests" / "fixtures"))
 
-from runtime import qdrant_available, qdrant_url  # noqa: E402
+from runtime import claim_app_package, qdrant_available, qdrant_url, release_app_package  # noqa: E402
+
+claim_app_package()
 
 from app.chunker import chunk_document  # noqa: E402
 from app.indexer import QdrantIndexer  # noqa: E402
 from app.parser import Page, ParsedDocument  # noqa: E402
+
+release_app_package()
 
 pytestmark = pytest.mark.skipif(
     not qdrant_available(),

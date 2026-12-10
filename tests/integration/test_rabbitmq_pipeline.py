@@ -19,15 +19,23 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "services" / "ingestion"))
 sys.path.insert(0, str(ROOT / "tests" / "fixtures"))
 
-from runtime import rabbitmq_available, rabbitmq_url  # noqa: E402
+from runtime import (  # noqa: E402
+    claim_app_package,
+    rabbitmq_available,
+    rabbitmq_url,
+    release_app_package,
+)
+
+claim_app_package()
 
 from app.config import load_settings  # noqa: E402
 from app.jobs import JobDocument, JobStore  # noqa: E402
 from app.producer import build_document_message, publish_document  # noqa: E402
 from app.worker import validate_message  # noqa: E402
+
+release_app_package()
 
 pytestmark = pytest.mark.skipif(
     not rabbitmq_available(),

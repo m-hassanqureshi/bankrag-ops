@@ -190,12 +190,20 @@ services:
   evaluation:
     build:
       context: ./services/evaluation
+    volumes:
+      - ./data:/data:ro
+      - ./services/evaluation/results:/results
     ports:
       - "127.0.0.1:8085:8085"
     environment:
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       GATEWAY_URL: ${GATEWAY_URL:-http://gateway:8080}
       EVAL_JUDGE_PROVIDER: ${EVAL_JUDGE_PROVIDER:-gemini}
+      GATEWAY_API_KEY: ${GATEWAY_API_KEY:-dev-key}
+      EVAL_RESULTS_DIR: /results
+      EVAL_DATA_DIR: /data/eval
+      RAGAS_ENABLED: ${RAGAS_ENABLED:-false}
+      EVAL_REQUEST_TIMEOUT_S: ${EVAL_REQUEST_TIMEOUT_S:-120}
     depends_on:
       gateway:
         condition: service_healthy
