@@ -1,0 +1,35 @@
+{
+  "uid": "rag-logs",
+  "title": "RAG Logs",
+  "description": "Structured logs from Loki, filter by service and request id. Requirements LOG-02, LOG-04.",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "logs",
+      "title": "All RAG service logs",
+      "gridPos": {
+        "h": 18,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{service=~\"gateway|ingestion|embedding|retrieval|generation|evaluation\"}"
+        }
+      ]
+    }
+  ]
+}
