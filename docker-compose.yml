@@ -69,6 +69,8 @@ services:
       GUARDRAIL_VERSION: ${GUARDRAIL_VERSION:-v0-deterministic}
       CONFIG_ID: ${CONFIG_ID:-cfg-default}
       GATEWAY_UPSTREAM_TIMEOUT_S: ${GATEWAY_UPSTREAM_TIMEOUT_S:-60}
+      GATEWAY_RATE_LIMIT_PER_MIN: ${GATEWAY_RATE_LIMIT_PER_MIN:-0}
+      GATEWAY_RATE_LIMIT_BURST: ${GATEWAY_RATE_LIMIT_BURST:-0}
     depends_on:
       embedding:
         condition: service_healthy

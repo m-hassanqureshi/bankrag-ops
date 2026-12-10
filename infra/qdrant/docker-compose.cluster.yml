@@ -1,0 +1,93 @@
+name: bankrag-qdrant-cluster
+
+# Standalone three-node Qdrant cluster for SCALE-03 / SCALE-12 / REL-02.
+# Deliberately separate from docker-compose.yml so the demo stack is never touched.
+# Node 1 publishes 6363 instead of 6333 because the demo stack owns 6333 on this host.
+# See infra/qdrant/README.md and docs/adr/ADR-0003-qdrant-topology.md.
+
+services:
+  qdrant-1:
+    image: qdrant/qdrant:v1.12.4
+    container_name: qdrant-cluster-1
+    command: ./qdrant --uri http://qdrant-1:6335
+    environment:
+      QDRANT__CLUSTER__ENABLED: "true"
+      QDRANT__CLUSTER__P2P__PORT: "6335"
+    ports:
+      - "6363:6333"
+    expose:
+      - "6335"
+    volumes:
+      - qdrant-1-data:/qdrant/storage
+      - qdrant-1-snapshots:/qdrant/snapshots
+    networks:
+      - qdrant-cluster
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'cat < /dev/null > /dev/tcp/127.0.0.1/6333'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  qdrant-2:
+    image: qdrant/qdrant:v1.12.4
+    container_name: qdrant-cluster-2
+    command: ./qdrant --bootstrap http://qdrant-1:6335 --uri http://qdrant-2:6335
+    environment:
+      QDRANT__CLUSTER__ENABLED: "true"
+      QDRANT__CLUSTER__P2P__PORT: "6335"
+    ports:
+      - "6343:6333"
+    expose:
+      - "6335"
+    volumes:
+      - qdrant-2-data:/qdrant/storage
+      - qdrant-2-snapshots:/qdrant/snapshots
+    networks:
+      - qdrant-cluster
+    depends_on:
+      - qdrant-1
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'cat < /dev/null > /dev/tcp/127.0.0.1/6333'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  qdrant-3:
+    image: qdrant/qdrant:v1.12.4
+    container_name: qdrant-cluster-3
+    command: ./qdrant --bootstrap http://qdrant-1:6335 --uri http://qdrant-3:6335
+    environment:
+      QDRANT__CLUSTER__ENABLED: "true"
+      QDRANT__CLUSTER__P2P__PORT: "6335"
+    ports:
+      - "6353:6333"
+    expose:
+      - "6335"
+    volumes:
+      - qdrant-3-data:/qdrant/storage
+      - qdrant-3-snapshots:/qdrant/snapshots
+    networks:
+      - qdrant-cluster
+    depends_on:
+      - qdrant-1
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'cat < /dev/null > /dev/tcp/127.0.0.1/6333'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+networks:
+  qdrant-cluster:
+    driver: bridge
+    name: bankrag-qdrant-cluster-net
+
+volumes:
+  qdrant-1-data:
+  qdrant-1-snapshots:
+  qdrant-2-data:
+  qdrant-2-snapshots:
+  qdrant-3-data:
+  qdrant-3-snapshots:
