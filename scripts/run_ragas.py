@@ -265,7 +265,7 @@ def summary(rows: list[dict], quality: dict[str, dict]) -> dict:
         bucket["required_abstain"] += 1 if row["required_abstain"] else 0
         bucket["citation_hits"] += 1 if row["citation_hit"] else 0
 
-    measured = [q for q in quality.values() if q]
+    measured = [q for q in quality.values() if q and any(v is not None for v in q.values())]
     means = {}
     for key in METRIC_KEYS:
         values = [q[key] for q in measured if q.get(key) is not None]
@@ -379,13 +379,31 @@ def main() -> int:
                 }
             )
 
-    # Stage two: judge the answerable questions with Ragas.
+    # Stage two: judge the answerable questions with Ragas, in small batches so a
+    # per-minute judge quota does not discard the whole set. Only rows with at least
+    # one real score are checkpointed; all-null rows are retried on the next run.
     pending = [s for s in answerable_samples if s["id"] not in existing]
     fresh: dict[str, dict] = {}
+    batch_size = int(os.environ.get("RAGAS_BATCH_SIZE", "5") or "5")
     if pending:
-        fresh = score_answerable(pending, judge, judge_embeddings, metrics)
-        existing.update(fresh)
-        save_checkpoint(config_id, existing)
+        for start in range(0, len(pending), batch_size):
+            batch = pending[start : start + batch_size]
+            try:
+                scored = score_answerable(batch, judge, judge_embeddings, metrics)
+            except Exception as exc:  # noqa: BLE001 - one batch must not kill the run
+                print(f"batch_error start={start} {type(exc).__name__}: {str(exc)[:200]}")
+                continue
+            useful = {
+                key: value
+                for key, value in scored.items()
+                if any(score is not None for score in value.values())
+            }
+            fresh.update(useful)
+            existing.update(useful)
+            save_checkpoint(config_id, existing)
+            print(f"batch {start // batch_size + 1} scored {len(useful)}/{len(batch)}")
+            if start + batch_size < len(pending):
+                time.sleep(20)
 
     for row in collected:
         scores = existing.get(row["id"])
