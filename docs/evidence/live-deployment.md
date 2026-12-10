@@ -6,15 +6,18 @@ Public hostname: `15.206.148.100.nip.io` (nip.io maps the name to the instance a
 ## What runs
 
 `docker compose -f docker-compose.yml -f docker-compose.real.yml -f docker-compose.tls.yml up --build -d`
-starts 15 containers. Live provider mode, no mock LLM path in use.
+starts 16 containers. During the measurements below, generation ran Groq in live mode. The Groq
+free tier then hit its daily token cap of 200,000, so the host was switched to the mock model to
+keep the public demo available. The real-provider rows below are from the earlier window.
 
 | Item | Value |
 |---|---|
-| Generation provider | Groq, live mode, circuit closed |
+| Generation provider | Groq for the measured window, mock since the daily cap was hit |
 | Corpus | 398 vectors in collection `chunks`, 384 dimensions |
 | Documents | 5 legible; the SBP guideline copy is rejected as unparseable |
 | TLS | Let's Encrypt certificate, verified from an external host, `ssl_verify_result 0` |
 | Grafana | `https://15.206.148.100.nip.io/grafana/`, redirects to login, 302 |
+| Frontend | `https://bankrag-frontend.vercel.app`, 200, gateway CORS allows this origin |
 
 ## Measured checks, from outside the instance
 
@@ -49,8 +52,8 @@ The third question is not answerable from the indexed text and the model abstain
 
 | Item | State |
 |---|---|
-| Vercel frontend | no account or token yet, AQ-07 |
+| Vercel frontend | deployed at `https://bankrag-frontend.vercel.app`, AQ-07 closed |
 | Custom domain | using nip.io, AQ-06 |
-| Ragas metrics | no judge client in `services/evaluation` |
+| Ragas metrics | partial, 7 of 32 answerable judged before quota, see `docs/evidence/eval-ragas-partial.md` |
 | Free plan credit and expiry | not checked, AQ-08 |
 | Instance region | not confirmed from instance metadata in this session |
