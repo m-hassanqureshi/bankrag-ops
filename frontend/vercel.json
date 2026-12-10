@@ -5,7 +5,7 @@
   "rewrites": [
     {
       "source": "/(.*)",
-      "destination": "https://15.206.148.100.nip.io/$1"
+      "destination": "https://65.0.193.134.nip.io/$1"
     }
   ]
 }

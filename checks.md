@@ -29,7 +29,7 @@ executed and its result observed, not assumed. Full narrative: `docs/report/tech
 | MON-03 | six provisioned dashboards load | pass | Grafana API reports 6 dashboards, all queries checked against the Prometheus catalogue |
 | MON-09 | container metrics from cAdvisor | pass | cAdvisor v0.55.1, 9 targets up, container_cpu and memory series carry container names |
 | MON-08 | ingestion queue depth exposed and alerted | pass | `rabbitmq_queue_messages_ready` scraped, two panels added, `RagQueueBacklog` above 10 for 5m; 6-document replay drained in 83.8 s |
-| SCALE-14 | only gateway HTTPS and Grafana public | pass | `https://15.206.148.100.nip.io` 200, Grafana at `/grafana/` returns 302 to login, internal ports bound to 127.0.0.1 |
+| SCALE-14 | only gateway HTTPS and Grafana public | pass | `https://65.0.193.134.nip.io` 200, Grafana at `/grafana/` returns 302 to login, internal ports bound to 127.0.0.1 |
 | LOG-01 | structured JSON logs with request id | pass | `docker compose logs ingestion` |
 | SCALE-07 | monitoring stack independent | pass | Grafana 200 at localhost:3000 |
 | SUB-01 | end to end smoke | pass | python scripts/smoke_check.py 10 of 10 checks pass |
