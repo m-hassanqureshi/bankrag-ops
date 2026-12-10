@@ -10,7 +10,7 @@
   --hairline-strong: rgba(20, 32, 58, 0.14);
   --fg: #131b2e;
   --muted: #596377;
-  --muted-2: #707a8e;
+  --muted-2: #5f6a7e;
   --accent: #2f6fed;
   --accent-strong: #1c56c9;
   --accent-soft: rgba(47, 111, 237, 0.1);
@@ -195,15 +195,6 @@ button { font: inherit; color: inherit; }
 .new-chat:hover { background: #ffffff; transform: translateY(-1px); box-shadow: var(--shadow-md), var(--inset); }
 .new-chat:active { transform: translateY(0) scale(0.995); }
 .new-chat span { flex: 1; text-align: left; }
-.new-chat kbd {
-  font: inherit;
-  font-size: 0.62rem;
-  color: var(--muted-2);
-  border: 1px solid var(--hairline-strong);
-  border-radius: 5px;
-  padding: 0.05rem 0.32rem;
-  background: rgba(255, 255, 255, 0.6);
-}
 
 .sidebar-label {
   padding: 0.35rem 0.45rem 0.1rem;
@@ -438,14 +429,6 @@ button { font: inherit; color: inherit; }
   color: #ffffff;
   background: linear-gradient(140deg, #2f6fed, #7b9fff 65%, #b08bff);
   box-shadow: 0 16px 30px -18px rgba(47, 111, 237, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-}
-.empty-kicker {
-  margin: 0 0 0.4rem;
-  color: var(--accent-strong);
-  font-size: 0.64rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 .empty-state h2 {
   font-size: clamp(1.7rem, 3.4vw, 2.5rem);

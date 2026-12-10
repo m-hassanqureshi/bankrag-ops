@@ -157,8 +157,8 @@ export default function ChatClient({ chatId, user, initialChat }: Props) {
         icon: FileText,
       },
       {
-        text: 'What does the HBL addendum waive?',
-        label: 'Policy change',
+        text: 'How many recent transactions can a Konnect customer view for free?',
+        label: 'Account access',
         icon: Sparkle,
       },
       {
@@ -341,7 +341,6 @@ export default function ChatClient({ chatId, user, initialChat }: Props) {
         <button className="new-chat" onClick={newChat}>
           <Plus size={17} weight="bold" />
           <span>New chat</span>
-          <kbd>N</kbd>
         </button>
 
         <div className="sidebar-label">Recent</div>
@@ -403,7 +402,6 @@ export default function ChatClient({ chatId, user, initialChat }: Props) {
           {isEmpty ? (
             <div className="empty-state">
               <span className="empty-mark"><Sparkle size={22} weight="fill" /></span>
-              <p className="empty-kicker">Grounded answers</p>
               <h2>Ask the documents,<br />not the internet.</h2>
               <p className="empty-copy">
                 Every answer is drawn from the indexed policy text, with the page it came from.
