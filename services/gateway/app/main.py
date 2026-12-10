@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 import time
 import uuid
 
@@ -33,6 +34,11 @@ EMBEDDING_VERSION = os.environ.get("EMBEDDING_VERSION", "unknown")
 PROMPT_VERSION = os.environ.get("PROMPT_VERSION", "prompt-v1")
 RAIL_VERSION = os.environ.get("GUARDRAIL_VERSION", "v0-deterministic")
 UPSTREAM_TIMEOUT = float(os.environ.get("GATEWAY_UPSTREAM_TIMEOUT_S", "60"))
+RATE_LIMIT_PER_MIN = int(os.environ.get("GATEWAY_RATE_LIMIT_PER_MIN", "0"))
+RATE_LIMIT_BURST = int(os.environ.get("GATEWAY_RATE_LIMIT_BURST", "0")) or max(RATE_LIMIT_PER_MIN, 1)
+
+_buckets: dict[str, tuple[float, float]] = {}
+_bucket_lock = threading.Lock()
 
 app = FastAPI(title=SERVICE, version="0.1.0")
 if CORS_ORIGINS:
@@ -58,6 +64,23 @@ ABSTENTIONS = Counter("rag_gateway_abstentions_total", "Abstentions by reason", 
 UPSTREAM_ERRORS = Counter(
     "rag_gateway_upstream_errors_total", "Upstream failures by dependency", ["upstream", "error_class"]
 )
+RATE_LIMITED = Counter("rag_gateway_rate_limited_total", "Requests rejected by the local rate limiter", ["scope"])
+
+
+def _allow(key: str) -> tuple[bool, float]:
+    """Token bucket per client. Returns (allowed, retry_after_s)."""
+    if RATE_LIMIT_PER_MIN <= 0:
+        return True, 0.0
+    now = time.monotonic()
+    refill_per_s = RATE_LIMIT_PER_MIN / 60.0
+    with _bucket_lock:
+        tokens, last = _buckets.get(key, (float(RATE_LIMIT_BURST), now))
+        tokens = min(float(RATE_LIMIT_BURST), tokens + (now - last) * refill_per_s)
+        if tokens < 1.0:
+            _buckets[key] = (tokens, now)
+            return False, round((1.0 - tokens) / refill_per_s, 2)
+        _buckets[key] = (tokens - 1.0, now)
+        return True, 0.0
 
 
 class Envelope(BaseModel):
@@ -135,6 +158,13 @@ def _upstream_error(upstream: str, request_id: str, status: int, detail: str) ->
 @app.post("/v1/query", dependencies=[Depends(require_key)])
 async def query(body: QueryRequest, request: Request) -> Response:
     request_id = request.state.request_id
+    scope = request.headers.get("x-api-key") or (request.client.host if request.client else "anonymous")
+    allowed, retry_after = _allow(scope)
+    if not allowed:
+        RATE_LIMITED.labels(scope="client").inc()
+        throttled = error(429, "RATE_LIMITED", "throttled", "request rate above the configured limit", request_id, retryable=True)
+        throttled.headers["Retry-After"] = str(max(1, int(retry_after)))
+        return throttled
     if body.stream:
         return error(422, "STREAMING_NOT_IMPLEMENTED", "validation", "streaming is not implemented in M2", request_id)
 

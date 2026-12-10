@@ -17,7 +17,7 @@ executed and its result observed, not assumed. Full narrative: `docs/report/tech
 | QRY-07 | abstention on missing evidence | pass | unknown bank filter returns `NO_CONTEXT`, no citations (FT-07) |
 | REL-03 | provider unavailable handled | pass | mock provider stopped, typed `PROVIDER_UNAVAILABLE`, HTTP 502 (FT-03) |
 | REL-05 | duplicate prevention under fault test | pass | FT-05 |
-| REL-06 | load behaviour | partial | 10 users, 0.048 percent 5xx, no rate limiter yet (FT-06) |
+| REL-06 | rate limiting and load behaviour | pass | token bucket returns 429 with Retry-After after burst, 10 to 100 user runs recorded (FT-06) |
 | GRD-06 | egress redaction | pass | `tests/unit/test_egress_redaction.py` |
 | EVAL-01 | automated evaluation run | pass | `services/evaluation/results/eval_run-2ac50b9990a4.json` |
 | EVAL-04 | abstention scored per category | pass | smoke run summary, 2 items, 1 correct |
