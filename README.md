@@ -48,9 +48,14 @@ The response carries `answer`, `citations` with doc_id, title, page and section,
 ## Switching to a real provider
 
 The default `docker compose` profile points the generation service at the mock LLM
-(`LLM_BASE_URL=http://mockllm:8090`). To use Groq or Gemini, set the keys and models in `.env`, set
-`LLM_BASE_URL=` empty, and re-run `docker compose up -d generation gateway`. The provider chain,
-timeouts, retries and circuit breaker are in `docs/adr/ADR-0005-llm-provider-failover.md`.
+(`LLM_BASE_URL=http://mockllm:8090`). To use Groq or Gemini:
+
+1. Fill `GROQ_API_KEY` and `GROQ_MODEL`, or `GEMINI_API_KEY` and `GEMINI_MODEL`, in `.env`.
+2. Start the real profile: `docker compose -f docker-compose.yml -f docker-compose.real.yml up -d generation gateway`.
+3. Verify: `curl -s http://localhost:8084/v1/providers` reports the configured provider as healthy.
+
+The provider chain, timeouts, retries and circuit breaker are in
+`docs/adr/ADR-0005-llm-provider-failover.md`.
 
 
 Local unit tests, with pip or with uv:
