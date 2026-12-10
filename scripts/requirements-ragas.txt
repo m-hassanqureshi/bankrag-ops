@@ -4,10 +4,17 @@
 #
 # Ragas and LangChain do not always ship Python 3.14 wheels immediately after a
 # release. If the install fails on 3.14, create a 3.11 or 3.12 venv instead.
-ragas>=0.2,<0.3
-langchain>=0.3
-langchain-core>=0.3
-langchain-google-genai>=2.0
+#
+# Version bounds are deliberate. Ragas 0.2.15 imports
+# langchain_community.chat_models.vertexai, which langchain-community 0.4 removed,
+# and it breaks against LangChain 1.x. Keep the 0.3 line and a matching
+# langchain-openai, otherwise the import fails before any metric runs.
+ragas==0.2.15
+langchain>=0.3,<0.4
+langchain-core>=0.3,<0.4
+langchain-community>=0.3,<0.4
+langchain-openai>=0.2,<0.4
+langchain-google-genai>=2.0,<3
 google-genai>=1.0
 httpx>=0.27
 pymupdf>=1.24

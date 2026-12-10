@@ -172,7 +172,10 @@ def build_judge():
         ChatGoogleGenerativeAI(model=JUDGE_MODEL, google_api_key=JUDGE_KEY, temperature=0)
     )
     judge_embeddings = LangchainEmbeddingsWrapper(
-        GoogleGenerativeAIEmbeddings(model="models/text-embedding-004", google_api_key=JUDGE_KEY)
+        GoogleGenerativeAIEmbeddings(
+            model=os.environ.get("EVAL_JUDGE_EMBEDDING_MODEL", "models/gemini-embedding-001"),
+            google_api_key=JUDGE_KEY,
+        )
     )
     return judge_llm, judge_embeddings
 
@@ -206,8 +209,8 @@ def score_answerable(samples: list[dict], judge, judge_embeddings, metrics) -> d
                 user_input=s["question"],
                 response=s["answer"],
                 retrieved_contexts=s["contexts"],
-                reference=s["reference"],
-                reference_answer=s["ground_truth"],
+                reference_contexts=s["reference"],
+                reference=s["ground_truth"],
             )
             for s in samples
         ]
