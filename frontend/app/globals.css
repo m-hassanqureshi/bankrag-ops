@@ -175,7 +175,7 @@ button { font: inherit; color: inherit; }
   font-weight: 700;
 }
 
-.sidebar-close { display: none; }
+.icon-button.sidebar-close { display: none; }
 
 .new-chat {
   display: flex;
@@ -412,7 +412,7 @@ button { font: inherit; color: inherit; }
 /* Empty state: asymmetric copy + suggestion stack */
 .empty-state {
   width: min(920px, 100%);
-  margin: 6vh auto 0;
+  margin: auto;
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
   gap: 2.4rem;
@@ -784,7 +784,7 @@ a.source-chip:hover { text-decoration: none; background: #ffffff; border-color: 
     box-shadow: 0 0 70px rgba(30, 51, 96, 0.32);
   }
   .sidebar-open { transform: translateX(0); }
-  .sidebar-close { display: inline-flex; }
+  .icon-button.sidebar-close { display: inline-flex; }
   .menu-button { display: inline-flex; }
   .scrim {
     display: block;
