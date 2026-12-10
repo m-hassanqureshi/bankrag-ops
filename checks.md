@@ -40,7 +40,7 @@ executed and its result observed, not assumed. Full narrative: `docs/report/tech
 |---|---|
 | `test_dedup.py::test_point_id_is_stable_for_a_chunk_id` | fails in the combined suite, passes alone; import binding defect |
 | Ingestion `chunks_indexed` counter | reports 0 for the first successful document, data itself is correct |
-| Qdrant collection bootstrap | collection had to be created out of band; ingestion must create it at boot |
+| Qdrant collection bootstrap | fixed: ingestion creates the collection before the dedupe scroll, verified by deleting the collection and re-ingesting |
 | Input rail false positive | "What did the addendum waive?" blocked as OFF_DOMAIN |
 | Ragas | not executed, no judge key |
 | Replica sweeps 1/2/4 | not executed, host port bindings block `--scale` |

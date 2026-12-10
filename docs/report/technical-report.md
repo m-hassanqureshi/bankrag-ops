@@ -117,7 +117,7 @@ mock model never refuses. Reported as a defect, not hidden.
 |---|---|---|
 | Input rail false positive: "What did the addendum waive?" blocked as OFF_DOMAIN | some valid questions abstain | open |
 | Ingestion job reports `chunks_indexed=0` for the first successful document | reporting only, points exist | open |
-| Collection bootstrap missing at service start | first upsert failed until the collection was created manually | open |
+| Collection bootstrap missing at service start | first upsert failed until the collection was created manually | fixed, verified by deleting the collection |
 | Gateway maps generation 503 to 502 `UPSTREAM_FAILED` | client sees a generic code | open |
 | `test_dedup.py::test_point_id_is_stable_for_a_chunk_id` fails in the combined suite | test hygiene, import collision | open |
 | Ragas not executed (no judge key) | quality metrics unmeasured | blocked by decision to run mock only |
