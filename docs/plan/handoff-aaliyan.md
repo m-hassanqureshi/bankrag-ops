@@ -69,3 +69,18 @@ Yours: `data/eval/`, `infra/grafana/`, `loadtests/results/`, `docs/report/`, `do
 Mine: `services/**`, `common/**`, `docker-compose.yml`, `.env.example`, `tests/**`.
 
 If you need a file I own, open the PR with the change and message me instead of pushing it directly.
+
+
+## Update, 2026-12-10 17:25: the set exists now
+
+The 50 question set is committed at data/eval/questions.jsonl and validates. Your remaining work
+changed accordingly:
+
+| Priority | Job | Done when |
+|---|---|---|
+| 1 | Human verification of the 50 reference answers: read each cited chunk, confirm the answer, change erified_by to your name | all 50 reviewed, any correction committed with the question id |
+| 2 | Ragas run with a judge key different from the generation provider | EVAL_JUDGE_PROVIDER and key set, metrics non-null in a run file |
+| 3 | Review the five dashboards against docs/evidence/dashboards.md and add the queue backlog alert once a backlog run exists | dashboards render, alert rule loads |
+| 4 | Capacity ceiling write-up from loadtests/results/summary.csv | docs/evidence/capacity-ceiling.md names the ceiling and the bottleneck |
+
+Do not rebuild the evaluation runner or the dashboards. They work. Extend, verify, record.
