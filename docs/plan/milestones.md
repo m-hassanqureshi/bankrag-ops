@@ -105,7 +105,7 @@ Plan rules
 | ID | Task | Owner | Reqs | Deps | Acceptance |
 |---|---|---|---|---|---|
 | T-045 | Harden live profile: resource limits, restart policy, log rotation | Aaliyan | ARCH-07, SCALE-12, SCALE-14 | T-022 | `live` profile reaches healthy on a 2 vCPU host |
-| T-046 | EC2 deployment plus AWS budget alert evidence | Aaliyan | SUB-09, SCALE-15 | T-045 | public `/v1/health` returns 200 over HTTPS |
+| T-046 | EC2 deployment plus AWS budget alert evidence | Aaliyan | SUB-09, SCALE-15 | T-045 | public `/health` returns 200 over HTTPS |
 | T-047 | Vercel deploy with CORS allowlist and rollback note | Aaliyan | FE-05, SUB-08 | T-023, T-046 | deployed UI answers a query |
 | T-048 | README: install, deploy, API, dataset, eval questions | Hassan | SUB-01, SUB-02 | T-031 | fresh reader can deploy without asking |
 | T-049 | Architecture diagram SVG plus report skeleton | Hassan | SUB-10, SUB-05 | none | SVG committed, report sections stubbed with evidence links |

@@ -1,0 +1,398 @@
+openapi: 3.1.0
+info:
+  title: Evaluation API
+  version: 1.0.0
+  summary: Automated RAG evaluation runs over the live API.
+  description: |
+    Starts and controls evaluation runs that call the deployed gateway, score each answer with the
+    configured judge provider, and persist per-question results. Runs are resumable per question and
+    capped by the verified provider quota. Scores only appear once a run has measured them; the API
+    never returns a placeholder or an illustrative value.
+  license:
+    name: Internal coursework use
+servers:
+  - url: http://evaluation:8085
+    description: Internal network only
+tags:
+  - name: runs
+    description: Evaluation run lifecycle.
+  - name: ops
+    description: Health and metrics endpoints.
+paths:
+  /v1/runs:
+    post:
+      operationId: postRun
+      tags: [runs]
+      summary: Start an evaluation run.
+      description: |
+        Creates the run and enqueues its questions. With resume=true, questions already scored for
+        the same config_id and eval_set_version are skipped and reported in
+        questions_skipped_existing. limit caps the number of questions in this session.
+      x-requirements: [EVAL-01, EVAL-02, EVAL-05, EVAL-07, EVAL-08, DATA-03, DATA-04, EXP-02, SCALE-08]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunRequest'
+      responses:
+        '202':
+          description: Run accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunAccepted'
+        '422':
+          description: Unknown metric, unknown eval_set_version or empty metric list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Gateway or judge provider unavailable.
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    get:
+      operationId: listRuns
+      tags: [runs]
+      summary: List evaluation runs.
+      description: Newest first, capped by configuration.
+      x-requirements: [EVAL-05]
+      responses:
+        '200':
+          description: Run summaries.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunList'
+  /v1/runs/{run_id}:
+    get:
+      operationId: getRun
+      tags: [runs]
+      summary: Run status and scores.
+      description: |
+        progress counts questions finished against planned. scores are null until the corresponding
+        metric has been measured over the finished questions. abstention counts are absolute, and
+        their denominators come from the eval-set categories.
+      x-requirements: [EVAL-02, EVAL-04, EVAL-05, DATA-04]
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      responses:
+        '200':
+          description: Run state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Run'
+        '404':
+          description: Unknown run_id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /v1/runs/{run_id}/pause:
+    post:
+      operationId: pauseRun
+      tags: [runs]
+      summary: Pause a run.
+      description: Stops taking new questions. In-flight questions finish and are persisted.
+      x-requirements: [EVAL-08, SCALE-08]
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      responses:
+        '202':
+          description: Pause accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunAccepted'
+        '409':
+          description: Run is not running.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /v1/runs/{run_id}/resume:
+    post:
+      operationId: resumeRun
+      tags: [runs]
+      summary: Resume a paused run.
+      description: Continues from the persisted per-question results; finished questions are not repeated.
+      x-requirements: [EVAL-08, SCALE-08]
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      responses:
+        '202':
+          description: Resume accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunAccepted'
+        '409':
+          description: Run is not paused or already finished.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /health:
+    get:
+      operationId: getHealth
+      tags: [ops]
+      summary: Liveness and readiness.
+      description: Readiness reports gateway reachability and judge provider configuration.
+      x-requirements: [ARCH-08, EVAL-07]
+      security: []
+      responses:
+        '200':
+          description: Service state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: Gateway or judge unavailable; body still follows HealthResponse.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /metrics:
+    get:
+      operationId: getMetrics
+      tags: [ops]
+      summary: Prometheus metrics.
+      description: Questions scored, failures per stage and judge call counters.
+      x-requirements: [ARCH-08, MON-05]
+      security: []
+      responses:
+        '200':
+          description: Metrics text.
+          content:
+            text/plain:
+              schema:
+                type: string
+components:
+  parameters:
+    RunId:
+      name: run_id
+      in: path
+      required: true
+      description: Evaluation run identifier.
+      schema:
+        type: string
+        minLength: 1
+  headers:
+    RetryAfter:
+      description: Seconds to wait before retrying.
+      schema:
+        type: integer
+        minimum: 0
+  schemas:
+    ErrorEnvelope:
+      $ref: 'error-envelope.schema.json'
+      x-requirements: [EVAL-01, EVAL-08, SCALE-10]
+    RunRequest:
+      type: object
+      additionalProperties: false
+      required: [config_id, eval_set_version, metrics, judge_provider, resume]
+      x-requirements: [EVAL-01, EVAL-02, EVAL-07, EVAL-08, DATA-03]
+      properties:
+        config_id:
+          type: string
+          minLength: 1
+          description: Configuration under test; selects the Qdrant collection and model versions.
+        eval_set_version:
+          type: string
+          minLength: 1
+          description: Evaluation set version to run.
+        metrics:
+          type: array
+          minItems: 1
+          description: Metrics to compute. Each metric is produced by measurement, never filled in.
+          items:
+            type: string
+            enum: [answer_relevancy, faithfulness, context_precision, context_recall, answer_correctness]
+        judge_provider:
+          type: string
+          minLength: 1
+          description: Judge provider or model. Must differ from the generation provider.
+        limit:
+          type: [integer, 'null']
+          minimum: 1
+          description: Maximum questions in this session; null means no per-session cap beyond the configured quota cap.
+        resume:
+          type: boolean
+          description: True reuses per-question results already persisted for this config and eval-set version.
+    RunAccepted:
+      type: object
+      additionalProperties: false
+      required: [run_id, questions_planned, questions_skipped_existing]
+      x-requirements: [EVAL-01, EVAL-08]
+      properties:
+        run_id:
+          type: string
+          minLength: 1
+          description: Run identifier.
+        questions_planned:
+          type: integer
+          minimum: 0
+          description: Questions queued in this run.
+        questions_skipped_existing:
+          type: integer
+          minimum: 0
+          description: Questions skipped because a persisted result already exists for the same config and eval-set version.
+    Run:
+      type: object
+      additionalProperties: false
+      required: [run_id, status, progress, scores, abstention, per_question_path, failures]
+      x-requirements: [EVAL-02, EVAL-04, EVAL-05, DATA-04]
+      properties:
+        run_id:
+          type: string
+          minLength: 1
+          description: Run identifier.
+        status:
+          type: string
+          enum: [queued, running, paused, succeeded, partial, failed]
+          description: partial means some questions were scored and some failed.
+        progress:
+          type: object
+          additionalProperties: false
+          required: [done, total]
+          properties:
+            done:
+              type: integer
+              minimum: 0
+              description: Questions finished, scored or failed.
+            total:
+              type: integer
+              minimum: 0
+              description: Questions planned for the run.
+        scores:
+          type: object
+          additionalProperties: false
+          description: Measured metric values. A value is null until that metric has been measured; null is the only pre-measurement representation.
+          properties:
+            answer_relevancy:
+              type: [number, 'null']
+              description: Measured value; null until measured.
+            faithfulness:
+              type: [number, 'null']
+              description: Measured value; null until measured.
+            context_precision:
+              type: [number, 'null']
+              description: Measured value; null until measured.
+            context_recall:
+              type: [number, 'null']
+              description: Measured value; null until measured.
+            answer_correctness:
+              type: [number, 'null']
+              description: Measured value; null until measured.
+        abstention:
+          type: object
+          additionalProperties: false
+          required: [unanswerable_correct, irrelevant_correct, total]
+          description: Abstention counts, scored separately for the unanswerable and irrelevant categories.
+          properties:
+            unanswerable_correct:
+              type: integer
+              minimum: 0
+              description: Unanswerable questions correctly refused.
+            irrelevant_correct:
+              type: integer
+              minimum: 0
+              description: Irrelevant questions correctly refused.
+            total:
+              type: integer
+              minimum: 0
+              description: Questions with required_abstain=true in this run.
+        per_question_path:
+          type: string
+          minLength: 1
+          description: Path to the persisted per-question results file for this run.
+        failures:
+          type: array
+          description: Per-question failures. One failure never stops the run.
+          items:
+            $ref: '#/components/schemas/RunFailure'
+    RunFailure:
+      type: object
+      additionalProperties: false
+      required: [question_id, stage, code, message]
+      x-requirements: [SCALE-08, EVAL-05]
+      properties:
+        question_id:
+          type: string
+          pattern: '^q-[0-9]{3}$'
+          description: Failed question.
+        stage:
+          type: string
+          enum: [query, judge, persist]
+          description: Stage where the question failed.
+        code:
+          type: string
+          minLength: 1
+          description: Stable failure code.
+        message:
+          type: string
+          minLength: 1
+          description: Redacted failure detail.
+    RunList:
+      type: object
+      additionalProperties: false
+      required: [runs, truncated]
+      x-requirements: [EVAL-05]
+      properties:
+        runs:
+          type: array
+          description: Run summaries, newest first.
+          items:
+            $ref: '#/components/schemas/Run'
+        truncated:
+          type: boolean
+          description: True when more runs exist than the configured cap returned.
+    HealthResponse:
+      type: object
+      additionalProperties: false
+      required: [service, status, version, dependencies]
+      x-requirements: [ARCH-08, EVAL-07]
+      properties:
+        service:
+          type: string
+          minLength: 1
+          description: Service name.
+        status:
+          type: string
+          enum: [ok, degraded, unavailable]
+          description: Aggregate readiness.
+        version:
+          type: string
+          minLength: 1
+          description: Build version.
+        dependencies:
+          type: object
+          additionalProperties: false
+          required: [gateway, judge]
+          properties:
+            gateway:
+              $ref: '#/components/schemas/DependencyState'
+            judge:
+              $ref: '#/components/schemas/DependencyState'
+    DependencyState:
+      type: object
+      additionalProperties: false
+      required: [status, latency_ms]
+      x-requirements: [ARCH-08, EVAL-07]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded, down]
+          description: Reachability.
+        latency_ms:
+          type: [number, 'null']
+          minimum: 0
+          description: Probe duration; null when the probe did not complete.

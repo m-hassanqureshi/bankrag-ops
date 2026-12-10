@@ -78,7 +78,7 @@ connectivity check recorded in `checks.md` (SCALE-14).
 | Certificate source | host provided, path mounted read only, never committed |
 | Redirect | port 80 redirects to 443 |
 | HSTS | enabled only after the certificate is stable |
-| Verification | `curl -sS -o /dev/null -w "%{http_code}" https://$GATEWAY_HOST/v1/health` returns 200 |
+| Verification | `curl -sS -o /dev/null -w "%{http_code}" https://$GATEWAY_HOST/health` returns 200 |
 
 ## 6. Frontend deployment
 
@@ -105,7 +105,7 @@ connectivity check recorded in `checks.md` (SCALE-14).
 1. `cp .env.example .env` and fill values.
 2. `docker compose up --build -d`.
 3. `docker compose ps` shows every service healthy.
-4. `curl -s localhost:8080/v1/health` returns 200 with dependency status.
+4. `curl -s localhost:8080/health` returns 200 with dependency status.
 5. Ingest one document: `POST /v1/ingest` with a manifest row, poll `GET /v1/ingest/jobs/{job_id}`.
 6. Query: `POST /v1/query` with a question that the corpus answers, expect citations.
 7. Query an unanswerable question, expect `abstained=true`.
@@ -132,3 +132,5 @@ Failure of step 3 or 4 blocks the gate. The exact output of steps 3 and 4 belong
 | AQ-06 | Domain name and certificate source for HTTPS | owner |
 | AQ-07 | Vercel project and origin URL | owner |
 | AQ-08 | AWS free-plan credit and expiry values | owner |
+| AQ-09 | Browser key rotation versus a compile-time public env var: either fetch the key at runtime or accept key rotation requiring a redeploy | Aaliyan |
+| AQ-10 | Guardrail rail calls draw on the same free-tier LLM quota as generation; no requirement budgets them yet | Hassan |

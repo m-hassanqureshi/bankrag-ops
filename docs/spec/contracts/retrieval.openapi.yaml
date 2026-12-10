@@ -89,7 +89,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
-  /v1/health:
+  /health:
     get:
       operationId: getHealth
       tags: [ops]
@@ -110,7 +110,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HealthResponse'
-  /v1/metrics:
+  /metrics:
     get:
       operationId: getMetrics
       tags: [ops]
@@ -145,6 +145,7 @@ components:
   schemas:
     ErrorEnvelope:
       $ref: 'error-envelope.schema.json'
+      x-requirements: [QRY-03, REL-02, SCALE-10]
     RetrieveRequest:
       type: object
       additionalProperties: false

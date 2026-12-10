@@ -76,7 +76,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ModelInfo'
-  /v1/health:
+  /health:
     get:
       operationId: getHealth
       tags: [ops]
@@ -97,7 +97,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HealthResponse'
-  /v1/metrics:
+  /metrics:
     get:
       operationId: getMetrics
       tags: [ops]
@@ -132,6 +132,7 @@ components:
   schemas:
     ErrorEnvelope:
       $ref: 'error-envelope.schema.json'
+      x-requirements: [ARCH-02, REL-01, SCALE-10]
     EmbeddingRequest:
       type: object
       additionalProperties: false
