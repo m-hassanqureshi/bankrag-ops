@@ -67,7 +67,7 @@ def main() -> int:
 
     gateway = args.gateway.rstrip("/")
 
-    status, body = post(f"{gateway}/v1/query", {"question": "What did the addendum waive?"}, args.api_key)
+    status, body = post(f"{gateway}/v1/query", {"question": "What length of PIN does a customer create when registering for a Konnect BB Account?"}, args.api_key)
     answered = status == 200 and bool(body.get("answer")) and bool(body.get("citations"))
     results.append(("query answered with citations", answered, f"http {status} citations {len(body.get('citations') or [])}"))
 

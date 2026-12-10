@@ -1,0 +1,18 @@
+# Real provider override. The base compose file defaults LLM_BASE_URL to the mock LLM, and Compose
+# treats an empty value as unset, so switching providers needs this override to pass an empty base URL
+# explicitly.
+#
+# Usage:
+#   set GROQ_API_KEY and GROQ_MODEL (or GEMINI_API_KEY and GEMINI_MODEL) in .env
+#   docker compose -f docker-compose.yml -f docker-compose.real.yml up -d generation gateway
+#   curl -s http://localhost:8084/v1/providers
+
+services:
+  generation:
+    environment:
+      LLM_BASE_URL: ""
+      LLM_PROVIDER_ORDER: ${LLM_PROVIDER_ORDER:-groq,gemini}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
