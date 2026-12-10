@@ -25,11 +25,11 @@ Snapshot date 2026-12-10, six public documents, two issuers plus a regulator.
 | Metric | Measured |
 |---|---|
 | Documents in manifest | 6 |
-| Documents ingested successfully | 6 |
-| Chunks in Qdrant | 623 |
+| Documents ingested successfully | 5, one rejected for an unreadable text layer |
+| Chunks in Qdrant | 398 |
 | Chunk size / overlap | 512 tokens / 10 percent |
 | Embedding dimension | 384 |
-| Ingestion failures | 0 |
+| Ingestion failures | 1 rejected with a logged reason (SBP glyph copy) |
 
 Source list and SHA-256: `data/manifest.csv`. Licensing: public documents, redistributed by
 reference, files not committed.
