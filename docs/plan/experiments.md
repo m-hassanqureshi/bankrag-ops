@@ -106,3 +106,30 @@ exhaustion pause does not lose work.
 Before starting, read `docs/spec/llm-limits.md`. Compute
 `budget = questions x metrics x configs` and compare against the verified judge quota. If the budget
 exceeds the quota, reduce the grid and record the reduction in `docs/evidence/eval-runs.md`.
+
+
+## 7. Results recorded 2026-12-10 (smoke scale, mock LLM)
+
+These runs used the six-question smoke set (data/eval/smoke.jsonl), four answerable questions, so
+citation hit rate has a denominator of four. They validate the harness and expose constraints. They
+do not rank configurations. Quality metrics are null because no judge was configured.
+
+| Config id | Chunk | Overlap | Top-k | Collection | Chunks | Citation hit | Abstention | Latency avg | Note |
+|---|---|---|---|---|---|---|---|---|---|
+| cfg-256-10-5 | 256 | 10 percent | 5 | chunks_256 | 1030 | 1.00 | 0.50 | 177.3 ms | indexed and evaluated |
+| cfg-512-10-5 | 512 | 10 percent | 5 | chunks | 623 | 1.00 | 0.50 | 80.2 ms | baseline |
+| cfg-512-10-3 | 512 | 10 percent | 3 | chunks | 623 | 1.00 | 0.50 | 162.2 ms | single run, cold start not excluded |
+| cfg-512-10-10 | 512 | 10 percent | 10 | chunks | 623 | 1.00 | 0.50 | 72.1 ms | single run |
+| cfg-1024-10-5 | 1024 | 10 percent | 5 | none | 0 | n/a | n/a | n/a | failed: text exceeds the 512 token input window of bge-small-en-v1.5 |
+
+Findings:
+
+1. Chunk size 1024 tokens cannot be embedded by the chosen model. The embedding service rejects the
+   request and ingestion fails per document. Raising the size would require a truncation policy or a
+   model with a longer window, which is an ADR-level change, not a config flag.
+2. Top-k 3 versus 5 versus 10 does not change citation hit on four questions. The smoke set is too
+   small to show a difference, and all three return the expected document and page.
+3. Latency differences between runs are dominated by cold start and single-run noise. No latency
+   ranking is claimed.
+4. The harness is resumable and stores one JSON per run with per-question rows, so the full grid can
+   run later without rebuilding anything.
