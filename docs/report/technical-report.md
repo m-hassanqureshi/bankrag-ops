@@ -132,9 +132,13 @@ mock model never refuses. Reported as a defect, not hidden.
    Gemini.
 3. Qdrant runs single node with shard_number 1. Sharding and replication are configured but not
    demonstrated in the cluster profile.
-4. Horizontal scaling was measured at 25 users only, for 1, 2 and 4 replicas of gateway, generation and
+4. Score threshold abstention is not viable with this embedding model: the unanswerable safe deposit
+   box question scores 0.732 and a genuine answered question scores 0.744, so any threshold that
+   rejects the unanswerable one also rejects the answerable one. Abstention currently relies on no
+   evidence or the input rail, not on a score cut.
+5. Horizontal scaling was measured at 25 users only, for 1, 2 and 4 replicas of gateway, generation and
    retrieval. Scaling at 50 and 100 users was not measured, and Qdrant stays a single node.
-5. The frontend builds and holds no secrets but was not deployed to Vercel tonight.
+6. The frontend builds and holds no secrets but was not deployed to Vercel tonight.
 
 ## 9. Next steps, in order of value
 
