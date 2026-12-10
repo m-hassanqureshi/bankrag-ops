@@ -30,7 +30,7 @@ executed and its result observed, not assumed. Full narrative: `docs/report/tech
 | SUB-01 | end to end smoke | pass | python scripts/smoke_check.py 10 of 10 checks pass |
 | LOG-05 | Loki receives only this project | pass | promtail keep rule on compose project, gateway stream verified |
 | SUB-09 | Grafana login with configured password | pass | basic auth 200 with the configured admin password |
-| SUB-06 | CI runs unit, eval and style jobs | pending | workflow added, first run on the next push |
+| SUB-06 | CI runs unit, eval and style jobs | pass | run 48533513258 success at 11:15 UTC |
 | SUB-11 | no emoji, no em dash in docs | pass | scan across `docs/`, zero matches |
 | Unit suite | `pytest tests/unit` | pass | 126 passed, no failures |
 | Load | k6 10 users 60s | pass | 34.58 rps, P95 438 ms, `loadtests/results/lt-light-r1.json` |
