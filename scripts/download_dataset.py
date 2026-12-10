@@ -15,7 +15,9 @@ import csv
 import hashlib
 import pathlib
 import sys
-import urllib.request
+import time
+
+import httpx
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "data" / "manifest.csv"
@@ -61,9 +63,26 @@ def download(row: dict[str, str], dry_run: bool) -> str:
     if dry_run:
         return f"would   {row['doc_id']} {row['url']}"
     target.parent.mkdir(parents=True, exist_ok=True)
-    request = urllib.request.Request(row["url"], headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=120) as response:
-        payload = response.read()
+    payload = None
+    last_error = ""
+    headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "application/pdf,application/octet-stream,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+    for attempt in range(1, 4):
+        try:
+            with httpx.Client(follow_redirects=True, timeout=120.0, headers=headers) as client:
+                response = client.get(row["url"])
+            response.raise_for_status()
+            payload = response.content
+            break
+        except (httpx.HTTPError, httpx.InvalidURL) as exc:
+            last_error = f"{type(exc).__name__}: {exc}"
+            if attempt < 3:
+                time.sleep(2 * attempt)
+    if payload is None:
+        return f"FAILED  {row['doc_id']} after 3 attempts, {last_error}"
     target.write_bytes(payload)
     actual = sha256_file(target)
     if actual != expected:
@@ -83,7 +102,7 @@ def main() -> int:
     for row in rows:
         result = download(row, args.dry_run)
         print(result)
-        if result.startswith("MISMATCH"):
+        if not result.startswith("ok") and not result.startswith("would"):
             failures += 1
 
     print(f"\n{len(rows)} rows, {failures} hash failures")
