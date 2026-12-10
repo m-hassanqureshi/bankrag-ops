@@ -6,7 +6,7 @@ this repo. Unmeasured areas are named as unmeasured.
 ## 1. What runs
 
 Thirteen containers start with `docker compose up --build -d`: six FastAPI services, Qdrant,
-RabbitMQ, nginx, Prometheus, Grafana, Loki, Promtail, plus a mock LLM in the dev profile.
+RabbitMQ, nginx, Prometheus, Grafana, Loki, Promtail, cAdvisor, plus a mock LLM in the dev profile.
 
 | Service | Role | State |
 |---|---|---|
