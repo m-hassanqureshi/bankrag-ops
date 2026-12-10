@@ -99,6 +99,12 @@ export default function ChatClient({ chatId, user, initialChat }: Props) {
   }, [chatId, user]);
 
   useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.pathname === '/') {
+      window.history.replaceState(null, '', `/c/${chatId}`);
+    }
+  }, [chatId]);
+
+  useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [messages, busy]);
 
