@@ -11,6 +11,7 @@ services:
     volumes:
       - ./infra/nginx/nginx.tls.conf:/etc/nginx/nginx.conf:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro
     ports:
       - "443:443"
 
