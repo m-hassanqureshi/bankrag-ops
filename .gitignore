@@ -22,7 +22,9 @@ htmlcov/
 # Data and artifacts
 data/*
 !data/manifest.csv
+!data/raw/SOURCES.md
 !data/eval/
+!data/eval/**
 artifacts/
 *.sqlite3
 *.db
@@ -38,3 +40,14 @@ logs/
 Thumbs.db
 .idea/
 .vscode/
+
+# Frontend
+node_modules/
+.next/
+out/
+frontend/.next/
+frontend/node_modules/
+
+# Local run artifacts
+compose-up.log
+*.log
