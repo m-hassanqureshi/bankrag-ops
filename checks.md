@@ -16,6 +16,7 @@ executed and its result observed, not assumed. Full narrative: `docs/report/tech
 | QRY-01 | answer with citations | pass | 5 citations with doc_id, page, section |
 | QRY-06 | citations map to retrieved chunks | pass | `tests/integration/test_citations.py` |
 | QRY-07 | abstention on missing evidence | pass | unknown bank filter returns `NO_CONTEXT`, no citations (FT-07) |
+| Intent routing | casual chat stays in scope, policy uses the corpus | pass | "hello", "who are you" and "thanks" returned casual replies with no citations; PIN returned 5 citations; unsupported policy returned `NO_CONTEXT` |
 | REL-03 | provider unavailable handled | pass | mock provider stopped, typed `PROVIDER_UNAVAILABLE`, HTTP 502 (FT-03) |
 | Multi-model fallback | quota or bad model switches to next model | pass | invalid first Groq model skipped, qwen answered with 5 citations in 242 ms; six providers listed in `/v1/providers` |
 | REL-05 | duplicate prevention under fault test | pass | FT-05 |
