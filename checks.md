@@ -23,7 +23,8 @@ executed and its result observed, not assumed. Full narrative: `docs/report/tech
 | EVAL-01 | automated evaluation run | pass | `services/evaluation/results/eval_run-2ac50b9990a4.json` |
 | EVAL-04 | abstention scored per category | pass | smoke run summary, 2 items, 1 correct |
 | EVAL-02 | Ragas metrics | not run | no judge provider, values null by design |
-| MON-01 | metrics scraped | pass | 7 Prometheus targets, 6 up, evaluation restarted after |
+| MON-05 | alert rules load and thresholds calibrated | pass | Prometheus rules health ok, latency 1.5 s and error 2 percent set from measured runs |
+| MON-01 | metrics scraped | pass | 8 Prometheus targets, all up |
 | MON-03 | five provisioned dashboards load | pass | provisioning log, docs/evidence/dashboards.md |
 | MON-09 | container metrics from cAdvisor | pass | 8 Prometheus targets up, container_cpu series present |
 | LOG-01 | structured JSON logs with request id | pass | `docker compose logs ingestion` |
