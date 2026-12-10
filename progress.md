@@ -32,7 +32,7 @@ green CI, measured load and fault evidence. Traceability now records 32 verified
 
 | Item | Owner | State |
 |---|---|---|
-| 50 question verified eval set | Aaliyan | in progress, assistant draft running |
+| 50 question eval set | Aaliyan | drafted and validated, human sign-off pending |
 | Ragas metrics with a judge provider | Aaliyan | blocked, needs a key |
 | Real provider end to end | Hassan | blocked, no key |
 | Overlap and chunk experiment at full scale | Hassan | smoke only, n=4 |

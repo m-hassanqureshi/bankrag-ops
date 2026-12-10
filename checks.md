@@ -9,7 +9,8 @@ executed and its result observed, not assumed. Full narrative: `docs/report/tech
 | ARCH-08 | `/health` and `/metrics` on every service | pass | curl each published port, 200 |
 | ARCH-06 | `.env` untracked, no secret in git | pass | working tree clean of secrets, env guard active |
 | ARCH-02 | embedding parity, same model for index and query | pass | `tests/integration/test_embedding_parity.py` |
-| ING-04 | real corpus upsert | pass | 623 points in `chunks` from 6 documents |
+| ING-01 | unreadable text layer rejected | pass | SBP PDF ratio 0.086, job failed with UNPARSEABLE_DOCUMENT |
+| ING-04 | real corpus upsert | pass | 398 points in `chunks` from 5 legible documents, 225 glyph chunks removed |
 | ING-06 | duplicate upload skipped | pass | second submit `deduplicated=true`, count unchanged (FT-05) |
 | ING-11 | manifest hash guard | pass | `tests/unit/test_manifest_guard.py`, tampered hash rejected |
 | QRY-01 | answer with citations | pass | 5 citations with doc_id, page, section |

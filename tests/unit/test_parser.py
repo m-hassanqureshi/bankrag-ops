@@ -19,7 +19,7 @@ from runtime import claim_app_package, release_app_package  # noqa: E402
 claim_app_package()
 
 from app.errors import InvalidDocument, UnparseableDocument  # noqa: E402
-from app.parser import PARSER_VERSION, parse_pdf  # noqa: E402
+from app.parser import PARSER_VERSION, parse_pdf, printable_ascii_ratio  # noqa: E402
 
 release_app_package()
 
@@ -93,3 +93,11 @@ def test_extracts_effective_date_when_stated(tmp_path):
     )
     parsed = parse_pdf(pdf)
     assert parsed.effective_date == "2025-01-01"
+
+
+def test_printable_ratio_separates_prose_from_broken_glyphs():
+    prose = "The bank shall charge a fee for duplicate statements on request. "
+    broken = "\u00fe\u00ff" * 60
+    assert printable_ascii_ratio(prose) > 0.95
+    assert printable_ascii_ratio(broken) < 0.6
+    assert printable_ascii_ratio("") == 0.0

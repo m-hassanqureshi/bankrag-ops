@@ -9,6 +9,7 @@ Covers: ING-01, ING-02.
 
 from __future__ import annotations
 
+import os
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -19,6 +20,20 @@ from pypdf import PdfReader
 from app.errors import InvalidDocument, UnparseableDocument
 
 PARSER_VERSION = "ingest-parser-v1"
+MIN_PRINTABLE_RATIO = float(os.environ.get("INGESTION_MIN_PRINTABLE_RATIO", "0.6"))
+
+
+def printable_ascii_ratio(text: str) -> float:
+    """Share of characters that are printable ASCII or common whitespace.
+
+    A PDF whose font mapping is broken yields replacement glyphs rather than English words, so the
+    ratio falls far below normal prose. The cutoff is a configurable heuristic and needs calibration
+    against more documents; it is not a benchmark.
+    """
+    if not text:
+        return 0.0
+    good = sum(1 for char in text if 0x20 <= ord(char) <= 0x7E or char in "\n\r\t")
+    return good / len(text)
 
 _PAGE_NUMBER = re.compile(r"^\s*(?:page\s+)?\d{1,4}(?:\s*(?:of|/)\s*\d{1,4})?\s*$", re.IGNORECASE)
 _MULTI_SPACE = re.compile(r"[ \t\u00a0]{2,}")
@@ -199,6 +214,13 @@ def parse_pdf_bytes(data: bytes, source_name: str = "document.pdf") -> ParsedDoc
     full_text = clean_text("\n\n".join(page.text for page in pages if page.text))
     if not full_text:
         raise UnparseableDocument(f"no extractable text: {source_name}")
+
+    ratio = printable_ascii_ratio(full_text)
+    if ratio < MIN_PRINTABLE_RATIO:
+        raise UnparseableDocument(
+            f"text layer is not machine readable: {source_name} "
+            f"printable_ascii_ratio={ratio:.3f} below {MIN_PRINTABLE_RATIO}"
+        )
 
     metadata: dict[str, str] = {}
     try:
