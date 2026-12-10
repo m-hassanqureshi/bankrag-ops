@@ -1,0 +1,11 @@
+# Experiment override: ingestion API publishes, no inline worker, separate collection.
+# Usage:
+#   docker compose -f docker-compose.yml -f infra/experiments/queue-no-worker.yml up -d ingestion
+#   docker compose -f docker-compose.yml -f infra/experiments/queue-no-worker.yml \
+#     run -d --name queue-worker ingestion python -m app.worker
+
+services:
+  ingestion:
+    environment:
+      INGESTION_INLINE_WORKER: "false"
+      QDRANT_COLLECTION: chunks_queue_test

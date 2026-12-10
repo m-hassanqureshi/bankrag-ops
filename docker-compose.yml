@@ -35,6 +35,22 @@ services:
       start_period: 20s
     networks: [ragnet]
 
+  rabbitmq-exporter:
+    image: kbudde/rabbitmq-exporter@sha256:12f27d6d84e6dbdd72c6bc2605e48af9910517394483c1dfa3230e49d3e32107
+    environment:
+      RABBIT_URL: http://rabbitmq:15672
+      RABBIT_USER: ${RABBITMQ_USER:-rag}
+      RABBIT_PASSWORD: ${RABBITMQ_PASS:-rag}
+      RABBIT_CAPABILITIES: bert,no_sort
+      PUBLISH_PORT: "9419"
+      LOG_LEVEL: info
+    ports:
+      - "127.0.0.1:9419:9419"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks: [ragnet]
+
   nginx:
     image: nginx:1.27-alpine
     volumes:
@@ -234,8 +250,14 @@ services:
     networks: [ragnet]
 
   cadvisor:
-    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    image: gcr.io/cadvisor/cadvisor@sha256:3de2bd5203120b866d74a9b283b2ffb8ec382fbf9dc321814700c6ea6f44ec57
     privileged: true
+    command:
+      - --docker_only=true
+      - --store_container_labels=true
+      - --whitelisted_container_labels=com.docker.compose.service,com.docker.compose.project
+    environment:
+      DOCKER_API_VERSION: "1.44"
     volumes:
       - /:/rootfs:ro
       - /var/run:/var/run:ro

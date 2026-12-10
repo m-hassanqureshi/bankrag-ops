@@ -1,10 +1,12 @@
 # Runbook: Queue backlog
 
-Alert: `RagQueueBacklog`, warning, ready messages above the configured depth.
+Alert: `RagQueueBacklog`, warning, ready messages above 10 for 5 minutes.
 Requirement: MON-08, ING-07.
 
-Status: the alert expression is defined but its threshold is still TBD because no backlog run exists.
-Do not set a number without a measurement; use the RabbitMQ UI during a real backlog first.
+Status: measured on 2026-12-10. A full six-document manifest replay into a clean collection
+reached ready depth 6 and drained in 83.8 s with one worker on the demo host. A threshold of 10
+is above that complete replay, so a sustained depth above 10 means producers are outpacing the
+worker rather than a normal bulk import.
 
 ## Confirm
 

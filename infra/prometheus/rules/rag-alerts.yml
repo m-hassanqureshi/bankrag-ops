@@ -19,3 +19,9 @@ groups:
         labels: { severity: critical }
         annotations:
           summary: "Scrape target is down"
+      - alert: RagQueueBacklog
+        expr: rabbitmq_queue_messages_ready{queue="ingest.documents"} > 10
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Ingestion queue above 10 ready messages for 5 minutes; a full 6-document manifest replay drained in 83.8 s on 2026-12-10"
