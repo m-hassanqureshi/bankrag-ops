@@ -1,5 +1,5 @@
 # TLS override. Requires:
-#   - TLS_HOST in .env, for example 15.206.148.100.nip.io
+#   - TLS_HOST in .env, for example 65.0.193.134.nip.io
 #   - infra/nginx/nginx.tls.conf rendered from nginx.tls.conf.template
 #   - a certificate at /etc/letsencrypt/live/$TLS_HOST
 #

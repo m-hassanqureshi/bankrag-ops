@@ -1,7 +1,7 @@
 # Chat app evidence
 
 Date: 2026-12-10. Public URL: `https://bankrag-frontend.vercel.app`, a full-site rewrite proxy to
-`https://15.206.148.100.nip.io`.
+`https://65.0.193.134.nip.io`.
 
 ## What was tested
 

@@ -1,7 +1,10 @@
 # Live deployment evidence
 
 Date: 2026-12-10. Host: AWS EC2, 2 vCPU, 7.6 GiB RAM, 28 GB root volume.
-Public hostname: `15.206.148.100.nip.io` (nip.io maps the name to the instance address).
+Public hostname: `65.0.193.134.nip.io` (nip.io maps the name to the instance address).
+
+An Elastic IP was attached on 2026-12-10. The address moved from `15.206.148.100` to
+`65.0.193.134` on the same instance, and the certificate was reissued for the new name.
 
 ## What runs
 
@@ -16,16 +19,16 @@ a five-citation answer.
 | Corpus | 398 vectors in collection `chunks`, 384 dimensions |
 | Documents | 5 legible; the SBP guideline copy is rejected as unparseable |
 | TLS | Let's Encrypt certificate, verified from an external host, `ssl_verify_result 0` |
-| Grafana | `https://15.206.148.100.nip.io/grafana/`, redirects to login, 302 |
+| Grafana | `https://65.0.193.134.nip.io/grafana/`, redirects to login, 302 |
 | Frontend | `https://bankrag-frontend.vercel.app`, 200, gateway CORS allows this origin |
 
 ## Measured checks, from outside the instance
 
 | Check | Command | Result |
 |---|---|---|
-| HTTPS health | `curl https://15.206.148.100.nip.io/health` | 200 |
-| HTTP redirect | `curl http://15.206.148.100.nip.io/` | 301 to HTTPS |
-| Grafana | `curl https://15.206.148.100.nip.io/grafana/` | 302 to `/grafana/login` |
+| HTTPS health | `curl https://65.0.193.134.nip.io/health` | 200 |
+| HTTP redirect | `curl http://65.0.193.134.nip.io/` | 301 to HTTPS |
+| Grafana | `curl https://65.0.193.134.nip.io/grafana/` | 302 to `/grafana/login` |
 | Certificate | `curl -w '%{ssl_verify_result}'` | 0 |
 | Smoke suite | `python3 scripts/smoke_check.py` on the host | 10 checks, 0 failed |
 

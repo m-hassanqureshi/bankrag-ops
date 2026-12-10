@@ -29,7 +29,7 @@ verification.
 4. Guests get chats in `localStorage` keyed by the same URL id. No account is needed. Guest chats
    are not merged into an account on login.
 5. The Vercel project stops building Next and becomes a full-site rewrite proxy to
-   `https://15.206.148.100.nip.io`. The browser stays on the Vercel origin, so cookies remain
+   `https://65.0.193.134.nip.io`. The browser stays on the Vercel origin, so cookies remain
    first-party and the database stays private on EC2.
 6. The gateway is called from the Next server, not the browser, so `GATEWAY_API_KEY` is no longer
    shipped in a `NEXT_PUBLIC_` variable.
