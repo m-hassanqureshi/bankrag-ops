@@ -78,6 +78,41 @@ tunnel. The app already binds internal services to 127.0.0.1.
 10. Advanced details: leave IAM instance profile empty. The app needs no AWS API access.
 11. Launch. Wait until instance state is `Running` and status checks are `2/2`.
 
+## Step 4b: if a micro instance already exists
+
+A default free-plan `t3.micro` has 908 MiB RAM and a 6.7 GB root disk. The stack needs 8 GiB and
+30 GB. Resize before installing anything.
+
+1. EC2, `Instances`, select `bankrag-ops`, `Instance state`, `Stop instance`. Wait for `Stopped`.
+2. `Actions`, `Instance settings`, `Change instance type`. Pick `t3.large` (2 vCPU, 8 GiB) first,
+   it is the same family and always offered. `m7i-flex.large` is acceptable if listed.
+3. If the type is greyed out, the free plan is enforcing its limits. Upgrade the account to the paid
+   plan from `Billing and Cost Management`; the signup credits still apply. Tell me before paying
+   anything beyond the 5 USD budget.
+4. EC2, `Volumes`, select the root volume, `Actions`, `Modify volume`, size `30` GiB, type `gp3`.
+5. `Instance state`, `Start instance`. The Elastic IP stays attached across stop and start.
+6. Grow the filesystem, then verify:
+
+```bash
+sudo growpart /dev/nvme0n1 1
+sudo resize2fs /dev/nvme0n1p1
+df -h /
+free -h
+```
+
+Expect about 30 GB total and 8 GiB RAM. If `growpart` reports no change, run `lsblk` and send me
+the output.
+
+7. Optional but recommended before a Docker build on 8 GiB:
+
+```bash
+sudo fallocate -l 2G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+```
+
 ## Step 5: attach a fixed IP
 
 1. EC2 left menu, `Elastic IPs`, `Allocate Elastic IP address`, allocate.
