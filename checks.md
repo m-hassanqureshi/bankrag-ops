@@ -41,6 +41,7 @@ executed and its result observed, not assumed. Full narrative: `docs/report/tech
 | FE-05 | reproducible deployment | pass | frontend Dockerfile, compose `frontend` and `postgres`, `vercel.json`, frontend README |
 | Chat sessions | accounts, cookie, saved chats | pass | signup, create, send, list, rename, reload, password change and logout through the Vercel proxy |
 | Guest mode | no account required | pass | guest query 200 with 5 citations, chat kept in localStorage under `/c/<uuid>` |
+| Disposable email | signup rejects temp domains | pass | `temp@mailinator.com` returns 400, "Temporary email domains are not allowed" |
 | SUB-06 | CI runs unit, eval and style jobs | pass | run 48533513258 success at 11:15 UTC |
 | SUB-11 | no emoji, no em dash in docs | pass | scan across `docs/`, zero matches |
 | Integration suite | per service, live Qdrant and embedding | pass | ingestion 16, embedding and retrieval 20, generation 22, all passed on 2026-12-10 |

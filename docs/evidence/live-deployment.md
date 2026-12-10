@@ -6,13 +6,13 @@ Public hostname: `15.206.148.100.nip.io` (nip.io maps the name to the instance a
 ## What runs
 
 `docker compose -f docker-compose.yml -f docker-compose.real.yml -f docker-compose.tls.yml up --build -d`
-starts 16 containers. During the measurements below, generation ran Groq in live mode. The Groq
-free tier then hit its daily token cap of 200,000, so the host was switched to the mock model to
-keep the public demo available. The real-provider rows below are from the earlier window.
+starts 16 containers. Generation runs Groq in live mode with model `qwen/qwen3.8-27b`. The earlier
+model hit its 200,000 token daily cap; this model has a separate allowance, measured at 330 ms for
+a five-citation answer.
 
 | Item | Value |
 |---|---|
-| Generation provider | Groq for the measured window, mock since the daily cap was hit |
+| Generation provider | Groq live, model qwen/qwen3.8-27b, circuit closed |
 | Corpus | 398 vectors in collection `chunks`, 384 dimensions |
 | Documents | 5 legible; the SBP guideline copy is rejected as unparseable |
 | TLS | Let's Encrypt certificate, verified from an external host, `ssl_verify_result 0` |
