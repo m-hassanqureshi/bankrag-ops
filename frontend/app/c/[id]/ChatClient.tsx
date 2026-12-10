@@ -3,6 +3,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import {
+  ArrowUp,
+  Check,
+  Copy,
+  FileText,
+  List,
+  Plus,
+  SignOut,
+  Sparkle,
+  Trash,
+  UserCircle,
+  X,
+} from '@phosphor-icons/react';
 import type { ChatMessage, ChatSummary } from '../../../lib/chat';
 import type { QueryResponse, Timings } from '../../../lib/types';
 import {
@@ -48,6 +61,21 @@ function timingRows(timings: Timings): Array<[string, number | null]> {
   ];
 }
 
+function timeAgo(iso: string): string {
+  if (!iso) {
+    return '';
+  }
+  const stamp = new Date(iso).getTime();
+  if (Number.isNaN(stamp)) {
+    return '';
+  }
+  const seconds = Math.max(0, (Date.now() - stamp) / 1000);
+  if (seconds < 60) return 'now';
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
+  return `${Math.floor(seconds / 86400)}d`;
+}
+
 async function readError(response: Response): Promise<string> {
   try {
     const body = await response.json();
@@ -67,6 +95,7 @@ export default function ChatClient({ chatId, user, initialChat }: Props) {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [ready, setReady] = useState(Boolean(user) || Boolean(initialChat));
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -122,9 +151,21 @@ export default function ChatClient({ chatId, user, initialChat }: Props) {
 
   const suggestions = useMemo(
     () => [
-      'What length of PIN does a Konnect customer create?',
-      'What does the HBL addendum waive?',
-      'What are the late payment charges?',
+      {
+        text: 'What length of PIN does a Konnect customer create?',
+        label: 'Product rules',
+        icon: FileText,
+      },
+      {
+        text: 'What does the HBL addendum waive?',
+        label: 'Policy change',
+        icon: Sparkle,
+      },
+      {
+        text: 'What are the late payment charges?',
+        label: 'Fees and charges',
+        icon: FileText,
+      },
     ],
     [],
   );
@@ -271,51 +312,74 @@ export default function ChatClient({ chatId, user, initialChat }: Props) {
     router.refresh();
   }
 
+  async function copyAnswer(message: Message) {
+    try {
+      await navigator.clipboard.writeText(message.content);
+      setCopiedId(message.id);
+      window.setTimeout(() => setCopiedId(null), 1600);
+    } catch {
+      // clipboard can be blocked; leave the button unchanged
+    }
+  }
+
   return (
     <div className="app-shell">
       <aside className={sidebarOpen ? 'sidebar sidebar-open' : 'sidebar'} aria-label="Chat history">
         <div className="sidebar-top">
-          <span className="brand">Bank Policy RAG</span>
+          <a className="brand-lockup" href="/" onClick={(event) => { event.preventDefault(); newChat(); }}>
+            <span className="brand-mark"><Sparkle size={17} weight="fill" /></span>
+            <span className="brand-copy">
+              <strong>Policy Desk</strong>
+              <small>Bank RAG</small>
+            </span>
+          </a>
           <button className="icon-button sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="Close sidebar">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            <X size={18} weight="bold" />
           </button>
         </div>
+
         <button className="new-chat" onClick={newChat}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-          New chat
+          <Plus size={17} weight="bold" />
+          <span>New chat</span>
+          <kbd>N</kbd>
         </button>
-        <nav className="chat-list">
+
+        <div className="sidebar-label">Recent</div>
+        <nav className="chat-list" aria-label="Chats">
           {chats.map((chat) => (
             <div key={chat.id} className={chat.id === chatId ? 'chat-row active' : 'chat-row'}>
               <button className="chat-link" onClick={() => { setSidebarOpen(false); router.push(`/c/${chat.id}`); }}>
                 <span className="chat-title">{chat.title || 'New chat'}</span>
+                <span className="chat-time">{timeAgo(chat.updated_at || chat.created_at)}</span>
               </button>
               <button className="chat-delete" onClick={() => removeChat(chat.id)} aria-label={`Delete ${chat.title}`}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13" /></svg>
+                <Trash size={15} />
               </button>
             </div>
           ))}
-          {ready && chats.length === 0 ? <p className="sidebar-empty">No chats yet.</p> : null}
+          {ready && chats.length === 0 ? (
+            <p className="sidebar-empty">Your first question starts the history.</p>
+          ) : null}
         </nav>
-        <div className="account">
+
+        <div className="account-card">
+          <span className="account-avatar">
+            {user ? user.email.slice(0, 1).toUpperCase() : <UserCircle size={18} weight="fill" />}
+          </span>
+          <div className="account-copy">
+            <strong>{user ? 'Signed in' : 'Guest session'}</strong>
+            <span title={user?.email}>{user ? user.email : 'Saved in this browser'}</span>
+          </div>
           {user ? (
-            <>
-              <p className="account-email" title={user.email}>{user.email}</p>
-              <div className="account-actions">
-                <a className="account-link" href="/profile">Profile</a>
-                <button className="account-link" onClick={logout}>Log out</button>
-              </div>
-            </>
+            <div className="account-tools">
+              <a className="icon-button" href="/profile" aria-label="Profile"><UserCircle size={17} /></a>
+              <button className="icon-button" onClick={logout} aria-label="Log out"><SignOut size={17} /></button>
+            </div>
           ) : (
-            <>
-              <p className="guest-note">Guest mode. Chats stay in this browser.</p>
-              <div className="account-actions">
-                <a className="account-button" href="/login">Log in</a>
-                <a className="account-link" href="/signup">Sign up</a>
-              </div>
-            </>
+            <a className="account-button" href="/login">Log in</a>
           )}
         </div>
+        {!user ? <a className="account-signup" href="/signup">Create an account to keep these chats</a> : null}
       </aside>
 
       {sidebarOpen ? <button className="scrim" onClick={() => setSidebarOpen(false)} aria-label="Close sidebar" /> : null}
@@ -323,20 +387,38 @@ export default function ChatClient({ chatId, user, initialChat }: Props) {
       <main id="main" className="chat-main">
         <header className="chat-header">
           <button className="icon-button menu-button" onClick={() => setSidebarOpen(true)} aria-label="Open sidebar">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            <List size={20} />
           </button>
-          <h1>{title}</h1>
+          <div className="header-title">
+            <span className="header-kicker">Workspace</span>
+            <h1>{title}</h1>
+          </div>
           <span className={user ? 'mode-badge saved' : 'mode-badge'}>{user ? 'Saved' : 'Guest'}</span>
+          <button className="icon-button new-chat-compact" onClick={newChat} aria-label="New chat">
+            <Plus size={18} weight="bold" />
+          </button>
         </header>
 
         <div className="messages">
           {isEmpty ? (
             <div className="empty-state">
-              <h2>Ask the policy documents</h2>
-              <p>Answers cite the indexed bank documents. The service abstains when the text does not support an answer.</p>
+              <span className="empty-mark"><Sparkle size={22} weight="fill" /></span>
+              <p className="empty-kicker">Grounded answers</p>
+              <h2>Ask the documents,<br />not the internet.</h2>
+              <p className="empty-copy">
+                Every answer is drawn from the indexed policy text, with the page it came from.
+                When the text does not support an answer, the service says so instead of guessing.
+              </p>
               <div className="suggestions">
                 {suggestions.map((suggestion) => (
-                  <button key={suggestion} onClick={() => send(suggestion)}>{suggestion}</button>
+                  <button key={suggestion.text} onClick={() => send(suggestion.text)}>
+                    <span className="suggestion-icon"><suggestion.icon size={18} /></span>
+                    <span className="suggestion-copy">
+                      <strong>{suggestion.label}</strong>
+                      <small>{suggestion.text}</small>
+                    </span>
+                    <ArrowUp className="suggestion-go" size={16} weight="bold" />
+                  </button>
                 ))}
               </div>
             </div>
@@ -344,35 +426,50 @@ export default function ChatClient({ chatId, user, initialChat }: Props) {
 
           {messages.map((message) => (
             <article key={message.id} className={`message ${message.role}`}>
-              <div className="avatar" aria-hidden="true">{message.role === 'user' ? 'You' : 'RAG'}</div>
-              <div className="bubble">
-                <p>{message.content}</p>
-                {message.citations && message.citations.length > 0 ? (
-                  <details className="sources">
-                    <summary>{message.citations.length} sources</summary>
-                    <ol>
-                      {message.citations.map((citation) => (
-                        <li key={citation.chunk_id}>
-                          <span>{citation.title}</span>
-                          <span className="source-meta">page {citation.page}{citation.section ? `, ${citation.section}` : ''}</span>
-                          {citation.url ? <a href={citation.url} target="_blank" rel="noreferrer">Open</a> : null}
-                        </li>
-                      ))}
-                    </ol>
-                  </details>
-                ) : null}
-                {message.role === 'assistant' && message.timings ? (
-                  <details className="timing-details">
-                    <summary>{Math.round(message.timings.total_ms)} ms</summary>
-                    <ul>
-                      {timingRows(message.timings).map(([label, value]) => (
-                        <li key={label}>
-                          <span>{label}</span>
-                          <span>{typeof value === 'number' ? `${Math.round(value)} ms` : 'n/a'}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
+              <div className="avatar" aria-hidden="true">
+                {message.role === 'user' ? <UserCircle size={19} weight="fill" /> : <Sparkle size={17} weight="fill" />}
+              </div>
+              <div className="message-body">
+                <div className="bubble">
+                  <p>{message.content}</p>
+                  {message.citations && message.citations.length > 0 ? (
+                    <div className="source-list">
+                      {message.citations.map((citation) => {
+                        const label = (
+                          <>
+                            <FileText size={13} />
+                            <span>{citation.title}</span>
+                            <em>p.{citation.page}</em>
+                          </>
+                        );
+                        return citation.url ? (
+                          <a key={citation.chunk_id} className="source-chip" href={citation.url} target="_blank" rel="noreferrer">
+                            {label}
+                          </a>
+                        ) : (
+                          <span key={citation.chunk_id} className="source-chip">{label}</span>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                </div>
+                {message.role === 'assistant' ? (
+                  <div className="answer-meta">
+                    {message.timings ? (
+                      <>
+                        <span className="meta-pill">Total {Math.round(message.timings.total_ms)} ms</span>
+                        <span className="meta-text">
+                          LLM {message.timings.llm_ms == null ? 'n/a' : `${Math.round(message.timings.llm_ms)} ms`}
+                          <span className="meta-sep">/</span>
+                          Retrieval {message.timings.retrieval_ms == null ? 'n/a' : `${Math.round(message.timings.retrieval_ms)} ms`}
+                        </span>
+                      </>
+                    ) : null}
+                    <button className="copy-button" onClick={() => copyAnswer(message)} aria-label="Copy answer">
+                      {copiedId === message.id ? <Check size={14} weight="bold" /> : <Copy size={14} />}
+                      <span>{copiedId === message.id ? 'Copied' : 'Copy'}</span>
+                    </button>
+                  </div>
                 ) : null}
               </div>
             </article>
@@ -380,8 +477,11 @@ export default function ChatClient({ chatId, user, initialChat }: Props) {
 
           {busy ? (
             <article className="message assistant">
-              <div className="avatar" aria-hidden="true">RAG</div>
-              <div className="bubble typing"><span /><span /><span /></div>
+              <div className="avatar" aria-hidden="true"><Sparkle size={17} weight="fill" /></div>
+              <div className="message-body">
+                <div className="bubble typing"><span /><span /><span /></div>
+                <span className="typing-note">Reading the documents</span>
+              </div>
             </article>
           ) : null}
 
@@ -390,23 +490,31 @@ export default function ChatClient({ chatId, user, initialChat }: Props) {
         </div>
 
         <form className="composer" onSubmit={onSubmit}>
-          <textarea
-            ref={textareaRef}
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
-            onKeyDown={onKeyDown}
-            rows={1}
-            maxLength={2000}
-            placeholder="Ask about the indexed bank documents"
-            aria-label="Message"
-            disabled={busy}
-          />
+          <div className="composer-field">
+            <textarea
+              ref={textareaRef}
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              onKeyDown={onKeyDown}
+              rows={1}
+              maxLength={2000}
+              placeholder="Ask about the indexed bank documents"
+              aria-label="Message"
+              disabled={busy}
+            />
+            <div className="composer-bar">
+              <span className="composer-hint">Enter to send, Shift+Enter for a new line</span>
+              <span className={input.length > 1800 ? 'composer-count near' : 'composer-count'}>{input.length}/2000</span>
+            </div>
+          </div>
           <button type="submit" className="send-button" disabled={busy || input.trim().length === 0} aria-label="Send">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+            <ArrowUp size={19} weight="bold" />
           </button>
         </form>
         <p className="composer-note">
-          {user ? 'Chats are saved to your account.' : 'Chats are saved in this browser only. Log in to keep them.'}
+          {user
+            ? 'Answers are grounded in the indexed documents and saved to your account.'
+            : 'Guest chats stay in this browser. Log in to keep them across devices.'}
         </p>
       </main>
     </div>
