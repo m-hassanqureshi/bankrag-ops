@@ -1,0 +1,22 @@
+# Load testing override: removes host port bindings so services can be scaled.
+# Only nginx stays published, which is also the production shape (SCALE-14).
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.loadtest.yml \
+#     up -d --scale gateway=2 --scale generation=2 --scale retrieval=2
+#   docker compose restart nginx   # nginx re-resolves upstream replica addresses
+
+services:
+  gateway:
+    ports: !reset []
+  ingestion:
+    ports: !reset []
+  embedding:
+    ports: !reset []
+  retrieval:
+    ports: !reset []
+  generation:
+    ports: !reset []
+  evaluation:
+    ports: !reset []
+  mockllm:
+    ports: !reset []

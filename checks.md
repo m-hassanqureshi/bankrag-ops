@@ -29,6 +29,11 @@ executed and its result observed, not assumed. Full narrative: `docs/report/tech
 | Unit suite | `pytest tests/unit` | pass with 1 known failure | 121 passed, 1 failed (test_dedup point id) |
 | Load | k6 10 users 60s | pass | 34.58 rps, P95 438 ms, `loadtests/results/lt-light-r1.json` |
 
+| REL-01 | embedding replica failure | pass with caveat | one of two replicas stopped, 20 of 20 requests succeeded, DNS-based routing not health-based (FT-01) |
+| SCALE-02 | retrieval and generation replica scaling | pass | 2 replicas 45.32 rps, 4 replicas 48.65 rps at 25 users, vs 36.80 baseline |
+| SCALE-06 | gateway replication and load balancing | pass | nginx re-resolved 2 then 4 gateway replicas, zero 5xx |
+| SUB-07 | nginx edge and gateway both reachable | pass | `http://localhost/health` 200 through nginx, `http://localhost:8080/health` 200 direct |
+
 ## Known failures and gaps
 
 | Item | Detail |

@@ -61,10 +61,27 @@ Docker Desktop on Windows. Raw files: `loadtests/results/lt-step-u<N>-r1.json`.
 
 Reading of the curve: throughput saturates near 36 to 38 requests per second between 25 and 100
 users while latency grows almost linearly (0.68 s, 1.39 s, 2.59 s average). That is a queueing
-signature at a single serialised stage, not a distribution bottleneck. Error rate stays at zero, so
-the refusal behaviour is absent rather than correct: no rate limiter is configured and the system
-absorbs the load by waiting. This measures one replica only. The 1/2/4 replica sweep was not run
-because host port publishing blocks `--scale`, so no horizontal scaling claim is made.
+signature at a single serialised stage. Error rate stays at zero, so backpressure is absent rather
+than correct: no rate limiter is configured and the system absorbs load by waiting.
+
+### Replica scaling at 25 users
+
+`docker-compose.loadtest.yml` removes host port bindings, nginx is restarted after each scale so it
+re-resolves replicas, and each run is 60 seconds.
+
+| Replicas, gateway/generation/retrieval | Embedding replicas | Throughput | Avg | P95 | Max | Errors |
+|---|---|---|---|---|---|---|
+| 1/1/1 | 1 | 36.80 rps | 677.9 ms | 974.6 ms | 1268.1 ms | 0 |
+| 2/2/2 | 1 | 45.32 rps | 550.0 ms | 855.3 ms | 1283.9 ms | 0 |
+| 4/4/4 | 1 | 48.65 rps | 512.3 ms | 861.6 ms | 2411.3 ms | 0 |
+| 4/4/4 | 2 | 45.46 rps | 546.6 ms | 893.1 ms | 1604.2 ms | 0 |
+
+Interpretation: two replicas give +23 percent throughput and -19 percent average latency. Four
+replicas add only 7 percent more, so the request path stops being the constraint: the shared Qdrant
+instance, a single uvicorn worker per container, and host CPU become the ceiling. A second embedding
+replica is neutral to negative once warm, because the embedding model is CPU bound and already
+competing with four other services for the same twelve cores. No horizontal scaling claim is made
+beyond these four configurations.
 
 ## 5. Evaluation
 
@@ -115,8 +132,8 @@ mock model never refuses. Reported as a defect, not hidden.
    Gemini.
 3. Qdrant runs single node with shard_number 1. Sharding and replication are configured but not
    demonstrated in the cluster profile.
-4. Horizontal scaling of stateless services was not measured because host port bindings block
-   `--scale` until the live profile removes them.
+4. Horizontal scaling was measured at 25 users only, for 1, 2 and 4 replicas of gateway, generation and
+   retrieval. Scaling at 50 and 100 users was not measured, and Qdrant stays a single node.
 5. The frontend builds and holds no secrets but was not deployed to Vercel tonight.
 
 ## 9. Next steps, in order of value
