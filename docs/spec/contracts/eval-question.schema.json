@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bank-rag-ops.local/contracts/eval-question.schema.json",
+  "title": "EvalQuestion",
+  "description": "One row of data/eval/questions.jsonl. Reference answers are written by the team and manually verified; required_abstain marks the categories used for the abstention score.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "category",
+    "question",
+    "reference_answer",
+    "source_refs",
+    "required_abstain",
+    "verified_by",
+    "verified_at",
+    "eval_set_version"
+  ],
+  "x-requirements": ["DATA-03", "EVAL-04", "EVAL-05", "DATA-04"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^q-[0-9]{3}$",
+      "description": "Stable question identifier, q-### form."
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "simple_factual",
+        "complex_conditional",
+        "cross_document",
+        "exclusions",
+        "unanswerable",
+        "irrelevant"
+      ],
+      "description": "Question class used for per-category reporting and abstention scoring."
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Question text as sent to the API."
+    },
+    "reference_answer": {
+      "type": "string",
+      "description": "Manually verified reference answer. May be empty only for category irrelevant, where the correct behaviour is refusal."
+    },
+    "source_refs": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Grounding references into the pinned corpus snapshot.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["doc_id", "page"],
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Manifest document identifier."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "1-based page number."
+          },
+          "section": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Section or clause label when known."
+          }
+        }
+      }
+    },
+    "required_abstain": {
+      "type": "boolean",
+      "description": "True when a correct answer is refusal; drives the abstention score denominator."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Verifier notes on scope, ambiguity or known corpus gaps."
+    },
+    "verified_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Person who checked the reference answer against the source."
+    },
+    "verified_at": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of manual verification."
+    },
+    "eval_set_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Evaluation set version this row belongs to; recorded with every result."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "category": {
+            "const": "irrelevant"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "properties": {
+          "required_abstain": {
+            "const": true
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "reference_answer": {
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ]
+}

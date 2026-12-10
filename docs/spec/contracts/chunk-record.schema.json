@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bank-rag-ops.local/contracts/chunk-record.schema.json",
+  "title": "ChunkRecord",
+  "description": "One indexed chunk as stored in the ingestion records and mirrored into the Qdrant payload. chunk_id is deterministic: doc_id plus chunk_index.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "chunk_id",
+    "doc_id",
+    "bank",
+    "doc_type",
+    "title",
+    "url",
+    "effective_date",
+    "page",
+    "section",
+    "chunk_index",
+    "text",
+    "token_count",
+    "content_hash",
+    "embedding_version",
+    "parser_version",
+    "config_id",
+    "created_at",
+    "parent_chunk_id",
+    "prev_chunk_id",
+    "next_chunk_id",
+    "classification",
+    "ingested_at"
+  ],
+  "x-requirements": [
+    "ING-02",
+    "ING-04",
+    "ING-06",
+    "ARCH-02",
+    "QRY-06",
+    "ING-12"
+  ],
+  "properties": {
+    "chunk_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Deterministic chunk identifier, stable across re-indexing of the same document version."
+    },
+    "doc_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Document identifier from data/manifest.csv."
+    },
+    "bank": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Issuer or bank short name used for metadata filtering."
+    },
+    "doc_type": {
+      "type": "string",
+      "enum": [
+        "circular",
+        "terms",
+        "schedule_of_charges",
+        "wallet_terms",
+        "other"
+      ],
+      "description": "Document class used for metadata filtering."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Document title as printed on the source; rendered in citations."
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Source URL recorded in the manifest; rendered in citations."
+    },
+    "effective_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "Date the document takes effect when stated in the source; null when the source states none."
+    },
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "1-based page number of the chunk in the parsed document."
+    },
+    "section": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Section heading or clause label when the parser detects one; null otherwise."
+    },
+    "chunk_index": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "0-based position of the chunk within the document."
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Normalised chunk text sent to the embedding service; not exposed to clients verbatim."
+    },
+    "token_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Token count of text under the pinned tokenizer for embedding_version."
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 of the normalised chunk text, lowercase hex; deduplication and upsert key."
+    },
+    "embedding_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Pinned embedding artefact identifier; must equal the query-time version."
+    },
+    "parser_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier of the parsing and normalisation rules that produced text."
+    },
+    "config_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Experiment configuration that produced this chunk, for reproducibility."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC timestamp when the chunk record was written."
+    },
+    "parent_chunk_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Chunk identifier of the enclosing section or parent block; null at top level. Supports hierarchical expansion later."
+    },
+    "prev_chunk_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Neighbouring chunk before this one in reading order; null at document start."
+    },
+    "next_chunk_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Neighbouring chunk after this one in reading order; null at document end."
+    },
+    "classification": {
+      "type": "string",
+      "enum": [
+        "public",
+        "internal",
+        "restricted"
+      ],
+      "description": "Access classification used for filtering. Not an authorisation mechanism."
+    },
+    "ingested_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC timestamp when the chunk was written to the index."
+    }
+  }
+}

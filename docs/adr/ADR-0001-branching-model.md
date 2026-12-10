@@ -13,9 +13,9 @@ short-lived feature work lands without blocking others.
 
 Three long-lived branches with a strict promotion path:
 
-- `main` — production only, never pushed to directly.
-- `staging` — pre-release validation, mirrors what is about to ship.
-- `develop` — integration branch and the default branch; all feature branches start here.
+- `main` - production only, never pushed to directly.
+- `staging` - pre-release validation, mirrors what is about to ship.
+- `develop` - integration branch and the default branch; all feature branches start here.
 
 Short-lived branches use prefixes `feat/`, `fix/`, `chore/`, `docs/`, `exp/` and are deleted
 after merge. Work flows `feature -> develop -> staging -> main`, with releases tagged `vX.Y.Z`
@@ -41,5 +41,5 @@ branch protection on all three branches as soon as more than one person pushes.
 
 ## Evidence
 
-- `CONTRIBUTING.md` — operational rules for the model.
+- `CONTRIBUTING.md` - operational rules for the model.
 - GitHub branches `main`, `staging`, `develop` exist; `develop` is the default branch.

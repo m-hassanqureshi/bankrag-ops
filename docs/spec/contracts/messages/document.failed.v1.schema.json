@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bank-rag-ops.local/contracts/messages/document.failed.v1.schema.json",
+  "title": "DocumentFailedV1",
+  "description": "Outcome event published when one document fails. Failure is isolated to the document and the remaining batch continues; the stage and reason are recorded.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "job_id",
+    "request_id",
+    "doc_id",
+    "stage",
+    "code",
+    "message",
+    "retryable",
+    "attempt"
+  ],
+  "x-requirements": ["ING-07", "ING-10", "REL-04", "ARCH-09"],
+  "properties": {
+    "schema_version": {
+      "const": "v1",
+      "description": "Message schema version."
+    },
+    "job_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Ingestion job the document belongs to."
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Request ID of the originating API call."
+    },
+    "doc_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Document that failed."
+    },
+    "stage": {
+      "type": "string",
+      "enum": ["parse", "chunk", "embed", "upsert"],
+      "description": "Pipeline stage where the failure occurred."
+    },
+    "code": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable failure code, for example HASH_MISMATCH or EMBEDDING_TIMEOUT."
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Redacted failure message; no document text or credentials."
+    },
+    "retryable": {
+      "type": "boolean",
+      "description": "Whether a retry may succeed; non-retryable failures skip the retry budget."
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Attempt number that failed."
+    }
+  }
+}
