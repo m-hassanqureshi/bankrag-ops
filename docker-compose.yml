@@ -51,6 +51,44 @@ services:
         condition: service_healthy
     networks: [ragnet]
 
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ragchat}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ragchat}
+      POSTGRES_DB: ${POSTGRES_DB:-ragchat}
+    volumes:
+      - chat_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ragchat} -d ${POSTGRES_DB:-ragchat}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [ragnet]
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-ragchat}:${POSTGRES_PASSWORD:-ragchat}@postgres:5432/${POSTGRES_DB:-ragchat}
+      GATEWAY_URL: ${GATEWAY_URL:-http://gateway:8080}
+      GATEWAY_API_KEY: ${GATEWAY_API_KEY:-dev-key}
+      NODE_ENV: production
+    ports:
+      - "127.0.0.1:3001:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      gateway:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:3000/login >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 20s
+    networks: [ragnet]
+
   nginx:
     image: nginx:1.27-alpine
     volumes:
@@ -59,6 +97,8 @@ services:
       - "80:80"
     depends_on:
       gateway:
+        condition: service_healthy
+      frontend:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1/health || exit 1"]
@@ -322,6 +362,7 @@ volumes:
   prometheus_data:
   grafana_data:
   loki_data:
+  chat_data:
 
 networks:
   ragnet:
