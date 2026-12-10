@@ -38,6 +38,9 @@ Items the owner marked PROVISIONAL or UNVERIFIED are flagged here and must not b
 | A-16 | NeMo Guardrails rail latency on the target CPU is unknown until measured | PROVISIONAL, value UNVERIFIED | GRD-03 latency budget and alert thresholds move |
 | A-17 | Vercel free tier is acceptable for the frontend and its domain is not yet chosen | PROVISIONAL | FE-01 and CORS allowlist values change |
 | A-18 | Provider price tables for cost estimation are supplied by the owner, not recalled from memory | active | MON-10 stays labelled `estimated` and may stay empty until supplied |
+| A-19 | Production RAG guidance in `docs/spec/rag-best-practices.md` is used as design input; its typical ranges inform experiment levels and are never reported as results | active | Report credibility |
+| A-20 | PII redaction may over-redact generic banking words; the eval set contains both formatted identifiers and generic wording so the trade-off is measurable | active | ING-12 quality risk |
+| A-21 | No external web fallback for retrieval, because a policy answer must come from the approved corpus | decided, ADR-0015 | Abstention rate may be higher than a web-assisted system |
 
 ## Unverified values policy
 

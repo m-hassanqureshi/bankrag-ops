@@ -47,6 +47,10 @@ require exactly that command.
 | `GROQ_API_KEY`, `GROQ_MODEL` | generation | yes | key |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | generation | yes | key |
 | `GUARDRAIL_ENABLED`, `GUARDRAIL_RAIL_MODEL`, `GUARDRAIL_VERSION` | generation | yes | no |
+| `GUARDRAIL_EGRESS_REDACTION` | generation | yes | no |
+| `CONTEXT_BUDGET_UTILIZATION_MAX` | generation | yes | no |
+| `QUERY_EXPANSION_ENABLED` | generation | yes | no |
+| `PII_PATTERN_VERSION`, `PII_NER_MODEL`, `PII_REDACTION_SALT` | ingestion, generation | yes | salt only |
 | `EVAL_JUDGE_PROVIDER`, `EVAL_JUDGE_MODEL`, `EVAL_QUESTIONS_PER_RUN` | evaluation | yes | no |
 | `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD` | grafana | yes | password |
 | `MOCK_LLM_PORT`, `MOCK_LLM_LATENCY_MS` | mock LLM | loadtest only | no |

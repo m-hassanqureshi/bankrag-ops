@@ -21,9 +21,21 @@
     "token_count",
     "embedding_version",
     "parser_version",
-    "config_id"
+    "config_id",
+    "parent_chunk_id",
+    "prev_chunk_id",
+    "next_chunk_id",
+    "classification",
+    "ingested_at"
   ],
-  "x-requirements": ["ING-04", "ING-06", "ARCH-01", "ARCH-02", "QRY-03"],
+  "x-requirements": [
+    "ING-04",
+    "ING-06",
+    "ARCH-01",
+    "ARCH-02",
+    "QRY-03",
+    "ING-13"
+  ],
   "properties": {
     "doc_id": {
       "type": "string",
@@ -37,11 +49,20 @@
     },
     "doc_type": {
       "type": "string",
-      "enum": ["circular", "terms", "schedule_of_charges", "wallet_terms", "other"],
+      "enum": [
+        "circular",
+        "terms",
+        "schedule_of_charges",
+        "wallet_terms",
+        "other"
+      ],
       "description": "Document class; keyword indexed for metadata filters."
     },
     "effective_date": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "format": "date",
       "description": "Effective date used by date-range filters; null when the source states none."
     },
@@ -51,7 +72,10 @@
       "description": "1-based source page number."
     },
     "section": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "description": "Section or clause label when detected; null otherwise."
     },
     "content_hash": {
@@ -103,6 +127,41 @@
       "type": "string",
       "minLength": 1,
       "description": "Experiment configuration that produced the collection contents."
+    },
+    "parent_chunk_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Chunk identifier of the enclosing section or parent block; null at top level. Supports hierarchical expansion later."
+    },
+    "prev_chunk_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Neighbouring chunk before this one in reading order; null at document start."
+    },
+    "next_chunk_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Neighbouring chunk after this one in reading order; null at document end."
+    },
+    "classification": {
+      "type": "string",
+      "enum": [
+        "public",
+        "internal",
+        "restricted"
+      ],
+      "description": "Access classification used for filtering. Not an authorisation mechanism."
+    },
+    "ingested_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC timestamp when the chunk was written to the index."
     }
   }
 }

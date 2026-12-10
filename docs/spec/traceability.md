@@ -26,6 +26,8 @@ evidence artifact exists and its command reproduces it.
 | ING-09 | 3.1 | docs/spec/architecture.md | TBD | TBD | tests/integration/test_rabbitmq_pipeline.py | spec'd |
 | ING-10 | 3.1 | docs/spec/architecture.md | TBD | TBD | tests/fault_tolerance/test_poison_message.md | spec'd |
 | ING-11 | 3.1 | docs/spec/architecture.md | TBD | TBD | tests/unit/test_manifest_guard.py | spec'd |
+| ING-12 | 3.1 | docs/spec/architecture.md | TBD | TBD | tests/unit/test_pii_redaction.py | spec'd |
+| ING-13 | 3.1 | docs/spec/architecture.md | TBD | TBD | tests/integration/test_document_lifecycle.py | spec'd |
 | QRY-01 | 3.2 | docs/spec/architecture.md | TBD | TBD | docs/spec/contracts/gateway.openapi.yaml | spec'd |
 | QRY-02 | 3.2 | docs/spec/architecture.md | TBD | TBD | tests/integration/test_embedding_parity.py | spec'd |
 | QRY-03 | 3.2 | docs/spec/architecture.md | TBD | TBD | tests/integration/test_retrieval.py | spec'd |
@@ -35,6 +37,8 @@ evidence artifact exists and its command reproduces it.
 | QRY-07 | 3.2 | docs/spec/architecture.md | TBD | TBD | tests/integration/test_abstention.py | spec'd |
 | QRY-08 | 3.2 | docs/spec/architecture.md | TBD | TBD | docs/spec/observability.md | spec'd |
 | QRY-09 | 3.2 | docs/spec/architecture.md | TBD | TBD | loadtests/results/scale_r4_u50.csv | spec'd |
+| QRY-10 | 3.2, 7.2 | docs/spec/architecture.md | TBD | TBD | tests/unit/test_context_budget.py | spec'd |
+| QRY-11 | 3.2, 7.2 | docs/spec/architecture.md | TBD | TBD | services/evaluation/results/eval_query_expansion.json | spec'd |
 | DATA-01 | 4 | docs/spec/contracts/manifest-row.schema.json | TBD | TBD | data/manifest.csv | spec'd |
 | DATA-02 | 4 | docs/spec/contracts/manifest-row.schema.json | TBD | TBD | data/manifest.csv | spec'd |
 | DATA-03 | 4.1, 7.1 | docs/spec/contracts/manifest-row.schema.json | TBD | TBD | data/eval/questions.jsonl | spec'd |
@@ -82,6 +86,7 @@ evidence artifact exists and its command reproduces it.
 | EVAL-06 | 7 | docs/spec/contracts/evaluation.openapi.yaml | TBD | TBD | Makefile, .github/workflows/ | spec'd |
 | EVAL-07 | 7.2 | docs/spec/contracts/evaluation.openapi.yaml | TBD | TBD | docs/adr/ADR-0013-evaluation-judge.md | spec'd |
 | EVAL-08 | 7.2 | docs/spec/contracts/evaluation.openapi.yaml | TBD | TBD | services/evaluation/results/eval_parallel.json | spec'd |
+| EVAL-09 | 7 | docs/spec/contracts/evaluation.openapi.yaml | TBD | TBD | services/evaluation/results/eval_baseline.json | spec'd |
 | EXP-01 | 7.2 | docs/plan/experiments.md | TBD | TBD | docs/plan/experiments.md | spec'd |
 | EXP-02 | 7.2 | docs/plan/experiments.md | TBD | TBD | services/evaluation/results/eval_<config>.json | spec'd |
 | EXP-03 | 7.2 | docs/plan/experiments.md | TBD | TBD | docs/report/technical-report.md | spec'd |
@@ -117,6 +122,7 @@ evidence artifact exists and its command reproduces it.
 | GRD-03 | 3.2 | docs/spec/architecture.md | TBD | TBD | infra/grafana/dashboards/rag-guardrails.json | spec'd |
 | GRD-04 | 3.2 | docs/spec/architecture.md | TBD | TBD | tests/fault_tolerance/test_guardrail_down.md | spec'd |
 | GRD-05 | 3.2 | docs/spec/architecture.md | TBD | TBD | services/generation/rails/config.yml | spec'd |
+| GRD-06 | 3.2 | docs/spec/architecture.md | TBD | TBD | tests/unit/test_egress_redaction.py | spec'd |
 | FE-01 | 10 | docs/spec/deployment.md | TBD | TBD | docs/spec/deployment.md | spec'd |
 | FE-02 | 10 | docs/spec/deployment.md | TBD | TBD | .env.example | spec'd |
 | FE-03 | 10 | docs/spec/deployment.md | TBD | TBD | frontend/README.md | spec'd |

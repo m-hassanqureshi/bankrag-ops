@@ -35,7 +35,7 @@ closed by an assumption (A-xx) or a decision record (ADR-000x) in `docs/spec/ass
 `GRD` and `FE` extend the prefix list because the owner added guardrails and a frontend as scope.
 Both trace to ARCH/QRY/SUB requirements, so they add no untraceable work.
 
-Counts: **122 requirements: 116 core, 6 bonus**. Verified by parsing this file.
+Counts: **128 requirements: 122 core, 6 bonus**. Verified by parsing this file.
 
 ## Column meanings
 
@@ -43,7 +43,7 @@ Counts: **122 requirements: 116 core, 6 bonus**. Verified by parsing this file.
   to a command or procedure in `docs/spec/test-plan.md` (Phase 3).
 - **Evidence artifact**: the committed file that proves the requirement. Not a claim, a path.
 - **Owner (person)**: `Hassan` = core service engineering; `Aaliyan` = platform, data,
-  observability, evaluation, delivery. Split is 61/61.
+  observability, evaluation, delivery. Split is 64/64.
 
 ## ARCH - System architecture (assignment §3)
 
@@ -64,7 +64,7 @@ Counts: **122 requirements: 116 core, 6 bonus**. Verified by parsing this file.
 | ID | § | Requirement (SHALL) | Verification | Evidence artifact | Owning service | Pri | Owner |
 |---|---|---|---|---|---|---|---|
 | ING-01 | 3.1 | Ingestion SHALL load and parse the approved documents, then clean and normalise text (whitespace, ligatures, hyphenation, headers and footers) with a recorded parser version | unit | tests/unit/test_parser.py | ingestion | core | Hassan |
-| ING-02 | 3.1 | Ingestion SHALL split documents into chunks using configured chunk size and overlap, attaching `doc_id`, `bank`, `doc_type`, `effective_date`, `page`, `section`, `content_hash` | unit | tests/unit/test_chunking.py | ingestion | core | Hassan |
+| ING-02 | 3.1 | Ingestion SHALL split documents into chunks using configured chunk size and overlap, attaching `doc_id`, `bank`, `doc_type`, `effective_date`, `page`, `section`, `content_hash`, `chunk_index` and the lineage pointers `parent_chunk_id`, `prev_chunk_id`, `next_chunk_id` | unit | tests/unit/test_chunking.py | ingestion | core | Hassan |
 | ING-03 | 3.1 | Chunk embeddings SHALL be produced by the embedding service over HTTP in batches; ingestion SHALL NOT load a local embedding model | integration | tests/integration/test_ingestion_embedding.py | ingestion, embedding | core | Hassan |
 | ING-04 | 3.1 | Ingestion SHALL upsert vectors plus the full payload schema into Qdrant | integration | tests/integration/test_ingestion_qdrant.py | ingestion, qdrant | core | Hassan |
 | ING-05 | 3.1 | Ingestion SHALL index newly added documents incrementally without restarting or interrupting the online pipeline | fault | tests/fault_tolerance/test_online_during_ingestion.md | ingestion | core | Hassan |
@@ -74,6 +74,8 @@ Counts: **122 requirements: 116 core, 6 bonus**. Verified by parsing this file.
 | ING-09 | 3.1 | Document ingestion SHALL be asynchronous: the producer publishes one message per document to a durable RabbitMQ queue and a pool of workers consumes it, so worker count is independent of the API process | measure | tests/integration/test_rabbitmq_pipeline.py | ingestion, rabbitmq | core | Hassan |
 | ING-10 | 3.1 | Ingestion SHALL use manual ack, bounded prefetch, at-least-once delivery with idempotent upsert, a retry budget, and a dead-letter queue that records poison messages | fault | tests/fault_tolerance/test_poison_message.md | ingestion, rabbitmq | core | Hassan |
 | ING-11 | 3.1 | Ingestion SHALL reject any file whose SHA-256 does not match its `data/manifest.csv` entry and SHALL log the rejection with both hashes | unit + fault | tests/unit/test_manifest_guard.py | ingestion | core | Hassan |
+| ING-12 | 3.1 | Ingestion SHALL detect and redact PII and account identifiers before embedding, storing the redaction map locally and never embedding or logging raw values (ADR-0016) | unit + integration | tests/unit/test_pii_redaction.py | ingestion | core | Aaliyan |
+| ING-13 | 3.1 | Ingestion SHALL support document replacement and deletion by `doc_id`: new chunks are upserted and stale chunks tombstoned or removed in one collection operation, without stopping queries | fault | tests/integration/test_document_lifecycle.py | ingestion, qdrant | core | Hassan |
 
 ## QRY - Online pipeline (assignment §3.2)
 
@@ -88,6 +90,8 @@ Counts: **122 requirements: 116 core, 6 bonus**. Verified by parsing this file.
 | QRY-07 | 3.2 | The system SHALL abstain when evidence is insufficient or out of scope, returning `abstained=true`, a reason code and no unsupported claims | integration + measure | tests/integration/test_abstention.py | generation | core | Hassan |
 | QRY-08 | 3.2 | Each query SHALL record end-to-end duration, per-stage durations, retrieval statistics, token counts and error class | integration | docs/spec/observability.md | gateway, retrieval, generation | core | Hassan |
 | QRY-09 | 3.2 | The gateway SHALL distribute requests across all healthy retrieval and generation replicas without sticky sessions | measure | loadtests/results/scale_r4_u50.csv | gateway | core | Hassan |
+| QRY-10 | 3.2, 7.2 | Prompt assembly SHALL enforce a context budget capped at a configurable maximum utilisation of the model window (target ceiling documented as 80 percent, value config, effect measured) | unit + measure | tests/unit/test_context_budget.py | generation | core | Hassan |
+| QRY-11 | 3.2, 7.2 | Query rewriting and multi-query expansion SHALL be available behind a config flag, default off, and measured as an experiment arm against the plain query baseline | measure | services/evaluation/results/eval_query_expansion.json | generation, evaluation | core | Aaliyan |
 
 ## DATA - Dataset requirements (assignment §4, §4.1)
 
@@ -160,6 +164,7 @@ Counts: **122 requirements: 116 core, 6 bonus**. Verified by parsing this file.
 | EVAL-06 | 7 | Evaluation SHALL be runnable by one documented command and from CI | demo | Makefile, .github/workflows/ | evaluation | core | Hassan |
 | EVAL-07 | 7.2 | The Ragas judge SHALL use a different provider or model from generation, configurable by environment variable | inspect | docs/adr/ADR-0013-evaluation-judge.md | evaluation | core | Hassan |
 | EVAL-08 | 7.2 | Evaluation runs SHALL be resumable per question and capped to the verified provider quota, since the free tier cannot finish a full grid in one session | integration | services/evaluation/results/eval_parallel.json | evaluation | core | Aaliyan |
+| EVAL-09 | 7 | Noise sensitivity SHALL be computed alongside the assignment metrics, so irrelevant retrieved context that pollutes an answer is visible rather than hidden inside faithfulness | measure | services/evaluation/results/eval_baseline.json | evaluation | core | Aaliyan |
 
 ## EXP - Experimental evaluation (assignment §7.2)
 
@@ -220,6 +225,7 @@ Counts: **122 requirements: 116 core, 6 bonus**. Verified by parsing this file.
 | GRD-03 | 3.2 | Guardrail decisions SHALL be logged and counted per rail, with their latency contribution measured | measure | infra/grafana/dashboards/rag-guardrails.json | generation | core | Hassan |
 | GRD-04 | 3.2 | Rail failure policy SHALL be explicit in config: unsafe content fails closed, unavailable rail fails open with abstention, and the behaviour is asserted by tests | fault | tests/fault_tolerance/test_guardrail_down.md | generation | core | Hassan |
 | GRD-05 | 3.2 | Rail configuration (Colang flows, config YAML, model choice) SHALL be version-controlled and its version exposed in responses and logs | inspect | services/generation/rails/config.yml | generation | core | Aaliyan |
+| GRD-06 | 3.2 | Any text leaving the system boundary for an external provider SHALL pass an egress redaction check, and a blocked egress SHALL return a typed error rather than sending raw content | unit + integration | tests/unit/test_egress_redaction.py | generation | core | Hassan |
 
 ## FE - Frontend (owner extension, not graded)
 
@@ -246,8 +252,8 @@ Counts: **122 requirements: 116 core, 6 bonus**. Verified by parsing this file.
 
 | Person | Focus | Count |
 |---|---|---|
-| Hassan | Core service engineering: ingestion, RabbitMQ pipeline, chunking, embedding parity, retrieval, generation, citations, abstention, guardrails runtime, Qdrant topology, gateway policy, service instrumentation | 61 |
-| Aaliyan | Platform and evidence: containers, compose profiles, TLS and exposure, secrets, monitoring and logging infrastructure, dataset and manifest, evaluation pipeline, load tests, frontend, report | 61 |
+| Hassan | Core service engineering: ingestion, RabbitMQ pipeline, chunking and lineage, embedding parity, retrieval, generation, citations, abstention, guardrails runtime, Qdrant topology, gateway policy, service instrumentation | 64 |
+| Aaliyan | Platform and evidence: containers, compose profiles, TLS and exposure, secrets, privacy and PII redaction patterns, monitoring and logging infrastructure, dataset and manifest, evaluation pipeline, load tests, frontend, report | 64 |
 
 Cross-review rule: every PR is reviewed by the other person against the requirement IDs listed in the
 PR body. Ownership means primary author, not sole reviewer.
@@ -263,18 +269,18 @@ capacity ceiling, provider quotas, and evaluation scores. All are marked TBD by 
 | Prefix | Count |
 |---|---|
 | ARCH | 9 |
-| ING | 11 |
-| QRY | 9 |
+| ING | 13 |
+| QRY | 11 |
 | DATA | 6 |
 | SCALE | 15 |
 | MON | 12 |
 | LOG | 6 |
-| EVAL | 8 |
+| EVAL | 9 |
 | EXP | 4 |
 | LOAD | 8 |
 | REL | 7 |
 | SUB | 11 |
-| GRD | 5 |
+| GRD | 6 |
 | FE | 5 |
 | BON | 6 |
-| **Total** | **122** (116 core, 6 bonus) |
+| **Total** | **128** (122 core, 6 bonus) |
