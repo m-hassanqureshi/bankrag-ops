@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { dbQuery } from './db';
-import type { Citation } from './types';
+import type { Citation, Timings } from './types';
 
 export interface ChatSummary {
   id: string;
@@ -14,6 +14,7 @@ export interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   citations: Citation[] | null;
+  timings: Timings | null;
   created_at: string;
 }
 
@@ -50,7 +51,7 @@ export async function getChat(userId: string, chatId: string): Promise<ChatDetai
     return null;
   }
   const messages = await dbQuery<ChatMessage>(
-    `SELECT id, role, content, citations, created_at
+    `SELECT id, role, content, citations, timings, created_at
        FROM messages WHERE chat_id = $1 ORDER BY created_at ASC`,
     [chatId],
   );
@@ -80,12 +81,13 @@ export async function appendMessage(
   role: 'user' | 'assistant',
   content: string,
   citations: Citation[] | null = null,
+  timings: Timings | null = null,
 ): Promise<ChatMessage> {
   const rows = await dbQuery<ChatMessage>(
-    `INSERT INTO messages (id, chat_id, role, content, citations)
-     VALUES ($1, $2, $3, $4, $5)
-     RETURNING id, role, content, citations, created_at`,
-    [randomUUID(), chatId, role, content, citations ? JSON.stringify(citations) : null],
+    `INSERT INTO messages (id, chat_id, role, content, citations, timings)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     RETURNING id, role, content, citations, timings, created_at`,
+    [randomUUID(), chatId, role, content, citations ? JSON.stringify(citations) : null, timings ? JSON.stringify(timings) : null],
   );
   await dbQuery('UPDATE chats SET updated_at = now() WHERE id = $1', [chatId]);
   return rows[0];

@@ -1,12 +1,13 @@
 'use client';
 
-import type { Citation } from './types';
+import type { Citation, Timings } from './types';
 
 export interface GuestMessage {
   id: string;
   role: 'user' | 'assistant';
   content: string;
   citations: Citation[] | null;
+  timings: Timings | null;
   created_at: string;
 }
 

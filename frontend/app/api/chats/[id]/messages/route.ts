@@ -46,6 +46,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
       'assistant',
       content,
       answer.abstained ? null : answer.citations,
+      answer.timings ?? null,
     );
     return json({
       user_message: userMessage,

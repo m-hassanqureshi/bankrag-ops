@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ChatMessage, ChatSummary } from '../../../lib/chat';
-import type { QueryResponse } from '../../../lib/types';
+import type { QueryResponse, Timings } from '../../../lib/types';
 import {
   deleteGuestChat,
   getGuestChat,
@@ -27,6 +27,7 @@ interface Message {
   role: 'user' | 'assistant';
   content: string;
   citations: GuestMessage['citations'];
+  timings: Timings | null;
   created_at: string;
 }
 
@@ -36,6 +37,15 @@ function textOf(error: unknown): string {
     return body.error?.message ?? 'The request failed.';
   }
   return error instanceof Error ? error.message : 'The request failed.';
+}
+
+function timingRows(timings: Timings): Array<[string, number | null]> {
+  return [
+    ['Retrieval', timings.retrieval_ms ?? timings.embed_ms ?? null],
+    ['Prompt', timings.prompt_ms],
+    ['LLM', timings.llm_ms],
+    ['Total', timings.total_ms],
+  ];
 }
 
 async function readError(response: Response): Promise<string> {
@@ -142,6 +152,7 @@ export default function ChatClient({ chatId, user, initialChat }: Props) {
       role: 'user',
       content: trimmed,
       citations: null,
+      timings: null,
       created_at: new Date().toISOString(),
     };
     const first = messages.length === 0;
@@ -187,6 +198,7 @@ export default function ChatClient({ chatId, user, initialChat }: Props) {
             answer.answer ??
             'I could not answer that from the indexed documents. The service abstained instead of guessing.',
           citations: answer.abstained ? null : answer.citations,
+          timings: answer.timings ?? null,
           created_at: new Date().toISOString(),
         };
         const nextMessages = [...messages, optimistic, assistant];
@@ -347,6 +359,19 @@ export default function ChatClient({ chatId, user, initialChat }: Props) {
                         </li>
                       ))}
                     </ol>
+                  </details>
+                ) : null}
+                {message.role === 'assistant' && message.timings ? (
+                  <details className="timing-details">
+                    <summary>{Math.round(message.timings.total_ms)} ms</summary>
+                    <ul>
+                      {timingRows(message.timings).map(([label, value]) => (
+                        <li key={label}>
+                          <span>{label}</span>
+                          <span>{typeof value === 'number' ? `${Math.round(value)} ms` : 'n/a'}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </details>
                 ) : null}
               </div>
