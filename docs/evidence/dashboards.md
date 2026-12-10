@@ -12,7 +12,7 @@ and the metric series below return data.
 | RAG Generation and Guardrails | `rag-generation` | fallbacks, LLM errors, rail blocks, open circuits, token rate, rail decisions and duration | `rag_generation_tokens_total`, `rag_generation_llm_errors_total`, `rag_generation_fallback_total`, `rag_generation_circuit_state`, `rag_guardrail_decisions_total`, `rag_guardrail_duration_seconds_bucket` |
 | RAG Ingestion and Retrieval | `rag-ingestion` | document outcomes, ingestion P95, chunks returned, candidates scanned | `rag_ingestion_documents_total`, `rag_service_request_duration_seconds_bucket`, `rag_retrieval_returned_*`, `rag_retrieval_candidates_scanned_*` |
 | RAG Container Resources | `rag-resources` | CPU, working set, restarts, network receive | `container_cpu_usage_seconds_total`, `container_memory_working_set_bytes`, `container_start_time_seconds`, `container_network_receive_bytes_total` from cAdvisor |
-| RAG Logs | `rag-logs` | all service logs | Loki label `service` |
+| RAG Logs | `rag-logs` | all service logs | Loki label `service`, filtered to the `bankrag-ops` project |
 
 ## Verified queries
 
@@ -31,5 +31,7 @@ and the metric series below return data.
   above cover the same signals with fewer boards. Alert rules are in
   `infra/prometheus/rules/rag-alerts.yml` with thresholds still at provisional values, to be replaced
   by measured ones.
-- Grafana login is protected by `GRAFANA_ADMIN_PASSWORD`. Early tests hit a temporary lockout after
-  repeated wrong-password attempts; the lockout is recorded in `checks.md` rather than hidden.
+- Grafana login is protected by `GRAFANA_ADMIN_PASSWORD`. Repeated wrong-password attempts triggered a
+  temporary lockout during setup. After the lockout expired, the admin password was reset inside the
+  container with `grafana cli admin reset-admin-password` to the configured value, and basic auth then
+  returned 200. This sequence is recorded rather than hidden.
