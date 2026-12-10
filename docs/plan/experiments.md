@@ -118,6 +118,8 @@ do not rank configurations. Quality metrics are null because no judge was config
 |---|---|---|---|---|---|---|---|---|---|
 | cfg-256-10-5 | 256 | 10 percent | 5 | chunks_256 | 1030 | 1.00 | 0.50 | 177.3 ms | indexed and evaluated |
 | cfg-512-10-5 | 512 | 10 percent | 5 | chunks | 623 | 1.00 | 0.50 | 80.2 ms | baseline |
+| cfg-512-0-5 | 512 | 0 percent | 5 | chunks_512_o0 | 616 | 1.00 | 0.50 | 178.7 ms | no overlap |
+| cfg-512-20-5 | 512 | 20 percent | 5 | chunks_512_o20 | 635 | 1.00 | 0.50 | 235.8 ms | double overlap |
 | cfg-512-10-3 | 512 | 10 percent | 3 | chunks | 623 | 1.00 | 0.50 | 162.2 ms | single run, cold start not excluded |
 | cfg-512-10-10 | 512 | 10 percent | 10 | chunks | 623 | 1.00 | 0.50 | 72.1 ms | single run |
 | cfg-1024-10-5 | 1024 | 10 percent | 5 | none | 0 | n/a | n/a | n/a | failed: text exceeds the 512 token input window of bge-small-en-v1.5 |

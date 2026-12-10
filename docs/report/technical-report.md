@@ -157,6 +157,7 @@ mock model never refuses. Reported as a defect, not hidden.
 | Validation errors | FastAPI 422 mapped to the project error envelope | services/gateway/app/main.py |
 | Chunk size experiment | 256 and 512 index and evaluate; 1024 fails because it exceeds the 512 token model window | docs/plan/experiments.md section 7 |
 | Top-k experiment | 3, 5 and 10 all hit the expected doc and page on four questions; no ranking possible at this sample size | same |
+| Overlap experiment | 0, 10 and 20 percent produce 616, 623 and 635 chunks; citation hit stays 1.00; latency differences are single-run noise | `docs/plan/experiments.md` section 7 |
 
 Cluster caveat: three nodes on one host demonstrate consensus and replication behaviour, not
 host-level failure isolation. The first simultaneous start failed with a Raft leader election loop;

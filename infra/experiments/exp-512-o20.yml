@@ -1,0 +1,15 @@
+# Experiment override: chunk 512, overlap 20 percent, own collection.
+# Usage: docker compose -f docker-compose.yml -f infra/experiments/exp-512-o20.yml up -d ingestion retrieval gateway
+
+services:
+  ingestion:
+    environment:
+      INGESTION_CHUNK_SIZE: "512"
+      INGESTION_CHUNK_OVERLAP: "0.2"
+      QDRANT_COLLECTION: chunks_512_o20
+  retrieval:
+    environment:
+      QDRANT_COLLECTION: chunks_512_o20
+  gateway:
+    environment:
+      QDRANT_COLLECTION: chunks_512_o20
