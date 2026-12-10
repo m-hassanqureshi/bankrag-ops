@@ -25,6 +25,7 @@ executed and its result observed, not assumed. Full narrative: `docs/report/tech
 | MON-01 | metrics scraped | pass | 7 Prometheus targets, 6 up, evaluation restarted after |
 | LOG-01 | structured JSON logs with request id | pass | `docker compose logs ingestion` |
 | SCALE-07 | monitoring stack independent | pass | Grafana 200 at localhost:3000 |
+| SUB-01 | end to end smoke | pass | python scripts/smoke_check.py 10 of 10 checks pass |
 | SUB-11 | no emoji, no em dash in docs | pass | scan across `docs/`, zero matches |
 | Unit suite | `pytest tests/unit` | pass with 1 known failure | 121 passed, 1 failed (test_dedup point id) |
 | Load | k6 10 users 60s | pass | 34.58 rps, P95 438 ms, `loadtests/results/lt-light-r1.json` |

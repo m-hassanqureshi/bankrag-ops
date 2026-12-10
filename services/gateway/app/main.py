@@ -14,6 +14,7 @@ import uuid
 
 import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from pydantic import BaseModel, Field
@@ -101,6 +102,12 @@ def error(status: int, code: str, kind: str, message: str, request_id: str | Non
 async def http_exception_handler(request: Request, exc: HTTPException) -> Response:
     request_id = getattr(request.state, "request_id", None)
     return error(exc.status_code, "REQUEST_REJECTED", "validation", str(exc.detail), request_id)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError) -> Response:
+    request_id = getattr(request.state, "request_id", None)
+    return error(422, "VALIDATION_FAILED", "validation", "request validation failed", request_id)
 
 
 @app.middleware("http")
