@@ -152,18 +152,18 @@ export default function ChatClient({ chatId, user, initialChat }: Props) {
   const suggestions = useMemo(
     () => [
       {
-        text: 'What length of PIN does a Konnect customer create?',
+        text: 'What length of PIN does a customer create when registering for a Konnect BB Account?',
         label: 'Product rules',
         icon: FileText,
       },
       {
-        text: 'How many recent transactions can a Konnect customer view for free?',
+        text: 'What must be true of the mobile number a customer provides when opening a Konnect BB Account?',
         label: 'Account access',
         icon: Sparkle,
       },
       {
-        text: 'What are the late payment charges?',
-        label: 'Fees and charges',
+        text: 'How much notice does HBL give before amending the Konnect terms and conditions?',
+        label: 'Terms and changes',
         icon: FileText,
       },
     ],
