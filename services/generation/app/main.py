@@ -16,7 +16,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
 
-from . import abstain
+from . import abstain, grounding
 from .budget import TokenCounter, context_budget_tokens
 from .chain import ProviderChain, ProviderUnavailable, build_providers
 from .citations import CitationError, build_citations
@@ -299,6 +299,19 @@ def create_app(
         if reason:
             return _abstained(
                 reason,
+                _guardrails(),
+                timings={
+                    "guardrail_ms": round(guardrail_seconds * 1000.0, 3),
+                    "prompt_ms": None,
+                    "llm_ms": None,
+                },
+            )
+
+        missing = grounding.unsupported_terms(payload.question, chunks) if settings.grounding_check_enabled else []
+        if missing:
+            RAIL_DECISIONS.labels("input", "abstain", "UNSUPPORTED_ENTITY").inc()
+            return _abstained(
+                abstain.OUT_OF_SCOPE,
                 _guardrails(),
                 timings={
                     "guardrail_ms": round(guardrail_seconds * 1000.0, 3),
