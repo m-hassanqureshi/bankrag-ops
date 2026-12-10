@@ -50,4 +50,4 @@ current password. No email verification and no email reset, per owner decision.
 | Guest history is browser-local | clearing storage deletes it; no merge into an account |
 | Signup has no rate limit | account creation can be spammed; the gateway limit covers answers only |
 | No email verification | an address can be registered without owning it |
-| Mock model is active | Groq daily token cap was exhausted; answers are deterministic mock text until reset |
+| Mock model | earlier fallback only; live host now runs Groq `qwen/qwen3.8-27b` |
