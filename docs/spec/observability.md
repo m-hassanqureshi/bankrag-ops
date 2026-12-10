@@ -113,17 +113,21 @@ report use `{service="generation"} | json | request_id="..."`.
 
 ## 6. Alert rules
 
-File: `infra/prometheus/rules/rag-alerts.yml`. Every threshold is `TBD by measurement`; the values
-below are symbolic placeholders (`$LATENCY_SLO`, `$ERROR_RATE`, `$MISSING_UP`) replaced after the
-first measured run, with the run file recorded in this section.
+File: `infra/prometheus/rules/rag-alerts.yml`. Thresholds are set only from a recorded run. The
+latency and error alerts were calibrated on 2026-12-10 from `loadtests/results/summary.csv`; the queue
+alert remains unset because no backlog run exists.
 
 | Alert | Severity | Expression (skeleton) | For | Threshold state | Runbook |
 |---|---|---|---|---|---|
-| `RagHighLatencyP95` | warning | `histogram_quantile(0.95, sum by (le) (rate(rag_gateway_request_duration_seconds_bucket[5m]))) > $LATENCY_SLO` | 10m | TBD by measurement | `docs/runbooks/high-latency.md` |
-| `RagHighErrorRate` | critical | `sum(rate(rag_gateway_requests_total{status_class="5xx"}[5m])) / sum(rate(rag_gateway_requests_total[5m])) > $ERROR_RATE` | 5m | TBD by measurement | `docs/runbooks/high-error-rate.md` |
+| `RagHighLatencyP95` | warning | `histogram_quantile(0.95, sum by (le) (rate(rag_service_request_duration_seconds_bucket[5m]))) > $LATENCY_SLO` | 10m | 1.5 s, about twice the 983.7 ms P95 measured at 25 users, run `lt-step-u25-r1` | `docs/runbooks/high-latency.md` |
+| `RagHighErrorRate` | critical | `sum(rate(rag_service_requests_total{status="5xx"}[5m])) / clamp_min(sum(rate(rag_service_requests_total[5m])), 0.001) > $ERROR_RATE` | 5m | 0.02, measured error rate was 0 in every final run | `docs/runbooks/high-error-rate.md` |
 | `RagServiceDown` | critical | `up{job=~".+"} == 0` | 2m | `$MISSING_UP` = 0 | `docs/runbooks/service-down.md` |
-| `RagQueueBacklog` | warning | `rabbitmq_queue_messages{state="ready"} > $QUEUE_DEPTH` | 10m | TBD by measurement | `docs/runbooks/queue-backlog.md` |
-| `RagLlmCircuitOpen` | warning | `rag_generation_circuit_state == 2` | 5m | state 2 = open | `docs/runbooks/llm-failover.md` |
+| `RagQueueBacklog` | warning | `rabbitmq_queue_messages{state="ready"} > $QUEUE_DEPTH` | 10m | TBD, no backlog measurement yet | `docs/runbooks/queue-backlog.md` |
+| `RagLlmCircuitOpen` | warning | `rag_generation_circuit_state{state="open"} > 0` | 5m | state open | `docs/runbooks/llm-failover.md` |
+
+Note: the shipped rules use `rag_service_requests_total{status="5xx"}` because every service exports
+that shared series; the table's older gateway-specific name was a spec draft. Prometheus loaded all
+three shipped rules with health `ok` on 2026-12-10 at 16:57 local.
 
 At least three alerts are required by LOG-05; five are defined. Alert thresholds appear in config
 only after a run exists, and the report states which run set them.

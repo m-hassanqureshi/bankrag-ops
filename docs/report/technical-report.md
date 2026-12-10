@@ -48,59 +48,71 @@ as HTTP 502 with a request id. No fabricated answer.
 
 ## 4. Load measurement
 
-k6, 60 seconds per step, single replica per service, mock LLM. Host: 12 logical cores, 32 GB RAM,
+k6, 60 seconds per step, final corpus (398 chunks), mock LLM. Host: 12 logical cores, 32 GB RAM,
 Docker Desktop on Windows. Raw files: `loadtests/results/lt-step-u<N>-r1.json`.
 
 | Users | Requests | Throughput | Avg | P50 | P95 | Max | Errors |
 |---|---|---|---|---|---|---|---|
-| 1 | 1019 | 16.98 rps | 58.4 ms | 58.4 ms | 78.2 ms | 105.3 ms | 0 |
-| 10 | 2079 | 34.58 rps | 288.4 ms | 278.2 ms | 438.5 ms | 2989.7 ms | 1 of 2079 |
-| 25 | 2213 | 36.80 rps | 677.9 ms | 669.2 ms | 974.6 ms | 1268.1 ms | 0 |
-| 50 | 2170 | 35.88 rps | 1389.1 ms | 1335.3 ms | 2031.1 ms | 2489.2 ms | 0 |
-| 100 | 2365 | 38.30 rps | 2589.2 ms | 2519.8 ms | 3301.4 ms | 7370.1 ms | 0 |
+| 1 | 1041 | 17.35 rps | 57.1 ms | 56.3 ms | 77.1 ms | 571.8 ms | 0 |
+| 10 | 2103 | 34.93 rps | 285.6 ms | 278.7 ms | 427.8 ms | 678.2 ms | 0 |
+| 25 | 2256 | 37.26 rps | 668.2 ms | 648.6 ms | 983.7 ms | 1216.1 ms | 0 |
+| 50 | 2343 | 38.74 rps | 1285.5 ms | 1259.3 ms | 1850.6 ms | 2538.1 ms | 0 |
+| 100 | 2466 | 39.89 rps | 2483.5 ms | 2443.5 ms | 3170.2 ms | 5918.2 ms | 0 |
 
-Reading of the curve: throughput saturates near 36 to 38 requests per second between 25 and 100
-users while latency grows almost linearly (0.68 s, 1.39 s, 2.59 s average). That is a queueing
-signature at a single serialised stage. Error rate stays at zero, so backpressure is absent rather
-than correct: no rate limiter is configured and the system absorbs load by waiting.
+Reading of the curve: throughput saturates near 37 to 40 requests per second from 25 users upward
+while latency grows almost linearly (0.67 s, 1.29 s, 2.48 s average). That is a queueing signature at
+a single serialised stage. Error rate stays at zero: the system absorbs load by waiting, because no
+rate limit was active during these runs. A token bucket exists and returns 429 when configured, tested
+separately.
 
 ### Replica scaling at 25 users
 
-`docker-compose.loadtest.yml` removes host port bindings, nginx is restarted after each scale so it
-re-resolves replicas, and each run is 60 seconds.
+`docker-compose.loadtest.yml` removes host port bindings so services can be scaled. Traffic enters
+through nginx on port 80, which is re-resolved after each scale. Each run is 60 seconds.
 
 | Replicas, gateway/generation/retrieval | Embedding replicas | Throughput | Avg | P95 | Max | Errors |
 |---|---|---|---|---|---|---|
-| 1/1/1 | 1 | 36.80 rps | 677.9 ms | 974.6 ms | 1268.1 ms | 0 |
-| 2/2/2 | 1 | 45.32 rps | 550.0 ms | 855.3 ms | 1283.9 ms | 0 |
-| 4/4/4 | 1 | 48.65 rps | 512.3 ms | 861.6 ms | 2411.3 ms | 0 |
-| 4/4/4 | 2 | 45.46 rps | 546.6 ms | 893.1 ms | 1604.2 ms | 0 |
+| 1/1/1, direct gateway | 1 | 37.26 rps | 668.2 ms | 983.7 ms | 1216.1 ms | 0 |
+| 2/2/2, through nginx | 1 | 41.91 rps | 595.1 ms | 774.5 ms | 10422.8 ms | 0 |
+| 4/4/4, through nginx | 1 | 49.84 rps | 499.9 ms | 796.7 ms | 1916.2 ms | 0 |
 
-Interpretation: two replicas give +23 percent throughput and -19 percent average latency. Four
-replicas add only 7 percent more, so the request path stops being the constraint: the shared Qdrant
-instance, a single uvicorn worker per container, and host CPU become the ceiling. A second embedding
-replica is neutral to negative once warm, because the embedding model is CPU bound and already
-competing with four other services for the same twelve cores. No horizontal scaling claim is made
-beyond these four configurations.
+Interpretation: two replicas give +12 percent throughput and -11 percent average latency, four give
++34 percent and -25 percent. The comparison includes the nginx hop for the scaled runs, which the
+single-replica baseline does not have, so the gain is a lower bound. The 10.4 s maximum in the 2
+replica run is a first-connection outlier right after nginx restart, not a steady state. Beyond four
+replicas the shared single-node Qdrant and the host CPU are the ceiling; no claim is made there.
 
 ## 5. Evaluation
 
-Smoke run, 6 questions, `services/evaluation/results/eval_run-2ac50b9990a4.json`.
+Full set: 50 questions, quotas met (15 simple, 10 complex, 10 cross-document, 5 exclusions, 5
+unanswerable, 5 irrelevant). Run `eval_run-97e093a7de1a.json`, `eval-v1`, mock LLM, 398 chunks.
 
 | Metric | Value |
 |---|---|
-| Questions | 6 |
-| Answerable | 4 |
-| Citation hit rate (doc and page) | 1.00 |
-| Abstention items | 2 |
-| Abstention correct | 1 |
-| False abstentions | 0 |
-| Average latency | 80.2 ms |
+| Questions | 50 |
+| Answerable | 40 |
+| Citation hit rate (doc and page) | 0.80 |
+| Abstention items | 10 |
+| Abstention correct | 5 (all 5 irrelevant, 0 of 5 unanswerable) |
+| False abstentions | 1 |
+| Average latency | 72.8 ms |
 | Ragas quality metrics | null, no judge provider configured |
 
-The miss is the Bitcoin question: retrieval returned corpus chunks and the mock model answered
-instead of abstaining. Score-threshold abstention is not tuned (`ABSTAIN_SCORE_THRESHOLD=0`), and a
-mock model never refuses. Reported as a defect, not hidden.
+Per category citation hits: simple 10 of 15, complex 9 of 10, cross-document 9 of 10, exclusions 4 of
+5. The abstention result is the honest weak spot: the input rail catches out-of-domain questions, but
+an unanswerable banking question still retrieves plausible chunks and the mock model always answers.
+Score-threshold abstention cannot fix this, because the unanswerable question scored 0.732 while a
+genuine one scored 0.744.
+
+Earlier smoke run on 6 questions gave citation hit 1.00; the full set is the number to quote.
+
+### Corpus quality finding
+
+The SBP guidelines document has a broken text layer: only 5.8 percent of extracted characters are
+printable ASCII, and the parser reported a ratio of 0.086. Ingestion now rejects it with
+`UNPARSEABLE_DOCUMENT` instead of indexing 225 chunks of glyph noise. The collection dropped from 623
+to 398 chunks. Citation hit and abstention did not change measurably, so the noise was not the cause
+of the misses, but the index is now clean and the rejection is logged with a reason.
 
 ## 6. Bottlenecks observed
 
@@ -160,7 +172,7 @@ mock model never refuses. Reported as a defect, not hidden.
 | End to end smoke | 10 of 10 checks pass | scripts/smoke_check.py, make smoke |
 | Validation errors | FastAPI 422 mapped to the project error envelope | services/gateway/app/main.py |
 | Chunk size experiment | 256 and 512 index and evaluate; 1024 fails because it exceeds the 512 token model window | docs/plan/experiments.md section 7 |
-| Top-k experiment | 3, 5 and 10 all hit the expected doc and page on four questions; no ranking possible at this sample size | same |
+| Top-k experiment | 50 questions: citation hit 0.725 at 3, 0.800 at 5, 0.900 at 10, latency unchanged under mock | \docs/plan/experiments.md\ section 7 |
 | Overlap experiment | 0, 10 and 20 percent produce 616, 623 and 635 chunks; citation hit stays 1.00; latency differences are single-run noise | `docs/plan/experiments.md` section 7 |
 
 Cluster caveat: three nodes on one host demonstrate consensus and replication behaviour, not

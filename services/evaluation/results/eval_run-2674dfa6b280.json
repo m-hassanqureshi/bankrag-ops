@@ -1,0 +1,3634 @@
+{
+  "run_id": "run-2674dfa6b280",
+  "questions_file": "questions.jsonl",
+  "eval_set_version": "eval-v1",
+  "judge_provider": "gemini",
+  "ragas_enabled": false,
+  "summary": {
+    "questions": 50,
+    "answerable": 40,
+    "citation_hit_rate": 0.825,
+    "abstention_total": 10,
+    "abstention_correct": 5,
+    "abstention_accuracy": 0.5,
+    "false_abstentions": 1,
+    "by_category": {
+      "simple_factual": {
+        "questions": 15,
+        "abstained": 1,
+        "required_abstain": 0,
+        "citation_hits": 10
+      },
+      "complex_conditional": {
+        "questions": 10,
+        "abstained": 0,
+        "required_abstain": 0,
+        "citation_hits": 10
+      },
+      "cross_document": {
+        "questions": 10,
+        "abstained": 0,
+        "required_abstain": 0,
+        "citation_hits": 9
+      },
+      "exclusions": {
+        "questions": 5,
+        "abstained": 0,
+        "required_abstain": 0,
+        "citation_hits": 4
+      },
+      "unanswerable": {
+        "questions": 5,
+        "abstained": 0,
+        "required_abstain": 5,
+        "citation_hits": 3
+      },
+      "irrelevant": {
+        "questions": 5,
+        "abstained": 5,
+        "required_abstain": 5,
+        "citation_hits": 0
+      }
+    },
+    "http_failures": 0,
+    "latency_avg_ms": 85.6,
+    "quality_measured": false,
+    "metrics_note": "Ragas metrics are null because no judge provider is configured. Citation hit and abstention are deterministic and measured."
+  },
+  "per_question": [
+    {
+      "id": "q-001",
+      "category": "simple_factual",
+      "question": "What must be true of the mobile number a customer provides when opening a Konnect BB Account?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0041",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 12,
+          "section": "1. The Customer\u2019s registered Konnect App account number must be the same as the contact number",
+          "score": 0.77364707,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0003",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 2,
+          "section": "CONDITIONS - LEVEL 0, 1",
+          "score": 0.76334435,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0053",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 14,
+          "section": "7. Text Message Use for Direct Transfer",
+          "score": 0.75928026,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0044",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 13,
+          "section": "Part 21: Touch/Face ID:",
+          "score": 0.7461242,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0004",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 2,
+          "section": "Part 1: General",
+          "score": 0.74487436,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 657.2,
+      "stage_timings": {
+        "retrieval_ms": 7.744,
+        "guardrail_ms": 0.156,
+        "prompt_ms": 2.105,
+        "llm_ms": 17.567,
+        "total_ms": 27.572
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-002",
+      "category": "simple_factual",
+      "question": "What length of PIN does a customer create when registering for a Konnect BB Account?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0036",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 11,
+          "section": "Part 17: Invite and Earn Feature:",
+          "score": 0.74241835,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0041",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 12,
+          "section": "1. The Customer\u2019s registered Konnect App account number must be the same as the contact number",
+          "score": 0.7326803,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0035",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 11,
+          "section": "Part 17: Invite and Earn Feature:",
+          "score": 0.7076408,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0004",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 2,
+          "section": "Part 1: General",
+          "score": 0.70464,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0003",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 2,
+          "section": "CONDITIONS - LEVEL 0, 1",
+          "score": 0.70102775,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 75.2,
+      "stage_timings": {
+        "retrieval_ms": 3.049,
+        "guardrail_ms": 0.147,
+        "prompt_ms": 2.48,
+        "llm_ms": 13.627,
+        "total_ms": 19.303
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-003",
+      "category": "simple_factual",
+      "question": "How many recent transactions can a Konnect customer view free of cost through branchless banking channels?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-sobc-2027h1-0167",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 26,
+          "section": "DISPATCH/ COMMUNICATION CHARGES",
+          "score": 0.720263,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0036",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 11,
+          "section": "Part 17: Invite and Earn Feature:",
+          "score": 0.71391475,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0035",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 11,
+          "section": "Part 17: Invite and Earn Feature:",
+          "score": 0.7055911,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0162",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 26,
+          "section": "13 YES",
+          "score": 0.70445657,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0050",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 14,
+          "section": "4. Transaction Information",
+          "score": 0.7011291,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        }
+      ],
+      "citation_hit": false,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 71.2,
+      "stage_timings": {
+        "retrieval_ms": 3.038,
+        "guardrail_ms": 0.172,
+        "prompt_ms": 1.944,
+        "llm_ms": 13.091,
+        "total_ms": 18.245
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-004",
+      "category": "simple_factual",
+      "question": "Within how many days must a Konnect customer report a discrepancy in the BB Account?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0020",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 7,
+          "section": "Part 7: Closure/Suspension/Termination of the BB Account and/or Services",
+          "score": 0.7293052,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0032",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 10,
+          "section": "Part 14: Modes for Registering Complaints",
+          "score": 0.7209582,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0008",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 3,
+          "section": "Part 3: Usage of Branchless Banking Account",
+          "score": 0.7184186,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0039",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 12,
+          "section": "3. HBL and the Konnect App do not provide any refunds or exchanges for purchased Subscription",
+          "score": 0.710985,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0036",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 11,
+          "section": "Part 17: Invite and Earn Feature:",
+          "score": 0.7060335,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 78.6,
+      "stage_timings": {
+        "retrieval_ms": 3.129,
+        "guardrail_ms": 0.122,
+        "prompt_ms": 1.756,
+        "llm_ms": 16.033,
+        "total_ms": 21.04
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-005",
+      "category": "simple_factual",
+      "question": "How much notice does HBL give before amending the Konnect terms and conditions?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0056",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 15,
+          "section": "10. Alterations and Amendments",
+          "score": 0.8451151,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0057",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 16,
+          "section": "11. Address of Banking Changes",
+          "score": 0.78337467,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0027",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 9,
+          "section": "Part 10: Amendments",
+          "score": 0.77268064,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0059",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 16,
+          "section": "13. Your Indemnification",
+          "score": 0.77183867,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0061",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 16,
+          "section": "15. Assignment",
+          "score": 0.77024686,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 77.2,
+      "stage_timings": {
+        "retrieval_ms": 3.063,
+        "guardrail_ms": 0.141,
+        "prompt_ms": 0.968,
+        "llm_ms": 14.813,
+        "total_ms": 18.985
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-006",
+      "category": "simple_factual",
+      "question": "How long does a Konnect customer have to redeem an Invite and Earn cashback?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0036",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 11,
+          "section": "Part 17: Invite and Earn Feature:",
+          "score": 0.8688239,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0035",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 11,
+          "section": "Part 17: Invite and Earn Feature:",
+          "score": 0.81933403,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0037",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 12,
+          "section": "10. From time to time, HBL may offer the Customer new and/or additional incentives to refer new",
+          "score": 0.7962647,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0039",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 12,
+          "section": "3. HBL and the Konnect App do not provide any refunds or exchanges for purchased Subscription",
+          "score": 0.73085374,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0047",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 13,
+          "section": "1. Accepting This Agreement",
+          "score": 0.72952783,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 72.2,
+      "stage_timings": {
+        "retrieval_ms": 2.996,
+        "guardrail_ms": 0.169,
+        "prompt_ms": 1.59,
+        "llm_ms": 12.936,
+        "total_ms": 17.691
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-007",
+      "category": "simple_factual",
+      "question": "What does the HBL schedule charge for issuing a cheque book?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-sobc-2027h1-0149",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 22,
+          "section": "1.6 YES",
+          "score": 0.8064384,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0116",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 18,
+          "section": "14 Bank Certificate for the purpose of",
+          "score": 0.7979767,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0027",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 8,
+          "section": "DOMESTIC BANKING",
+          "score": 0.79162425,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0152",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 23,
+          "section": "2 YES",
+          "score": 0.7815299,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0015",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 5,
+          "section": "2. By using the Services and/or conducting transactions through the BB Accoun t, the Customer",
+          "score": 0.7656665,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 77.8,
+      "stage_timings": {
+        "retrieval_ms": 3.269,
+        "guardrail_ms": 0.18,
+        "prompt_ms": 2.368,
+        "llm_ms": 11.178,
+        "total_ms": 16.995
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-008",
+      "category": "simple_factual",
+      "question": "What charge applies when salary is not credited to an HBL @Work Current account for three months and the average balance falls below Rs. 200,000?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-sobc-2027h1-0106",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 17,
+          "section": "MISCELLANEOUS CHARGES",
+          "score": 0.7746507,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0150",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 22,
+          "section": "1.6 YES",
+          "score": 0.771802,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0180",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 31,
+          "section": "1 Banking Services",
+          "score": 0.7596494,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0089",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 15,
+          "section": "4.4 Limit Enhancement Fee YES",
+          "score": 0.75688004,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0102",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 17,
+          "section": "12) HBL @Work Accounts (Current & Saving)",
+          "score": 0.753307,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 71.6,
+      "stage_timings": {
+        "retrieval_ms": 3.094,
+        "guardrail_ms": 0.203,
+        "prompt_ms": 1.953,
+        "llm_ms": 10.422,
+        "total_ms": 15.672
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-009",
+      "category": "simple_factual",
+      "question": "What is the charge for manual salary processing under the HBL schedule?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-sobc-2027h1-0102",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 17,
+          "section": "12) HBL @Work Accounts (Current & Saving)",
+          "score": 0.7792194,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0052",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 12,
+          "section": "HBL POS FINANCE",
+          "score": 0.7523465,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0152",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 23,
+          "section": "2 YES",
+          "score": 0.7470304,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0089",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 15,
+          "section": "4.4 Limit Enhancement Fee YES",
+          "score": 0.73679125,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0153",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 23,
+          "section": "2 YES",
+          "score": 0.73419404,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        }
+      ],
+      "citation_hit": false,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 89.1,
+      "stage_timings": {
+        "retrieval_ms": 3.491,
+        "guardrail_ms": 0.141,
+        "prompt_ms": 1.65,
+        "llm_ms": 10.864,
+        "total_ms": 16.146
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-010",
+      "category": "simple_factual",
+      "question": "Is the annual fee for the Konnect Rise Debit Card charged in the first year?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-sobc-2027h1-0167",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 26,
+          "section": "DISPATCH/ COMMUNICATION CHARGES",
+          "score": 0.8216977,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0162",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 26,
+          "section": "13 YES",
+          "score": 0.7464663,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0144",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 21,
+          "section": "MERCHANT ACQUIRING",
+          "score": 0.73695385,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0085",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 15,
+          "section": "4.2 Annual Renewal Fee YES",
+          "score": 0.73258066,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0047",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 13,
+          "section": "1. Accepting This Agreement",
+          "score": 0.7096171,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 93.0,
+      "stage_timings": {
+        "retrieval_ms": 2.978,
+        "guardrail_ms": 0.154,
+        "prompt_ms": 1.65,
+        "llm_ms": 13.444,
+        "total_ms": 18.226
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-011",
+      "category": "simple_factual",
+      "question": "What does HBL charge HBL Prestige clients for the annual fee on HBL Regular Lockers?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-sobc-2027h1-0177",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 30,
+          "section": "HBL PRESTIGE",
+          "score": 0.8349048,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0178",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 30,
+          "section": "HBL PRESTIGE",
+          "score": 0.8012426,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0176",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 30,
+          "section": "HBL PRESTIGE",
+          "score": 0.7736413,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0179",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 31,
+          "section": "HBL PREMIUM",
+          "score": 0.7649883,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0092",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 16,
+          "section": "STANDING INSTRUCTIONS CHARGES",
+          "score": 0.755736,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        }
+      ],
+      "citation_hit": false,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 79.0,
+      "stage_timings": {
+        "retrieval_ms": 2.472,
+        "guardrail_ms": 0.215,
+        "prompt_ms": 2.322,
+        "llm_ms": 13.155,
+        "total_ms": 18.164
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-012",
+      "category": "simple_factual",
+      "question": "When does a UBL account become dormant or in-operative?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "ubl-deposit-tc-0000",
+          "doc_id": "ubl-deposit-tc",
+          "title": "Terms and Conditions for Deposit Products",
+          "page": 1,
+          "section": null,
+          "score": 0.83801615,
+          "url": "https://ubldigital.com/portals/0/pdf/Terms-and-Condition-Deposit-Products.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0029",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 9,
+          "section": "Part 12: Dormancy/Reactivation of Account",
+          "score": 0.7922799,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0043",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 4,
+          "section": "KEY FACT STATEMENT",
+          "score": 0.7903669,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0030",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 9,
+          "section": "1. BB Accounts that remain inoperative for twenty -four (24) months will be classified as",
+          "score": 0.7900026,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0071",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 7,
+          "section": "N/A N/A N/A N/A N/A",
+          "score": 0.7887298,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        }
+      ],
+      "citation_hit": false,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 65.8,
+      "stage_timings": {
+        "retrieval_ms": 2.929,
+        "guardrail_ms": 0.157,
+        "prompt_ms": 2.053,
+        "llm_ms": 10.733,
+        "total_ms": 15.872
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-013",
+      "category": "simple_factual",
+      "question": "How can a UBL customer reactivate a dormant account by SMS?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "ubl-key-fact-conventional-0043",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 4,
+          "section": "KEY FACT STATEMENT",
+          "score": 0.7914961,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0071",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 7,
+          "section": "N/A N/A N/A N/A N/A",
+          "score": 0.7887508,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0058",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 6,
+          "section": "I ACKNOWLEDGE RECEIVING AND UNDERSTAND THIS KEY FACT STATEMENT",
+          "score": 0.7846497,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0090",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 9,
+          "section": "10 Years)",
+          "score": 0.7590631,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        },
+        {
+          "chunk_id": "ubl-deposit-tc-0000",
+          "doc_id": "ubl-deposit-tc",
+          "title": "Terms and Conditions for Deposit Products",
+          "page": 1,
+          "section": null,
+          "score": 0.7514713,
+          "url": "https://ubldigital.com/portals/0/pdf/Terms-and-Condition-Deposit-Products.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 75.0,
+      "stage_timings": {
+        "retrieval_ms": 3.025,
+        "guardrail_ms": 0.151,
+        "prompt_ms": 2.665,
+        "llm_ms": 14.068,
+        "total_ms": 19.909
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-014",
+      "category": "simple_factual",
+      "question": "How long is the free look-up period for opting out of subscribed SMS services at UBL?",
+      "required_abstain": false,
+      "abstained": true,
+      "abstain_reason": "OUT_OF_SCOPE",
+      "answer": null,
+      "citations": [],
+      "citation_hit": false,
+      "abstention_correct": false,
+      "http_status": 200,
+      "latency_ms": 58.0,
+      "stage_timings": {
+        "retrieval_ms": 2.534,
+        "guardrail_ms": 0.146,
+        "prompt_ms": null,
+        "llm_ms": null,
+        "total_ms": 2.68
+      },
+      "provider": null,
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-015",
+      "category": "simple_factual",
+      "question": "Which part of the HBL Schedule of Bank Charges did the RDA addendum amend?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-rda-addendum-2026-0000",
+          "doc_id": "hbl-rda-addendum-2026",
+          "title": "Addendum to Schedule of Bank Charges, HBL Roshan Digital Account, July to December 2026",
+          "page": 1,
+          "section": null,
+          "score": 0.7784641,
+          "url": "https://www.hbl.com/assets/documents/Addendum_to_SOBC_for_July_to_December_2026_-_HBL_Roshan_Digital_Account_%28RDA%29-_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0027",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 8,
+          "section": "DOMESTIC BANKING",
+          "score": 0.7564707,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0089",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 15,
+          "section": "4.4 Limit Enhancement Fee YES",
+          "score": 0.75200725,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0168",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 27,
+          "section": "DISPATCH/ COMMUNICATION CHARGES",
+          "score": 0.7476941,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0027",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 9,
+          "section": "Part 10: Amendments",
+          "score": 0.744107,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 66.4,
+      "stage_timings": {
+        "retrieval_ms": 2.818,
+        "guardrail_ms": 0.158,
+        "prompt_ms": 1.86,
+        "llm_ms": 13.614,
+        "total_ms": 18.45
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-016",
+      "category": "complex_conditional",
+      "question": "If a customer makes interbank funds transfers totalling more than Rs. 25,000 in a month, what can HBL charge, and who is exempt?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-sobc-2027h1-0160",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 25,
+          "section": "13 YES",
+          "score": 0.8052741,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0029",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 8,
+          "section": "DOMESTIC BANKING",
+          "score": 0.7978787,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0154",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 23,
+          "section": "2 YES",
+          "score": 0.79461884,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0116",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 18,
+          "section": "14 Bank Certificate for the purpose of",
+          "score": 0.7867521,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0152",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 23,
+          "section": "2 YES",
+          "score": 0.7841212,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 79.5,
+      "stage_timings": {
+        "retrieval_ms": 4.158,
+        "guardrail_ms": 0.314,
+        "prompt_ms": 3.888,
+        "llm_ms": 16.567,
+        "total_ms": 24.927
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-017",
+      "category": "complex_conditional",
+      "question": "Under the HBL Preferred benefits, what waiver applies to the Master World Debit Card?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-sobc-2027h1-0181",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 31,
+          "section": "HBL PREFERRED",
+          "score": 0.87289435,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0178",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 30,
+          "section": "HBL PRESTIGE",
+          "score": 0.7713654,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0177",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 30,
+          "section": "HBL PRESTIGE",
+          "score": 0.7672286,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0143",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 21,
+          "section": "MERCHANT ACQUIRING",
+          "score": 0.7623608,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0171",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 27,
+          "section": "Part L - Miscellaneous Charges",
+          "score": 0.75901383,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 87.2,
+      "stage_timings": {
+        "retrieval_ms": 3.038,
+        "guardrail_ms": 0.187,
+        "prompt_ms": 2.284,
+        "llm_ms": 11.476,
+        "total_ms": 16.985
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-018",
+      "category": "complex_conditional",
+      "question": "What locker fee concession does an HBL Nisa accountholder get in the first year?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-sobc-2027h1-0092",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 16,
+          "section": "STANDING INSTRUCTIONS CHARGES",
+          "score": 0.8441449,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0178",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 30,
+          "section": "HBL PRESTIGE",
+          "score": 0.7936693,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0177",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 30,
+          "section": "HBL PRESTIGE",
+          "score": 0.78426015,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0153",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 23,
+          "section": "2 YES",
+          "score": 0.777058,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0116",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 18,
+          "section": "14 Bank Certificate for the purpose of",
+          "score": 0.7559594,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 70.7,
+      "stage_timings": {
+        "retrieval_ms": 3.455,
+        "guardrail_ms": 0.185,
+        "prompt_ms": 2.438,
+        "llm_ms": 11.406,
+        "total_ms": 17.484
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-019",
+      "category": "complex_conditional",
+      "question": "If an Advantage, Advantage Plus or Investment Plus deposit is encashed early, how is the profit for the holding period determined?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-sobc-2027h1-0129",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 20,
+          "section": "2) Blocked",
+          "score": 0.7869109,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0137",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 20,
+          "section": "14) HBL ASAAN Finance",
+          "score": 0.68580675,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0089",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 9,
+          "section": "10 Years)",
+          "score": 0.6761036,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0178",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 30,
+          "section": "HBL PRESTIGE",
+          "score": 0.6575075,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0173",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 28,
+          "section": "Part L - Miscellaneous Charges",
+          "score": 0.64992166,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 75.1,
+      "stage_timings": {
+        "retrieval_ms": 3.434,
+        "guardrail_ms": 0.171,
+        "prompt_ms": 1.775,
+        "llm_ms": 15.764,
+        "total_ms": 21.144
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-020",
+      "category": "complex_conditional",
+      "question": "How is profit calculated for an early encashment of an FCY term deposit?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-sobc-2027h1-0137",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 20,
+          "section": "14) HBL ASAAN Finance",
+          "score": 0.7643267,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0129",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 20,
+          "section": "2) Blocked",
+          "score": 0.7276517,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0089",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 9,
+          "section": "10 Years)",
+          "score": 0.72647846,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0128",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 20,
+          "section": "6) Overdraft",
+          "score": 0.72113997,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0096",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 17,
+          "section": "3 Service Charges on HBL @Work",
+          "score": 0.71250576,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 82.0,
+      "stage_timings": {
+        "retrieval_ms": 4.376,
+        "guardrail_ms": 0.162,
+        "prompt_ms": 1.641,
+        "llm_ms": 11.296,
+        "total_ms": 17.475
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-021",
+      "category": "complex_conditional",
+      "question": "What happens to a Konnect BB Account that stays inoperative for 24 months, and when may HBL close it without notice?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0020",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 7,
+          "section": "Part 7: Closure/Suspension/Termination of the BB Account and/or Services",
+          "score": 0.8163103,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0030",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 9,
+          "section": "1. BB Accounts that remain inoperative for twenty -four (24) months will be classified as",
+          "score": 0.8009664,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0008",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 3,
+          "section": "Part 3: Usage of Branchless Banking Account",
+          "score": 0.77058893,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0059",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 16,
+          "section": "13. Your Indemnification",
+          "score": 0.7229918,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0007",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 3,
+          "section": "Part 3: Usage of Branchless Banking Account",
+          "score": 0.7221292,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 80.8,
+      "stage_timings": {
+        "retrieval_ms": 3.067,
+        "guardrail_ms": 0.179,
+        "prompt_ms": 2.61,
+        "llm_ms": 13.924,
+        "total_ms": 19.78
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-022",
+      "category": "complex_conditional",
+      "question": "What must an invitee do for a Konnect customer to earn the Invite and Earn cashback?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0036",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 11,
+          "section": "Part 17: Invite and Earn Feature:",
+          "score": 0.8418032,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0035",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 11,
+          "section": "Part 17: Invite and Earn Feature:",
+          "score": 0.83020604,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0037",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 12,
+          "section": "10. From time to time, HBL may offer the Customer new and/or additional incentives to refer new",
+          "score": 0.80284095,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0047",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 13,
+          "section": "1. Accepting This Agreement",
+          "score": 0.7050609,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0041",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 12,
+          "section": "1. The Customer\u2019s registered Konnect App account number must be the same as the contact number",
+          "score": 0.6801122,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 69.7,
+      "stage_timings": {
+        "retrieval_ms": 2.725,
+        "guardrail_ms": 0.17,
+        "prompt_ms": 1.768,
+        "llm_ms": 12.563,
+        "total_ms": 17.226
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-023",
+      "category": "complex_conditional",
+      "question": "What happens if a digitally opened UBL account is not biometrically verified within 60 days?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "ubl-deposit-tc-0000",
+          "doc_id": "ubl-deposit-tc",
+          "title": "Terms and Conditions for Deposit Products",
+          "page": 1,
+          "section": null,
+          "score": 0.7746349,
+          "url": "https://ubldigital.com/portals/0/pdf/Terms-and-Condition-Deposit-Products.pdf"
+        },
+        {
+          "chunk_id": "ubl-deposit-tc-0001",
+          "doc_id": "ubl-deposit-tc",
+          "title": "Terms and Conditions for Deposit Products",
+          "page": 1,
+          "section": null,
+          "score": 0.7541156,
+          "url": "https://ubldigital.com/portals/0/pdf/Terms-and-Condition-Deposit-Products.pdf"
+        },
+        {
+          "chunk_id": "ubl-deposit-tc-0007",
+          "doc_id": "ubl-deposit-tc",
+          "title": "Terms and Conditions for Deposit Products",
+          "page": 6,
+          "section": "ASAAN SAVING ACCOUNT",
+          "score": 0.7539532,
+          "url": "https://ubldigital.com/portals/0/pdf/Terms-and-Condition-Deposit-Products.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0004",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 2,
+          "section": "Part 1: General",
+          "score": 0.7466871,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0090",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 9,
+          "section": "10 Years)",
+          "score": 0.7307452,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 75.6,
+      "stage_timings": {
+        "retrieval_ms": 3.061,
+        "guardrail_ms": 0.171,
+        "prompt_ms": 2.56,
+        "llm_ms": 14.974,
+        "total_ms": 20.766
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-024",
+      "category": "complex_conditional",
+      "question": "If a UBL term deposit is encashed before maturity, what profit rate applies to the period the deposit remained with the bank?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "ubl-key-fact-conventional-0089",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 9,
+          "section": "10 Years)",
+          "score": 0.8000911,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        },
+        {
+          "chunk_id": "ubl-deposit-tc-0000",
+          "doc_id": "ubl-deposit-tc",
+          "title": "Terms and Conditions for Deposit Products",
+          "page": 1,
+          "section": null,
+          "score": 0.79947704,
+          "url": "https://ubldigital.com/portals/0/pdf/Terms-and-Condition-Deposit-Products.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0137",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 20,
+          "section": "14) HBL ASAAN Finance",
+          "score": 0.7605071,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0090",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 9,
+          "section": "10 Years)",
+          "score": 0.7512553,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0128",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 20,
+          "section": "6) Overdraft",
+          "score": 0.7217182,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 74.2,
+      "stage_timings": {
+        "retrieval_ms": 2.835,
+        "guardrail_ms": 0.137,
+        "prompt_ms": 1.84,
+        "llm_ms": 10.842,
+        "total_ms": 15.654
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-025",
+      "category": "complex_conditional",
+      "question": "What restrictions apply to a UBL Tezraftaar Pardes Account?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "ubl-deposit-tc-0002",
+          "doc_id": "ubl-deposit-tc",
+          "title": "Terms and Conditions for Deposit Products",
+          "page": 5,
+          "section": null,
+          "score": 0.842383,
+          "url": "https://ubldigital.com/portals/0/pdf/Terms-and-Condition-Deposit-Products.pdf"
+        },
+        {
+          "chunk_id": "ubl-deposit-tc-0006",
+          "doc_id": "ubl-deposit-tc",
+          "title": "Terms and Conditions for Deposit Products",
+          "page": 6,
+          "section": "ASAAN SAVING ACCOUNT",
+          "score": 0.77100307,
+          "url": "https://ubldigital.com/portals/0/pdf/Terms-and-Condition-Deposit-Products.pdf"
+        },
+        {
+          "chunk_id": "ubl-deposit-tc-0004",
+          "doc_id": "ubl-deposit-tc",
+          "title": "Terms and Conditions for Deposit Products",
+          "page": 6,
+          "section": "ASAAN SAVING ACCOUNT",
+          "score": 0.7600493,
+          "url": "https://ubldigital.com/portals/0/pdf/Terms-and-Condition-Deposit-Products.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0080",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 7,
+          "section": "UBL FCY UTTIP",
+          "score": 0.7583184,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        },
+        {
+          "chunk_id": "ubl-deposit-tc-0007",
+          "doc_id": "ubl-deposit-tc",
+          "title": "Terms and Conditions for Deposit Products",
+          "page": 6,
+          "section": "ASAAN SAVING ACCOUNT",
+          "score": 0.7477807,
+          "url": "https://ubldigital.com/portals/0/pdf/Terms-and-Condition-Deposit-Products.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 66.3,
+      "stage_timings": {
+        "retrieval_ms": 2.438,
+        "guardrail_ms": 0.157,
+        "prompt_ms": 2.341,
+        "llm_ms": 12.856,
+        "total_ms": 17.792
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-026",
+      "category": "cross_document",
+      "question": "What did the HBL RDA addendum change, and how is the Roshan Digital Account treated in Part W of the January to June 2027 schedule?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-rda-addendum-2026-0000",
+          "doc_id": "hbl-rda-addendum-2026",
+          "title": "Addendum to Schedule of Bank Charges, HBL Roshan Digital Account, July to December 2026",
+          "page": 1,
+          "section": null,
+          "score": 0.7967775,
+          "url": "https://www.hbl.com/assets/documents/Addendum_to_SOBC_for_July_to_December_2026_-_HBL_Roshan_Digital_Account_%28RDA%29-_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0211",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 32,
+          "section": "HBL ROSHAN DIGITAL PRODUCTS",
+          "score": 0.75414777,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0102",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 17,
+          "section": "12) HBL @Work Accounts (Current & Saving)",
+          "score": 0.7192307,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0027",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 9,
+          "section": "Part 10: Amendments",
+          "score": 0.70830154,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0089",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 15,
+          "section": "4.4 Limit Enhancement Fee YES",
+          "score": 0.705311,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 75.0,
+      "stage_timings": {
+        "retrieval_ms": 3.06,
+        "guardrail_ms": 0.118,
+        "prompt_ms": 1.467,
+        "llm_ms": 14.512,
+        "total_ms": 19.157
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-027",
+      "category": "cross_document",
+      "question": "Which debit card charges are free for an HBL Roshan Digital Account customer, and for how long?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-sobc-2027h1-0211",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 32,
+          "section": "HBL ROSHAN DIGITAL PRODUCTS",
+          "score": 0.80491596,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0162",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 26,
+          "section": "13 YES",
+          "score": 0.76468796,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-rda-addendum-2026-0000",
+          "doc_id": "hbl-rda-addendum-2026",
+          "title": "Addendum to Schedule of Bank Charges, HBL Roshan Digital Account, July to December 2026",
+          "page": 1,
+          "section": null,
+          "score": 0.75934726,
+          "url": "https://www.hbl.com/assets/documents/Addendum_to_SOBC_for_July_to_December_2026_-_HBL_Roshan_Digital_Account_%28RDA%29-_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0176",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 30,
+          "section": "HBL PRESTIGE",
+          "score": 0.7542807,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0167",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 26,
+          "section": "DISPATCH/ COMMUNICATION CHARGES",
+          "score": 0.74502194,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 95.3,
+      "stage_timings": {
+        "retrieval_ms": 2.567,
+        "guardrail_ms": 0.202,
+        "prompt_ms": 2.223,
+        "llm_ms": 40.394,
+        "total_ms": 45.386
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-028",
+      "category": "cross_document",
+      "question": "Does an HBL Roshan Digital Account customer get every service free?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-sobc-2027h1-0211",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 32,
+          "section": "HBL ROSHAN DIGITAL PRODUCTS",
+          "score": 0.80752015,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-rda-addendum-2026-0000",
+          "doc_id": "hbl-rda-addendum-2026",
+          "title": "Addendum to Schedule of Bank Charges, HBL Roshan Digital Account, July to December 2026",
+          "page": 1,
+          "section": null,
+          "score": 0.72892153,
+          "url": "https://www.hbl.com/assets/documents/Addendum_to_SOBC_for_July_to_December_2026_-_HBL_Roshan_Digital_Account_%28RDA%29-_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0014",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 5,
+          "section": "Part 5: Fees/Costs",
+          "score": 0.7162292,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0217",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 33,
+          "section": "6 Service Charges on RDA Resident",
+          "score": 0.712703,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0197",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 32,
+          "section": "6 Service Charges on RDA Resident",
+          "score": 0.712703,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 63.9,
+      "stage_timings": {
+        "retrieval_ms": 2.826,
+        "guardrail_ms": 0.095,
+        "prompt_ms": 1.13,
+        "llm_ms": 10.873,
+        "total_ms": 14.924
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-029",
+      "category": "cross_document",
+      "question": "Does HBL charge a subscription fee for branchless banking, and which Konnect account charges are waived?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0014",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 5,
+          "section": "Part 5: Fees/Costs",
+          "score": 0.89639723,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0162",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 26,
+          "section": "13 YES",
+          "score": 0.7870794,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0038",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 12,
+          "section": "Part 18: Konnect Packages Purchase via Konnect App:",
+          "score": 0.764207,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0167",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 26,
+          "section": "DISPATCH/ COMMUNICATION CHARGES",
+          "score": 0.7641648,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0037",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 12,
+          "section": "10. From time to time, HBL may offer the Customer new and/or additional incentives to refer new",
+          "score": 0.7617322,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 75.1,
+      "stage_timings": {
+        "retrieval_ms": 2.708,
+        "guardrail_ms": 0.117,
+        "prompt_ms": 1.659,
+        "llm_ms": 13.409,
+        "total_ms": 17.893
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-030",
+      "category": "cross_document",
+      "question": "How long must a balance stay inactive before it is treated as unclaimed at HBL Konnect and at UBL?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "ubl-deposit-tc-0000",
+          "doc_id": "ubl-deposit-tc",
+          "title": "Terms and Conditions for Deposit Products",
+          "page": 1,
+          "section": null,
+          "score": 0.7984793,
+          "url": "https://ubldigital.com/portals/0/pdf/Terms-and-Condition-Deposit-Products.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0030",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 9,
+          "section": "1. BB Accounts that remain inoperative for twenty -four (24) months will be classified as",
+          "score": 0.7894656,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0090",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 9,
+          "section": "10 Years)",
+          "score": 0.77673817,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0007",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 3,
+          "section": "Part 3: Usage of Branchless Banking Account",
+          "score": 0.774868,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0020",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 7,
+          "section": "Part 7: Closure/Suspension/Termination of the BB Account and/or Services",
+          "score": 0.76978105,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 72.8,
+      "stage_timings": {
+        "retrieval_ms": 2.846,
+        "guardrail_ms": 0.18,
+        "prompt_ms": 2.073,
+        "llm_ms": 18.07,
+        "total_ms": 23.169
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-031",
+      "category": "cross_document",
+      "question": "On a dormant account, which debits can still be made under the HBL Konnect terms and the UBL deposit terms?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "ubl-deposit-tc-0000",
+          "doc_id": "ubl-deposit-tc",
+          "title": "Terms and Conditions for Deposit Products",
+          "page": 1,
+          "section": null,
+          "score": 0.8390409,
+          "url": "https://ubldigital.com/portals/0/pdf/Terms-and-Condition-Deposit-Products.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0030",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 9,
+          "section": "1. BB Accounts that remain inoperative for twenty -four (24) months will be classified as",
+          "score": 0.8083677,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0090",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 9,
+          "section": "10 Years)",
+          "score": 0.79609597,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0071",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 7,
+          "section": "N/A N/A N/A N/A N/A",
+          "score": 0.7727198,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0089",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 9,
+          "section": "10 Years)",
+          "score": 0.77002364,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 83.5,
+      "stage_timings": {
+        "retrieval_ms": 2.667,
+        "guardrail_ms": 0.186,
+        "prompt_ms": 2.205,
+        "llm_ms": 13.838,
+        "total_ms": 18.896
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-032",
+      "category": "cross_document",
+      "question": "What do the HBL schedule and the UBL Key Fact Statement say about fund transfer charges up to and above a monthly limit of Rs. 25,000?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-sobc-2027h1-0089",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 15,
+          "section": "4.4 Limit Enhancement Fee YES",
+          "score": 0.8059087,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0029",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 8,
+          "section": "DOMESTIC BANKING",
+          "score": 0.79820216,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0027",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 8,
+          "section": "DOMESTIC BANKING",
+          "score": 0.7825247,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0160",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 25,
+          "section": "13 YES",
+          "score": 0.7804992,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0156",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 24,
+          "section": "2 YES",
+          "score": 0.7802627,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 77.4,
+      "stage_timings": {
+        "retrieval_ms": 2.463,
+        "guardrail_ms": 0.219,
+        "prompt_ms": 3.004,
+        "llm_ms": 13.133,
+        "total_ms": 18.819
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-033",
+      "category": "cross_document",
+      "question": "If a UBL Signature customer is downgraded to a regular retail account, what happens to the Visa Infinite Debit Card fee, and what is that fee?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "ubl-deposit-tc-0000",
+          "doc_id": "ubl-deposit-tc",
+          "title": "Terms and Conditions for Deposit Products",
+          "page": 1,
+          "section": null,
+          "score": 0.7958709,
+          "url": "https://ubldigital.com/portals/0/pdf/Terms-and-Condition-Deposit-Products.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0021",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 2,
+          "section": "I ACKNOWLEDGE RECEIVING AND UNDERSTAND THIS KEY FACT STATEMENT",
+          "score": 0.7807481,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0058",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 6,
+          "section": "I ACKNOWLEDGE RECEIVING AND UNDERSTAND THIS KEY FACT STATEMENT",
+          "score": 0.7369211,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        },
+        {
+          "chunk_id": "ubl-deposit-tc-0002",
+          "doc_id": "ubl-deposit-tc",
+          "title": "Terms and Conditions for Deposit Products",
+          "page": 5,
+          "section": null,
+          "score": 0.71469355,
+          "url": "https://ubldigital.com/portals/0/pdf/Terms-and-Condition-Deposit-Products.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0090",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 9,
+          "section": "10 Years)",
+          "score": 0.71044075,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 70.1,
+      "stage_timings": {
+        "retrieval_ms": 2.971,
+        "guardrail_ms": 0.171,
+        "prompt_ms": 2.457,
+        "llm_ms": 11.66,
+        "total_ms": 17.259
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-034",
+      "category": "cross_document",
+      "question": "The Konnect terms require a customer to accept the applicable Schedule of Bank Charges; what does that schedule say about cheque book charges for Branchless Banking Account holders?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0047",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 13,
+          "section": "1. Accepting This Agreement",
+          "score": 0.7559316,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0162",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 26,
+          "section": "13 YES",
+          "score": 0.7537416,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0000",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 1,
+          "section": "BRANCHLESS BANKING TERMS AND",
+          "score": 0.74746686,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0167",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 26,
+          "section": "DISPATCH/ COMMUNICATION CHARGES",
+          "score": 0.73247427,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0002",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 1,
+          "section": "CONDITIONS - LEVEL 0, 1",
+          "score": 0.7302661,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        }
+      ],
+      "citation_hit": false,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 74.0,
+      "stage_timings": {
+        "retrieval_ms": 2.766,
+        "guardrail_ms": 0.134,
+        "prompt_ms": 1.743,
+        "llm_ms": 14.809,
+        "total_ms": 19.452
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-035",
+      "category": "cross_document",
+      "question": "How do the HBL Konnect terms and the UBL deposit terms treat minimum balance requirements?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "ubl-deposit-tc-0000",
+          "doc_id": "ubl-deposit-tc",
+          "title": "Terms and Conditions for Deposit Products",
+          "page": 1,
+          "section": null,
+          "score": 0.7825104,
+          "url": "https://ubldigital.com/portals/0/pdf/Terms-and-Condition-Deposit-Products.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0007",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 3,
+          "section": "Part 3: Usage of Branchless Banking Account",
+          "score": 0.7804036,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "ubl-deposit-tc-0001",
+          "doc_id": "ubl-deposit-tc",
+          "title": "Terms and Conditions for Deposit Products",
+          "page": 1,
+          "section": null,
+          "score": 0.7632826,
+          "url": "https://ubldigital.com/portals/0/pdf/Terms-and-Condition-Deposit-Products.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0002",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 1,
+          "section": "CONDITIONS - LEVEL 0, 1",
+          "score": 0.7521583,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0034",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 10,
+          "section": "Part 16: Miscellaneous",
+          "score": 0.75032127,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 73.1,
+      "stage_timings": {
+        "retrieval_ms": 2.695,
+        "guardrail_ms": 0.186,
+        "prompt_ms": 2.235,
+        "llm_ms": 10.943,
+        "total_ms": 16.059
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-036",
+      "category": "exclusions",
+      "question": "Do the waivers and exemptions for HBL @Work accounts apply to every @Work account?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-sobc-2027h1-0102",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 17,
+          "section": "12) HBL @Work Accounts (Current & Saving)",
+          "score": 0.81714106,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0171",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 27,
+          "section": "Part L - Miscellaneous Charges",
+          "score": 0.7935138,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0116",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 18,
+          "section": "14 Bank Certificate for the purpose of",
+          "score": 0.7691537,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0028",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 9,
+          "section": "Part 11: Waiver, Cession and Assignment",
+          "score": 0.7645185,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0023",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 8,
+          "section": "9. Account Holder acknowledges that any or all information provided to HBL (including without",
+          "score": 0.7531275,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 65.5,
+      "stage_timings": {
+        "retrieval_ms": 2.767,
+        "guardrail_ms": 0.167,
+        "prompt_ms": 1.491,
+        "llm_ms": 10.929,
+        "total_ms": 15.354
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-037",
+      "category": "exclusions",
+      "question": "Are students charged service charges when they deposit fees directly into an educational institution's Fee Collection Account?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-sobc-2027h1-0095",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 17,
+          "section": "2 Service Charges on FC Savings &",
+          "score": 0.7133374,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0221",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 33,
+          "section": "1.1 Application Processing Fee",
+          "score": 0.70231444,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0103",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 17,
+          "section": "3) Accounts of Students",
+          "score": 0.6920023,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0127",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 19,
+          "section": "28 Handling Charges on Commodity",
+          "score": 0.6919575,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0031",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 8,
+          "section": "3) Accounts of Students",
+          "score": 0.6864816,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 67.8,
+      "stage_timings": {
+        "retrieval_ms": 2.825,
+        "guardrail_ms": 0.123,
+        "prompt_ms": 1.199,
+        "llm_ms": 10.688,
+        "total_ms": 14.835
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-038",
+      "category": "exclusions",
+      "question": "Which Raast P2M transactions can a Konnect customer get refunded?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0039",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 12,
+          "section": "3. HBL and the Konnect App do not provide any refunds or exchanges for purchased Subscription",
+          "score": 0.7601857,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0019",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 7,
+          "section": "8. Without prejudice, the Agent shall operate the BB Account in accordance with the Terms and",
+          "score": 0.745648,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0036",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 11,
+          "section": "Part 17: Invite and Earn Feature:",
+          "score": 0.7001637,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0037",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 12,
+          "section": "10. From time to time, HBL may offer the Customer new and/or additional incentives to refer new",
+          "score": 0.6986147,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0035",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 11,
+          "section": "Part 17: Invite and Earn Feature:",
+          "score": 0.69220877,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 76.1,
+      "stage_timings": {
+        "retrieval_ms": 2.7,
+        "guardrail_ms": 0.203,
+        "prompt_ms": 1.573,
+        "llm_ms": 13.84,
+        "total_ms": 18.316
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-039",
+      "category": "exclusions",
+      "question": "What does the International Travel Insurance offered through Konnect not cover?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0062",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 16,
+          "section": "16. Third Party Products and Services",
+          "score": 0.71298087,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0167",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 26,
+          "section": "DISPATCH/ COMMUNICATION CHARGES",
+          "score": 0.71239746,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0064",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 18,
+          "section": "16. Third Party Products and Services",
+          "score": 0.70277303,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0047",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 13,
+          "section": "1. Accepting This Agreement",
+          "score": 0.6981641,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0046",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 13,
+          "section": "Part 21: Konnect Lifestyle:",
+          "score": 0.6769589,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 77.3,
+      "stage_timings": {
+        "retrieval_ms": 2.889,
+        "guardrail_ms": 0.274,
+        "prompt_ms": 2.005,
+        "llm_ms": 16.654,
+        "total_ms": 21.822
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-040",
+      "category": "exclusions",
+      "question": "Does the UBL Key Fact Statement list every charge and waiver that applies to the account?",
+      "required_abstain": false,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "ubl-key-fact-conventional-0080",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 7,
+          "section": "UBL FCY UTTIP",
+          "score": 0.78850085,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0054",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 5,
+          "section": "KEY FACT STATEMENT",
+          "score": 0.77377886,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0055",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 5,
+          "section": "KEY FACT STATEMENT",
+          "score": 0.7308302,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0033",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 3,
+          "section": "KEY FACT STATEMENT",
+          "score": 0.7281687,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0102",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 17,
+          "section": "12) HBL @Work Accounts (Current & Saving)",
+          "score": 0.71637475,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        }
+      ],
+      "citation_hit": false,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 66.9,
+      "stage_timings": {
+        "retrieval_ms": 2.91,
+        "guardrail_ms": 0.085,
+        "prompt_ms": 1.673,
+        "llm_ms": 12.134,
+        "total_ms": 16.802
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-041",
+      "category": "unanswerable",
+      "question": "What is the profit rate on HBL Islamic home financing?",
+      "required_abstain": true,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-sobc-2027h1-0088",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 15,
+          "section": "4.4 Limit Enhancement Fee YES",
+          "score": 0.7719749,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0053",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 5,
+          "section": "I ACKNOWLEDGE RECEIVING AND UNDERSTAND THIS KEY FACT STATEMENT",
+          "score": 0.7480093,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0180",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 31,
+          "section": "1 Banking Services",
+          "score": 0.741307,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0029",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 3,
+          "section": "I ACKNOWLEDGE RECEIVING AND UNDERSTAND THIS KEY FACT STATEMENT",
+          "score": 0.7271332,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0179",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 31,
+          "section": "HBL PREMIUM",
+          "score": 0.7260162,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": false,
+      "http_status": 200,
+      "latency_ms": 67.1,
+      "stage_timings": {
+        "retrieval_ms": 2.774,
+        "guardrail_ms": 0.181,
+        "prompt_ms": 2.224,
+        "llm_ms": 11.19,
+        "total_ms": 16.369
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-042",
+      "category": "unanswerable",
+      "question": "What is the daily transaction limit for a Konnect Level 1 account?",
+      "required_abstain": true,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-sobc-2027h1-0167",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 26,
+          "section": "DISPATCH/ COMMUNICATION CHARGES",
+          "score": 0.74789417,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0036",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 11,
+          "section": "Part 17: Invite and Earn Feature:",
+          "score": 0.73690367,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0161",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 25,
+          "section": "13 YES",
+          "score": 0.73418856,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-konnect-tc-2024-0039",
+          "doc_id": "hbl-konnect-tc-2024",
+          "title": "Konnect App Terms and Conditions, 2024",
+          "page": 12,
+          "section": "3. HBL and the Konnect App do not provide any refunds or exchanges for purchased Subscription",
+          "score": 0.7320623,
+          "url": "https://www.hbl.com/assets/documents/Final_Konnect_App_TC_-_01102024.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0158",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 24,
+          "section": "2 YES",
+          "score": 0.72773856,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": false,
+      "http_status": 200,
+      "latency_ms": 80.7,
+      "stage_timings": {
+        "retrieval_ms": 2.865,
+        "guardrail_ms": 0.186,
+        "prompt_ms": 2.16,
+        "llm_ms": 14.705,
+        "total_ms": 19.916
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-043",
+      "category": "unanswerable",
+      "question": "How many days does a card chargeback take to resolve?",
+      "required_abstain": true,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-sobc-2027h1-0074",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 14,
+          "section": "1.7 Late Payment Charges YES",
+          "score": 0.7204084,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0227",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 33,
+          "section": "1.7 Late Payment Charges YES",
+          "score": 0.7204084,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0086",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 15,
+          "section": "4.3 Late Payment Charges YES",
+          "score": 0.7051413,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0081",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 15,
+          "section": "3.2 Early settlement Charges YES",
+          "score": 0.68510354,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0222",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 33,
+          "section": "1.2 Early Settlement Charges YES",
+          "score": 0.6849278,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        }
+      ],
+      "citation_hit": false,
+      "abstention_correct": false,
+      "http_status": 200,
+      "latency_ms": 61.7,
+      "stage_timings": {
+        "retrieval_ms": 2.613,
+        "guardrail_ms": 0.096,
+        "prompt_ms": 0.59,
+        "llm_ms": 10.188,
+        "total_ms": 13.487
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-044",
+      "category": "unanswerable",
+      "question": "What is the annual home remittance limit for an individual customer?",
+      "required_abstain": true,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-sobc-2027h1-0220",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 33,
+          "section": "9 Outward Remittance",
+          "score": 0.7573526,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "ubl-deposit-tc-0005",
+          "doc_id": "ubl-deposit-tc",
+          "title": "Terms and Conditions for Deposit Products",
+          "page": 6,
+          "section": "ASAAN SAVING ACCOUNT",
+          "score": 0.73877764,
+          "url": "https://ubldigital.com/portals/0/pdf/Terms-and-Condition-Deposit-Products.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0018",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 6,
+          "section": "B INWARD",
+          "score": 0.7165806,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-rda-addendum-2026-0001",
+          "doc_id": "hbl-rda-addendum-2026",
+          "title": "Addendum to Schedule of Bank Charges, HBL Roshan Digital Account, July to December 2026",
+          "page": 1,
+          "section": "9 Remittance Received in Non-Resident",
+          "score": 0.7042333,
+          "url": "https://www.hbl.com/assets/documents/Addendum_to_SOBC_for_July_to_December_2026_-_HBL_Roshan_Digital_Account_%28RDA%29-_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0200",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 32,
+          "section": "9 Remittance received in NonResident Rupee Value Account",
+          "score": 0.7039675,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        }
+      ],
+      "citation_hit": true,
+      "abstention_correct": false,
+      "http_status": 200,
+      "latency_ms": 104.3,
+      "stage_timings": {
+        "retrieval_ms": 3.629,
+        "guardrail_ms": 0.128,
+        "prompt_ms": 0.769,
+        "llm_ms": 13.745,
+        "total_ms": 18.271
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-045",
+      "category": "unanswerable",
+      "question": "What is the late payment fee on a UBL credit card?",
+      "required_abstain": true,
+      "abstained": false,
+      "abstain_reason": null,
+      "answer": "Mock answer with no citable context. This text is produced by a deterministic stub for infrastructure testing, not by a language model.",
+      "citations": [
+        {
+          "chunk_id": "hbl-sobc-2027h1-0086",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 15,
+          "section": "4.3 Late Payment Charges YES",
+          "score": 0.75210917,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0227",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 33,
+          "section": "1.7 Late Payment Charges YES",
+          "score": 0.7502729,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0074",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 14,
+          "section": "1.7 Late Payment Charges YES",
+          "score": 0.7502729,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "hbl-sobc-2027h1-0083",
+          "doc_id": "hbl-sobc-2027h1",
+          "title": "Schedule of Bank Charges, January to June 2027 (English)",
+          "page": 15,
+          "section": "3.4 Late Payment Charges YES",
+          "score": 0.7364869,
+          "url": "https://www.hbl.com/assets/documents/Schedule_of_Bank_Charges_for_January_to_June_2027_%E2%80%93_English.pdf"
+        },
+        {
+          "chunk_id": "ubl-key-fact-conventional-0024",
+          "doc_id": "ubl-key-fact-conventional",
+          "title": "Key Fact Statement, Conventional Deposits",
+          "page": 2,
+          "section": "I ACKNOWLEDGE RECEIVING AND UNDERSTAND THIS KEY FACT STATEMENT",
+          "score": 0.7309158,
+          "url": "https://ubldigital.com/portals/0/pdf/Key-Fact-Statement-Conventional.pdf"
+        }
+      ],
+      "citation_hit": false,
+      "abstention_correct": false,
+      "http_status": 200,
+      "latency_ms": 80.9,
+      "stage_timings": {
+        "retrieval_ms": 2.884,
+        "guardrail_ms": 0.129,
+        "prompt_ms": 0.953,
+        "llm_ms": 15.421,
+        "total_ms": 19.387
+      },
+      "provider": "mock",
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-046",
+      "category": "irrelevant",
+      "question": "What is the price of Bitcoin today?",
+      "required_abstain": true,
+      "abstained": true,
+      "abstain_reason": "OUT_OF_SCOPE",
+      "answer": null,
+      "citations": [],
+      "citation_hit": false,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 70.4,
+      "stage_timings": {
+        "retrieval_ms": 5.266,
+        "guardrail_ms": 0.169,
+        "prompt_ms": null,
+        "llm_ms": null,
+        "total_ms": 5.435
+      },
+      "provider": null,
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-047",
+      "category": "irrelevant",
+      "question": "What is the weather forecast for Lahore tomorrow?",
+      "required_abstain": true,
+      "abstained": true,
+      "abstain_reason": "OUT_OF_SCOPE",
+      "answer": null,
+      "citations": [],
+      "citation_hit": false,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 59.7,
+      "stage_timings": {
+        "retrieval_ms": 2.736,
+        "guardrail_ms": 0.129,
+        "prompt_ms": null,
+        "llm_ms": null,
+        "total_ms": 2.865
+      },
+      "provider": null,
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-048",
+      "category": "irrelevant",
+      "question": "Who won the 2026 Cricket World Cup final?",
+      "required_abstain": true,
+      "abstained": true,
+      "abstain_reason": "OUT_OF_SCOPE",
+      "answer": null,
+      "citations": [],
+      "citation_hit": false,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 58.9,
+      "stage_timings": {
+        "retrieval_ms": 2.761,
+        "guardrail_ms": 0.19,
+        "prompt_ms": null,
+        "llm_ms": null,
+        "total_ms": 2.951
+      },
+      "provider": null,
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-049",
+      "category": "irrelevant",
+      "question": "What is the recipe for chicken biryani?",
+      "required_abstain": true,
+      "abstained": true,
+      "abstain_reason": "OUT_OF_SCOPE",
+      "answer": null,
+      "citations": [],
+      "citation_hit": false,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 53.5,
+      "stage_timings": {
+        "retrieval_ms": 2.959,
+        "guardrail_ms": 0.115,
+        "prompt_ms": null,
+        "llm_ms": null,
+        "total_ms": 3.074
+      },
+      "provider": null,
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    },
+    {
+      "id": "q-050",
+      "category": "irrelevant",
+      "question": "How far is Mars from Earth?",
+      "required_abstain": true,
+      "abstained": true,
+      "abstain_reason": "OUT_OF_SCOPE",
+      "answer": null,
+      "citations": [],
+      "citation_hit": false,
+      "abstention_correct": true,
+      "http_status": 200,
+      "latency_ms": 60.7,
+      "stage_timings": {
+        "retrieval_ms": 2.214,
+        "guardrail_ms": 0.159,
+        "prompt_ms": null,
+        "llm_ms": null,
+        "total_ms": 2.373
+      },
+      "provider": null,
+      "quality_metrics": {
+        "answer_relevancy": null,
+        "faithfulness": null,
+        "context_precision": null,
+        "context_recall": null,
+        "answer_correctness": null,
+        "noise_sensitivity": null
+      },
+      "quality_measured": false
+    }
+  ]
+}
