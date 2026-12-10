@@ -166,7 +166,7 @@ def create_app(
     app = FastAPI(title=SERVICE, version=settings.app_version)
 
     for status in chain.statuses():
-        CIRCUIT.labels(status["name"]).set(
+        CIRCUIT.labels(status.get("key", status["name"])).set(
             CIRCUIT_VALUES.get(status["circuit_state"], 2)
         )
 
@@ -178,7 +178,7 @@ def create_app(
         REQUESTS.labels(SERVICE, path, str(response.status_code)).inc()
         DURATION.labels(SERVICE, path).observe(time.perf_counter() - started)
         for status in chain.statuses():
-            CIRCUIT.labels(status["name"]).set(
+            CIRCUIT.labels(status.get("key", status["name"])).set(
                 CIRCUIT_VALUES.get(status["circuit_state"], 2)
             )
         return response
@@ -544,7 +544,7 @@ def create_app(
     def list_providers() -> dict:
         statuses = chain.statuses()
         for status in statuses:
-            CIRCUIT.labels(status["name"]).set(
+            CIRCUIT.labels(status.get("key", status["name"])).set(
                 CIRCUIT_VALUES.get(status["circuit_state"], 2)
             )
         return {"providers": statuses}
@@ -575,6 +575,7 @@ def create_app(
                         {
                             "name": provider.name,
                             "model": provider.model,
+                            "key": getattr(provider, "key", provider.name),
                             "configured": True,
                         }
                         for provider in chain.providers

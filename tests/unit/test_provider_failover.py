@@ -275,3 +275,66 @@ def test_half_open_probe_allows_one_recovery_attempt():
     result = run(chain)
     assert result.result.provider == "groq"
     assert chain.breaker["groq"].state == "closed"
+
+
+def test_quota_429_switches_model_without_sleeping():
+    first_calls = {"n": 0}
+
+    def quota(request: httpx.Request) -> httpx.Response:
+        first_calls["n"] += 1
+        return httpx.Response(
+            429,
+            headers={"Retry-After": "60"},
+            json={"error": {"message": "Rate limit reached on tokens per day (TPD)"}},
+        )
+
+    def fallback(request: httpx.Request) -> httpx.Response:
+        return ok_response("Answered by the second model [1].")
+
+    chain, sleep = make_chain(
+        [make_provider("groq", quota), make_provider("gemini", fallback)],
+        retries=2,
+    )
+    result = run(chain)
+
+    assert result.result.provider == "gemini"
+    assert first_calls["n"] == 1
+    assert sleep.delays == []
+    assert result.attempts == 2
+
+
+def test_transient_429_still_sleeps_before_retry():
+    calls = {"n": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return httpx.Response(429, headers={"Retry-After": "3"}, json={"error": "slow down"})
+        return ok_response()
+
+    chain, sleep = make_chain([make_provider("groq", handler)])
+    result = run(chain)
+
+    assert result.result.provider == "groq"
+    assert sleep.delays == [3.0]
+
+
+def test_build_providers_expands_model_lists():
+    from generation_app.chain import build_providers
+
+    settings = Settings(
+        llm_provider_order=("groq", "gemini"),
+        groq_api_key="test",
+        groq_model="groq-a",
+        groq_models=("groq-a", "groq-b"),
+        gemini_api_key="test",
+        gemini_model="gemini-a",
+        gemini_models=("gemini-a", "gemini-b"),
+    )
+    providers = build_providers(settings)
+    assert [provider.key for provider in providers] == [
+        "groq:groq-a",
+        "groq:groq-b",
+        "gemini:gemini-a",
+        "gemini:gemini-b",
+    ]

@@ -44,8 +44,8 @@ require exactly that command.
 | `RABBITMQ_URL`, `RABBITMQ_QUEUE`, `RABBITMQ_PREFETCH` | ingestion | yes | url includes password |
 | `RETRIEVAL_TOP_K`, `RETRIEVAL_SCORE_THRESHOLD` | retrieval | yes | no |
 | `LLM_PROVIDER_ORDER`, `LLM_TIMEOUT_S`, `LLM_MAX_RETRIES`, `LLM_BACKOFF_*` | generation | yes | no |
-| `GROQ_API_KEY`, `GROQ_MODEL` | generation | yes | key |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | generation | yes | key |
+| `GROQ_API_KEY`, `GROQ_MODEL`, `GROQ_MODELS` | generation | yes | key; MODELS is a comma list for quota fallback |
+| `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_MODELS` | generation | yes | key; MODELS is a comma list for quota fallback |
 | `GUARDRAIL_ENABLED`, `GUARDRAIL_RAIL_MODEL`, `GUARDRAIL_VERSION` | generation | yes | no |
 | `GUARDRAIL_EGRESS_REDACTION` | generation | yes | no |
 | `CONTEXT_BUDGET_UTILIZATION_MAX` | generation | yes | no |
