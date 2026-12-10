@@ -52,15 +52,6 @@ function textOf(error: unknown): string {
   return error instanceof Error ? error.message : 'The request failed.';
 }
 
-function timingRows(timings: Timings): Array<[string, number | null]> {
-  return [
-    ['Retrieval', timings.retrieval_ms ?? timings.embed_ms ?? null],
-    ['Prompt', timings.prompt_ms],
-    ['LLM', timings.llm_ms],
-    ['Total', timings.total_ms],
-  ];
-}
-
 function timeAgo(iso: string): string {
   if (!iso) {
     return '';
@@ -460,8 +451,12 @@ export default function ChatClient({ chatId, user, initialChat }: Props) {
                         <span className="meta-pill">Total {Math.round(message.timings.total_ms)} ms</span>
                         <span className="meta-text">
                           LLM {message.timings.llm_ms == null ? 'n/a' : `${Math.round(message.timings.llm_ms)} ms`}
-                          <span className="meta-sep">/</span>
-                          Retrieval {message.timings.retrieval_ms == null ? 'n/a' : `${Math.round(message.timings.retrieval_ms)} ms`}
+                          {message.timings.retrieval_ms == null ? null : (
+                            <>
+                              <span className="meta-sep">/</span>
+                              Retrieval {Math.round(message.timings.retrieval_ms)} ms
+                            </>
+                          )}
                         </span>
                       </>
                     ) : null}
