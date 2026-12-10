@@ -18,7 +18,8 @@ a five-citation answer.
 | Generation provider | Groq live, model qwen/qwen3.8-27b, circuit closed |
 | Corpus | 398 vectors in collection `chunks`, 384 dimensions |
 | Documents | 5 legible; the SBP guideline copy is rejected as unparseable |
-| TLS | Let's Encrypt certificate, verified from an external host, `ssl_verify_result 0` |
+| TLS | Let's Encrypt certificate for `65.0.193.134.nip.io`, verified from an external host, `ssl_verify_result 0`, expires 2027-03-10 |
+| Renewal | webroot at `/var/www/certbot`, mounted into nginx; the challenge token is served over HTTP. A `certbot renew --dry-run` did not finish within 180 s, so the full renewal path is not verified |
 | Grafana | `https://65.0.193.134.nip.io/grafana/`, redirects to login, 302 |
 | Frontend | `https://bankrag-frontend.vercel.app`, 200, gateway CORS allows this origin |
 
