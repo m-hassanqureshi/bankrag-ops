@@ -108,30 +108,42 @@ Before starting, read `docs/spec/llm-limits.md`. Compute
 exceeds the quota, reduce the grid and record the reduction in `docs/evidence/eval-runs.md`.
 
 
-## 7. Results recorded 2026-12-10 (smoke scale, mock LLM)
+## 7. Results recorded 2026-12-10 (mock LLM)
 
-These runs used the six-question smoke set (data/eval/smoke.jsonl), four answerable questions, so
-citation hit rate has a denominator of four. They validate the harness and expose constraints. They
-do not rank configurations. Quality metrics are null because no judge was configured.
+Full evaluation set, 50 questions, 40 answerable, version eval-v1. Citation hit means the returned
+citations include the reference document and page. Quality metrics are null because no judge was
+configured. Every run below uses the same set, so differences of one or two questions are noise.
 
-| Config id | Chunk | Overlap | Top-k | Collection | Chunks | Citation hit | Abstention | Latency avg | Note |
-|---|---|---|---|---|---|---|---|---|---|
-| cfg-256-10-5 | 256 | 10 percent | 5 | chunks_256 | 1030 | 1.00 | 0.50 | 177.3 ms | indexed and evaluated |
-| cfg-512-10-5 | 512 | 10 percent | 5 | chunks | 623 | 1.00 | 0.50 | 80.2 ms | baseline |
-| cfg-512-0-5 | 512 | 0 percent | 5 | chunks_512_o0 | 616 | 1.00 | 0.50 | 178.7 ms | no overlap |
-| cfg-512-20-5 | 512 | 20 percent | 5 | chunks_512_o20 | 635 | 1.00 | 0.50 | 235.8 ms | double overlap |
-| cfg-512-10-3 | 512 | 10 percent | 3 | chunks | 623 | 1.00 | 0.50 | 162.2 ms | single run, cold start not excluded |
-| cfg-512-10-10 | 512 | 10 percent | 10 | chunks | 623 | 1.00 | 0.50 | 72.1 ms | single run |
-| cfg-1024-10-5 | 1024 | 10 percent | 5 | none | 0 | n/a | n/a | n/a | failed: text exceeds the 512 token input window of bge-small-en-v1.5 |
+| Config id | Chunk | Overlap | Top-k | Collection | Chunks | Citation hit | Latency avg | Note |
+|---|---|---|---|---|---|---|---|---|
+| cfg-512-10-5 | 512 | 10 percent | 5 | chunks | 398 | 0.800 | 72.8 ms | baseline |
+| cfg-256-10-5 | 256 | 10 percent | 5 | chunks_256 | 584 | 0.825 | 86.5 ms | one more hit than baseline, 47 percent more vectors |
+| cfg-512-0-5 | 512 | 0 percent | 5 | chunks_512_o0 | 391 | 0.775 | 81.4 ms | one fewer hit than baseline |
+| cfg-512-20-5 | 512 | 20 percent | 5 | chunks_512_o20 | 410 | 0.825 | 85.6 ms | one more hit than baseline |
+| cfg-512-10-3 | 512 | 10 percent | 3 | chunks | 398 | 0.725 | 69.0 ms | three fewer hits |
+| cfg-512-10-10 | 512 | 10 percent | 10 | chunks | 398 | 0.900 | 71.7 ms | four more hits, latency unchanged under mock |
+| cfg-1024-10-5 | 1024 | 10 percent | 5 | none | 0 | n/a | n/a | failed: exceeds the 512 token input window of bge-small-en-v1.5 |
 
 Findings:
 
-1. Chunk size 1024 tokens cannot be embedded by the chosen model. The embedding service rejects the
-   request and ingestion fails per document. Raising the size would require a truncation policy or a
-   model with a longer window, which is an ADR-level change, not a config flag.
-2. Top-k 3 versus 5 versus 10 does not change citation hit on four questions. The smoke set is too
-   small to show a difference, and all three return the expected document and page.
-3. Latency differences between runs are dominated by cold start and single-run noise. No latency
-   ranking is claimed.
-4. The harness is resumable and stores one JSON per run with per-question rows, so the full grid can
-   run later without rebuilding anything.
+1. Top-k is the factor that moves citation coverage: 0.725 at 3, 0.800 at 5, 0.900 at 10. Under the
+   mock provider the latency difference is negligible, so 10 is the better default for citation
+   coverage; a real provider would pay for the extra context tokens and that trade must be measured
+   with a key.
+2. Chunk size and overlap move results by one or two questions out of forty. 256 and 20 percent
+   overlap each hit 0.825 against 0.800 baseline, but the 256 index carries 47 percent more vectors
+   for that one question. No recommendation is made from this sample size.
+3. Chunk size 1024 tokens cannot be embedded by the chosen model. The embedding service rejects the
+   request and ingestion fails per document. Raising the size needs a truncation policy or a model
+   with a longer window, which is an ADR-level change, not a config flag.
+4. The SBP guidelines document was removed from every collection after the text quality gate found a
+   broken font mapping. Chunk counts above are post removal.
+
+## 8. What remains unmeasured
+
+| Gap | Why | Next step |
+|---|---|---|
+| Ragas quality metrics | no judge provider configured | supply a key different from the generation provider, rerun the same runner |
+| Answer correctness against reference text | reference answers exist, judge absent | Ragas or a deterministic exact-match layer |
+| Real provider latency and cost | mock only | repeat top-k 3, 5, 10 with a real model |
+| Full grid of 9 configurations | only five configurations measured | run the remaining overlap and size combinations |

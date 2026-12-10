@@ -173,7 +173,7 @@ of the misses, but the index is now clean and the rejection is logged with a rea
 | End to end smoke | 10 of 10 checks pass | scripts/smoke_check.py, make smoke |
 | Validation errors | FastAPI 422 mapped to the project error envelope | services/gateway/app/main.py |
 | Chunk size experiment | 256 and 512 index and evaluate; 1024 fails because it exceeds the 512 token model window | docs/plan/experiments.md section 7 |
-| Top-k experiment | 3, 5 and 10 all hit the expected doc and page on four questions; no ranking possible at this sample size | same |
+| Top-k experiment | 50 questions: citation hit 0.725 at 3, 0.800 at 5, 0.900 at 10, latency unchanged under mock | \docs/plan/experiments.md\ section 7 |
 | Overlap experiment | 0, 10 and 20 percent produce 616, 623 and 635 chunks; citation hit stays 1.00; latency differences are single-run noise | `docs/plan/experiments.md` section 7 |
 
 Cluster caveat: three nodes on one host demonstrate consensus and replication behaviour, not
