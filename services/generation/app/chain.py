@@ -65,25 +65,37 @@ class ProviderChain:
 
     def __post_init__(self) -> None:
         self._breakers = {
-            provider.name: CircuitBreaker(
-                name=provider.name,
+            self._key(provider): CircuitBreaker(
+                name=self._key(provider),
                 failure_threshold=self.settings.breaker_failure_threshold,
                 cooldown_s=self.settings.breaker_cooldown_s,
             )
             for provider in self.providers
         }
 
+    @staticmethod
+    def _key(provider: Provider) -> str:
+        return getattr(provider, "key", provider.name)
+
     @property
     def breaker(self) -> dict[str, CircuitBreaker]:
-        return self._breakers
+        counts: dict[str, int] = {}
+        for provider in self.providers:
+            counts[provider.name] = counts.get(provider.name, 0) + 1
+        aliases = dict(self._breakers)
+        for provider in self.providers:
+            if counts[provider.name] == 1:
+                aliases[provider.name] = self._breakers[self._key(provider)]
+        return aliases
 
     def statuses(self) -> list[dict]:
         return [
             {
                 "name": provider.name,
                 "model": provider.model,
-                "healthy": self._breakers[provider.name].state != OPEN,
-                "circuit_state": self._breakers[provider.name].state,
+                "key": self._key(provider),
+                "healthy": self._breakers[self._key(provider)].state != OPEN,
+                "circuit_state": self._breakers[self._key(provider)].state,
             }
             for provider in self.providers
         ]
@@ -111,7 +123,7 @@ class ProviderChain:
         attempts = 0
 
         for index, provider in enumerate(self.providers):
-            breaker = self._breakers[provider.name]
+            breaker = self._breakers[self._key(provider)]
             if not breaker.can_attempt():
                 continue
             provider_failed = True
@@ -125,6 +137,10 @@ class ProviderChain:
                     )
                 except ProviderError as exc:
                     last_error = exc
+                    # A daily quota is a switch decision, not a transient fault.
+                    # Move to the next model immediately instead of sleeping.
+                    if exc.quota_exhausted:
+                        break
                     if not exc.retryable or attempt >= self.settings.llm_max_retries:
                         break
                     retry_after = exc.retry_after_s
@@ -183,15 +199,20 @@ def build_providers(settings: Settings) -> list[Provider]:
     if settings.mock_base_url:
         return [MockProvider(settings.mock_base_url, settings.mock_model)]
 
-    available: dict[str, Provider] = {}
-    if settings.groq_api_key and settings.groq_model:
-        available["groq"] = GroqProvider(settings.groq_api_key, settings.groq_model)
-    if settings.gemini_api_key and settings.gemini_model:
-        available["gemini"] = GeminiProvider(
-            settings.gemini_api_key, settings.gemini_model
-        )
-    return [
-        available[name]
-        for name in settings.llm_provider_order
-        if name in available
-    ]
+    def models(primary: str | None, multiple: tuple[str, ...]) -> list[str]:
+        chosen = multiple or ((primary,) if primary else ())
+        seen: list[str] = []
+        for model in chosen:
+            if model and model not in seen:
+                seen.append(model)
+        return seen
+
+    providers: list[Provider] = []
+    for name in settings.llm_provider_order:
+        if name == "groq" and settings.groq_api_key:
+            for model in models(settings.groq_model, settings.groq_models):
+                providers.append(GroqProvider(settings.groq_api_key, model))
+        elif name == "gemini" and settings.gemini_api_key:
+            for model in models(settings.gemini_model, settings.gemini_models):
+                providers.append(GeminiProvider(settings.gemini_api_key, model))
+    return providers

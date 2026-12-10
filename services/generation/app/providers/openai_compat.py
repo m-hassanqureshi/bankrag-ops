@@ -48,6 +48,7 @@ class OpenAICompatibleProvider:
     ) -> None:
         self.name = name
         self.model = model
+        self.key = f"{name}:{model}"
         self.endpoint = chat_completions_url(base_url)
         self._api_key = api_key
         self._client_factory = client_factory or (
@@ -115,6 +116,18 @@ class OpenAICompatibleProvider:
     def _http_error(self, response: httpx.Response) -> ProviderError:
         status = response.status_code
         if status == 429:
+            try:
+                body_text = response.text.lower()
+            except Exception:  # noqa: BLE001 - body is diagnostic only
+                body_text = ""
+            quota_markers = (
+                "tokens per day",
+                "tpd",
+                "requests per day",
+                "exceeded your current quota",
+                "daily limit",
+                "per day",
+            )
             return ProviderError(
                 self.name,
                 "provider rate limited",
@@ -122,6 +135,7 @@ class OpenAICompatibleProvider:
                 code="RATE_LIMITED",
                 retryable=True,
                 retry_after_s=_retry_after(response),
+                quota_exhausted=any(marker in body_text for marker in quota_markers),
             )
         if status == 401 or status == 403:
             return ProviderError(

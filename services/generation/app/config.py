@@ -63,8 +63,10 @@ class Settings:
     llm_provider_order: tuple[str, ...] = ("groq", "gemini")
     groq_api_key: str | None = None
     groq_model: str | None = None
+    groq_models: tuple[str, ...] = ()
     gemini_api_key: str | None = None
     gemini_model: str | None = None
+    gemini_models: tuple[str, ...] = ()
     mock_base_url: str | None = None
     mock_model: str = "local-model"
     guardrail_enabled: bool = False
@@ -103,8 +105,10 @@ class Settings:
             llm_provider_order=_csv("LLM_PROVIDER_ORDER", "groq,gemini"),
             groq_api_key=_str("GROQ_API_KEY"),
             groq_model=_str("GROQ_MODEL"),
+            groq_models=_csv("GROQ_MODELS", _str("GROQ_MODEL") or ""),
             gemini_api_key=_str("GEMINI_API_KEY"),
             gemini_model=_str("GEMINI_MODEL"),
+            gemini_models=_csv("GEMINI_MODELS", _str("GEMINI_MODEL") or ""),
             mock_base_url=mock_base_url,
             mock_model=mock_model,
             guardrail_enabled=_bool("GUARDRAIL_ENABLED", False),
