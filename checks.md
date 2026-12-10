@@ -34,7 +34,8 @@ executed and its result observed, not assumed. Full narrative: `docs/report/tech
 | SUB-09 | Grafana login with configured password | pass | basic auth 200 with the configured admin password |
 | SUB-06 | CI runs unit, eval and style jobs | pass | run 48533513258 success at 11:15 UTC |
 | SUB-11 | no emoji, no em dash in docs | pass | scan across `docs/`, zero matches |
-| Unit suite | `pytest tests/unit` | pass | 126 passed, no failures |
+| Integration suite | per service, live Qdrant and embedding | pass | ingestion 16, embedding and retrieval 20, generation 22, all passed on 2026-12-10 |
+| Unit suite | `pytest tests/unit` | pass | 132 passed, no failures |
 | Load | k6 10 users 60s | pass | 34.58 rps, P95 438 ms, `loadtests/results/lt-light-r1.json` |
 
 | REL-01 | embedding replica failure | pass with caveat | one of two replicas stopped, 20 of 20 requests succeeded, DNS-based routing not health-based (FT-01) |
