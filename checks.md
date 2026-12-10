@@ -34,6 +34,13 @@ executed and its result observed, not assumed. Full narrative: `docs/report/tech
 | SUB-01 | end to end smoke | pass | python scripts/smoke_check.py 10 of 10 checks pass |
 | LOG-05 | Loki receives only this project | pass | promtail keep rule on compose project, gateway stream verified |
 | SUB-09 | Grafana login with configured password | pass | basic auth 200 with the configured admin password |
+| FE-01 | deployed frontend over HTTPS | pass | `https://bankrag-frontend.vercel.app` 200, full-site rewrite to the EC2 app |
+| FE-02 | no secret in the browser | pass | gateway key read server-side in Next, no NEXT_PUBLIC key in the new chat bundle |
+| FE-03 | responsive and keyboard accessible | pass | labelled inputs, focus rings, Enter send, Shift+Enter newline, mobile sidebar with scrim |
+| FE-04 | citations, abstention and stage timings | pass | chat messages carry 5 citations and a timings block; abstention text replaces the answer |
+| FE-05 | reproducible deployment | pass | frontend Dockerfile, compose `frontend` and `postgres`, `vercel.json`, frontend README |
+| Chat sessions | accounts, cookie, saved chats | pass | signup, create, send, list, rename, reload, password change and logout through the Vercel proxy |
+| Guest mode | no account required | pass | guest query 200 with 5 citations, chat kept in localStorage under `/c/<uuid>` |
 | SUB-06 | CI runs unit, eval and style jobs | pass | run 48533513258 success at 11:15 UTC |
 | SUB-11 | no emoji, no em dash in docs | pass | scan across `docs/`, zero matches |
 | Integration suite | per service, live Qdrant and embedding | pass | ingestion 16, embedding and retrieval 20, generation 22, all passed on 2026-12-10 |
