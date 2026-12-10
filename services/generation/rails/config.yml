@@ -63,6 +63,31 @@ input:
     - currency
     - remittance
     - beneficiary
+    - addendum
+    - waive
+    - waived
+    - waiver
+    - schedule
+    - schedule of charges
+    - circular
+    - clause
+    - eligibility
+    - exclusion
+    - exclusions
+    - claim
+    - complaint
+    - closure
+    - close
+    - suspend
+    - terminate
+    - termination
+    - penalty
+    - digital
+    - app
+    - roshan
+    - konnect
+    - document
+    - documents
 
 output:
   # The question is answered only from context blocks; ungrounded numeric

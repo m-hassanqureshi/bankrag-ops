@@ -48,24 +48,23 @@ as HTTP 502 with a request id. No fabricated answer.
 
 ## 4. Load measurement
 
-k6, 10 virtual users, 60 seconds, single replica per service, mock LLM.
+k6, 60 seconds per step, single replica per service, mock LLM. Host: 12 logical cores, 32 GB RAM,
+Docker Desktop on Windows. Raw files: `loadtests/results/lt-step-u<N>-r1.json`.
 
-| Metric | Value |
-|---|---|
-| Requests | 2079 |
-| Throughput | 34.58 requests per second |
-| Error rate | 0.048 percent (1 of 2079) |
-| Average latency | 288.4 ms |
-| P50 | 278.2 ms |
-| P95 | 438.5 ms |
-| Max | 2989.7 ms |
-| Retrieval P95 | 44.2 ms |
-| LLM stage P95 | 82.6 ms |
+| Users | Requests | Throughput | Avg | P50 | P95 | Max | Errors |
+|---|---|---|---|---|---|---|---|
+| 1 | 1019 | 16.98 rps | 58.4 ms | 58.4 ms | 78.2 ms | 105.3 ms | 0 |
+| 10 | 2079 | 34.58 rps | 288.4 ms | 278.2 ms | 438.5 ms | 2989.7 ms | 1 of 2079 |
+| 25 | 2213 | 36.80 rps | 677.9 ms | 669.2 ms | 974.6 ms | 1268.1 ms | 0 |
+| 50 | 2170 | 35.88 rps | 1389.1 ms | 1335.3 ms | 2031.1 ms | 2489.2 ms | 0 |
+| 100 | 2365 | 38.30 rps | 2589.2 ms | 2519.8 ms | 3301.4 ms | 7370.1 ms | 0 |
 
-Raw: `loadtests/results/lt-light-r1.json`, summary row in `loadtests/results/summary.csv`.
-
-This measures our services only. The mock provider is not a language model, so no LLM throughput or
-quality claim is made here.
+Reading of the curve: throughput saturates near 36 to 38 requests per second between 25 and 100
+users while latency grows almost linearly (0.68 s, 1.39 s, 2.59 s average). That is a queueing
+signature at a single serialised stage, not a distribution bottleneck. Error rate stays at zero, so
+the refusal behaviour is absent rather than correct: no rate limiter is configured and the system
+absorbs the load by waiting. This measures one replica only. The 1/2/4 replica sweep was not run
+because host port publishing blocks `--scale`, so no horizontal scaling claim is made.
 
 ## 5. Evaluation
 
