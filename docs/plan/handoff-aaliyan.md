@@ -13,8 +13,9 @@ docker compose up --build -d
 docker compose ps
 ```
 
-Corpus: `data/manifest.csv` lists six real public documents with SHA-256. `python scripts/download_dataset.py`
-fetches and verifies them (script lands with T-004). Documents are never committed.
+Corpus: `data/manifest.csv` is committed and lists six real public documents with SHA-256.
+`python scripts/download_dataset.py` fetches and verifies them; that script is yours, it is task T-004.
+Only the manifest and `data/eval/` are tracked. PDFs and other raw files are never committed.
 
 ## Your package (do not touch services/ or common/, they are taken)
 
