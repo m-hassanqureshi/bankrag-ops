@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS messages (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS messages_chat_created_idx ON messages(chat_id, created_at);
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS timings jsonb;
 `;
 
 function ensureSchema(): Promise<void> {

@@ -1,37 +1,49 @@
 # Frontend
 
-Minimal Next.js 14 app router frontend for the gateway. Covers: FE-01 to FE-05,
-ADR-0014. It calls only `POST /v1/query` on the public gateway over HTTPS and
-renders exactly what the gateway returned.
+Next.js 14 chat UI for the RAG gateway. Runs in server mode on the EC2 host, with Postgres for
+accounts and saved chats. Covers FE-01 to FE-05 and ADR-0017.
 
-## Files
+## Routes
 
-| Path | Purpose |
+| Route | Purpose |
 |---|---|
-| `app/layout.tsx`, `app/page.tsx` | Static shell |
-| `components/QueryForm.tsx` | Question input, submit, states, stage timings |
-| `components/AnswerCard.tsx` | Answer and abstention states |
-| `components/CitationList.tsx` | Citations with page and section |
-| `lib/gateway.ts` | The only gateway client module |
-| `lib/types.ts` | Response types mirrored from `docs/spec/contracts/query-response.schema.json` |
-| `public/icons/*.svg` | Source assets for the send, spinner and alert icons |
+| `/` | New chat. The browser rewrites the path to `/c/<uuid>` without a server redirect |
+| `/c/<uuid>` | One chat. Signed-in chats load from Postgres, guest chats from localStorage |
+| `/login`, `/signup` | Email and password accounts |
+| `/profile` | Email, join date, and password change with the current password |
+| `/api/auth/*` | Signup, login, logout, session lookup, password change |
+| `/api/chats/*` | List, create, load, rename, delete chats; append messages |
+| `/api/query` | Guest-only answer call, proxied through the Next server to the gateway |
 
-The icons are inlined as SVG in the components so they inherit `currentColor`
-and need no extra request. The files in `public/icons/` are the canonical
-drawings; the inlined markup matches them. No icon font, no icon CDN, no emoji.
+## Accounts and sessions
+
+- Passwords are bcrypt hashes. Sessions are random 32-byte tokens stored as SHA-256 hashes in
+  Postgres, delivered in an httpOnly, SameSite=Lax cookie valid for 30 days.
+- Signup rejects a deny list of disposable email domains. There is no email verification and no
+  email reset, by owner decision. Password change requires the current password.
+- The gateway key is read on the server from `GATEWAY_API_KEY`; it is never shipped to the browser.
+
+## Guest mode
+
+A guest gets a real `/c/<uuid>` URL and a full chat, stored under `bankrag.guest.chats.v1` in
+localStorage. Nothing about a guest is sent to Postgres. Guest chats are not merged into an account
+on login. Clearing browser storage deletes them.
 
 ## Environment contract
 
-| Variable | Required | Meaning |
+| Variable | Where | Meaning |
 |---|---|---|
-| `NEXT_PUBLIC_GATEWAY_URL` | yes | Gateway base URL, for example `https://gateway.example.com` |
-| `NEXT_PUBLIC_GATEWAY_KEY` | no | Browser key issued for this frontend, sent as `X-API-Key` |
-| `NEXT_PUBLIC_GATEWAY_TIMEOUT_MS` | no | Client abort timeout, default 30000 |
+| `DATABASE_URL` | server | Postgres connection string, for example `postgres://ragchat:...@postgres:5432/ragchat` |
+| `GATEWAY_URL` | server | Gateway base URL, default `http://gateway:8080` |
+| `GATEWAY_API_KEY` | server | Key used by the Next server when calling the gateway |
+| `GATEWAY_TIMEOUT_MS` | server | Upstream timeout, default 60000 |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | compose | Consumed by the Postgres container and composed into `DATABASE_URL` |
 
-Only `NEXT_PUBLIC_` values are read. They are public by definition and are
-compiled into the bundle. No other secret exists in this directory (FE-02).
+`NEXT_PUBLIC_GATEWAY_*` variables from the old static frontend are no longer used.
 
 ## Build and run
+
+Local build:
 
 ```bash
 cd frontend
@@ -39,55 +51,52 @@ npm install --no-audit --no-fund
 npm run build
 ```
 
-`next.config.mjs` sets `output: 'export'`, so the build writes a static site to
-`out/`. Deploy that directory to any static host, with the three environment
-values set at build time.
-
-Local development:
+Container, from the repository root:
 
 ```bash
-cd frontend
-npm run dev
+docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d --build postgres frontend
 ```
 
-## Deployment and rollback
+The app listens on 3000 inside the network and `127.0.0.1:3001` on the host. nginx serves it at `/`
+and routes `/v1/` to the gateway.
 
-| Item | Value |
+## Deployment shape
+
+| Piece | Where |
 |---|---|
-| Build command | `npm run build` |
-| Output | `out/` (static export) |
-| Environment | Values in the table above, set before the build |
-| Rollback | Redeploy the previous successful `out/` bundle or the previous commit; no server state to migrate |
+| Next.js app and Postgres | EC2, in the compose project |
+| Public app URL | `https://bankrag-frontend.vercel.app`, a full-site rewrite proxy to the EC2 host |
+| TLS and certificate | nginx and Let's Encrypt on EC2 |
+
+The Vercel project builds nothing. `frontend/vercel.json` sets `framework: null`, an `echo` build
+command and a catch-all rewrite. The browser stays on the Vercel origin, so session cookies remain
+first-party. Responses are whole JSON; Vercel buffering makes token streaming unreliable through
+the proxy.
+
+The rewrite destination contains the instance IP. Attach an Elastic IP before relying on the URL;
+if the address changes, update `vercel.json` and redeploy the proxy.
+
+## Database schema
+
+Created on first query by `lib/db.ts`:
+
+| Table | Columns |
+|---|---|
+| `users` | id, email unique, password_hash, created_at |
+| `sessions` | id, user_id, token_hash, expires_at, created_at |
+| `chats` | id, user_id, title, created_at, updated_at |
+| `messages` | id, chat_id, role, content, citations jsonb, created_at |
+
+## Security notes
+
+- Chat and auth endpoints are POST with SameSite=Lax cookies, which blocks cross-site form posts.
+- Signup has no rate limit yet. The gateway rate limit covers answers, not account creation.
+- The disposable-domain check is a deny list, not proof of a real mailbox.
+- There is no email verification, so anyone can register an address they do not own. This was an
+  explicit owner decision.
 
 ## Accessibility
 
-- Labels on every input, visible focus outlines, keyboard path for every action.
-- Status and error regions use `aria-live` and `role="alert"`.
-- Contrast ratios computed from the palette in `app/globals.css`:
-
-| Pair | Ratio |
-|---|---|
-| Body text `#111827` on `#ffffff` | 17.74:1 |
-| Muted text `#4b5563` on `#f9fafb` | 7.23:1 |
-| Button text `#ffffff` on `#1d4ed8` | 6.7:1 |
-| Abstention text `#7c2d12` on `#fff7ed` | 8.83:1 |
-| Error text `#7f1d1d` on `#fef2f2` | 9.16:1 |
-
-All pairs exceed the WCAG 2.1 AA 4.5:1 requirement for normal text. Focus rings
-use `#1d4ed8` on the page background (6.41:1 against `#f9fafb`).
-
-- `prefers-reduced-motion: reduce` removes the spinner animation and all
-  transitions.
-- The layout is single column with a 480px breakpoint; long identifiers wrap.
-
-## States
-
-| State | Rendering |
-|---|---|
-| Answered | Answer text, stage timings, citation list |
-| Abstained | Distinct amber card with the reason code, no citation list, no invented text |
-| Error | Distinct red card with the HTTP status, gateway message and request ID |
-| Loading | Disabled controls, status line, spinner hidden from assistive technology |
-
-No placeholder answer, sample text or client side generation exists in any
-state (FE-04, QRY-07).
+- Labels on inputs, visible focus rings, keyboard send with Enter and newline with Shift+Enter.
+- Sidebar is a labelled navigation region; the mobile scrim closes it.
+- Error text uses `role="alert"`; motion is disabled under `prefers-reduced-motion`.
