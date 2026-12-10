@@ -6,6 +6,9 @@ Aaliyan cannot advance Jobs 2 and 3 on his machine: Docker Desktop will not star
 WSL2 is not installed, and he has no judge API key. Jobs 1 and 4 are complete and in pull
 requests. This file is the handover so Hassan can continue from exactly what Aaliyan built.
 
+Note: PRs #46, #47 and #49 are already merged into develop as of this writing. Only this
+handoff document (PR #50) remains open.
+
 ## Completed by Aaliyan
 
 | Job | PR | State |
@@ -29,11 +32,10 @@ the judge is gemini. The judge key is `GEMINI_API_KEY`, model `EVAL_JUDGE_MODEL`
 
 To finish Job 2 on a machine that runs Docker:
 
-1. Merge PR #49.
-2. Set `GEMINI_API_KEY` and `EVAL_JUDGE_MODEL` in `.env`.
-3. `python -m pip install -r scripts/requirements-ragas.txt`
-4. `python scripts/run_ragas.py --questions questions.jsonl --version eval-v1`
-5. Commit the result file with the run id.
+1. Set `GEMINI_API_KEY` and `EVAL_JUDGE_MODEL` in `.env`.
+2. `python -m pip install -r scripts/requirements-ragas.txt`
+3. `python scripts/run_ragas.py --questions questions.jsonl --version eval-v1`
+4. Commit the result file with the run id.
 
 Caveats for Hassan:
 - The runner compiles and its no-key failure path is verified, but the Ragas scoring path is
