@@ -70,6 +70,45 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+  /v1/documents/{doc_id}:
+    delete:
+      operationId: deleteDocument
+      tags: [documents]
+      summary: Delete one document from the index.
+      description: Removes indexed points for one doc_id and clears its hash dedupe entries.
+      x-requirements: [ING-04, ING-06]
+      parameters:
+        - name: doc_id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^[A-Za-z0-9._-]+$'
+      responses:
+        '200':
+          description: Document deleted; deletion is idempotent.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [doc_id, deleted]
+                properties:
+                  doc_id:
+                    type: string
+                  deleted:
+                    type: boolean
+        '422':
+          description: Invalid doc_id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Qdrant unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /v1/jobs/{job_id}:
     get:
       operationId: getJob

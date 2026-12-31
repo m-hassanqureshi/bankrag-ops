@@ -6,13 +6,21 @@ evidence, then calls generation, and returns one stable response shape.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import threading
 import time
 import uuid
+from typing import Literal
 
 import httpx
+try:
+    from app.planner import build_plan
+    from app.routing import merge_bank_chunks
+except ModuleNotFoundError:  # loaded as a standalone module in unit tests
+    from planner import build_plan
+    from routing import merge_bank_chunks
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -27,12 +35,25 @@ RETRIEVAL_URL = os.environ.get("RETRIEVAL_SERVICE_URL", "http://retrieval:8083")
 GENERATION_URL = os.environ.get("GENERATION_SERVICE_URL", "http://generation:8084").rstrip("/")
 INGESTION_URL = os.environ.get("INGESTION_SERVICE_URL", "http://ingestion:8081").rstrip("/")
 API_KEY = os.environ.get("GATEWAY_API_KEY", "").strip()
-TOP_K = int(os.environ.get("RETRIEVAL_TOP_K", "5"))
+TOP_K = int(os.environ.get("RETRIEVAL_TOP_K", "10"))
+RETRIEVAL_STRATEGY = os.environ.get("RETRIEVAL_STRATEGY", "hybrid").strip().lower() or "hybrid"
+RETRIEVAL_RERANK_ENABLED = os.environ.get("RETRIEVAL_RERANK_ENABLED", "true").strip().lower() in {
+    "1",
+    "true",
+    "yes",
+    "on",
+}
+RETRIEVAL_EXPAND_CONTEXT = os.environ.get("RETRIEVAL_EXPAND_CONTEXT", "false").strip().lower() in {
+    "1",
+    "true",
+    "yes",
+    "on",
+}
 DEFAULT_COLLECTION = os.environ.get("QDRANT_COLLECTION", "chunks")
 CORS_ORIGINS = [o.strip() for o in os.environ.get("GATEWAY_CORS_ORIGINS", "").split(",") if o.strip()]
 CONFIG_ID = os.environ.get("CONFIG_ID", "cfg-default")
 EMBEDDING_VERSION = os.environ.get("EMBEDDING_VERSION", "unknown")
-PROMPT_VERSION = os.environ.get("PROMPT_VERSION", "prompt-v1")
+PROMPT_VERSION = os.environ.get("PROMPT_VERSION", "prompt-v2")
 RAIL_VERSION = os.environ.get("GUARDRAIL_VERSION", "v0-deterministic")
 UPSTREAM_TIMEOUT = float(os.environ.get("GATEWAY_UPSTREAM_TIMEOUT_S", "60"))
 RATE_LIMIT_PER_MIN = int(os.environ.get("GATEWAY_RATE_LIMIT_PER_MIN", "0"))
@@ -144,6 +165,9 @@ class QueryRequest(BaseModel):
     filters: QueryFilters | None = None
     config_id: str | None = None
     stream: bool = False
+    strategy: Literal["dense", "lexical", "hybrid"] | None = None
+    rerank: bool | None = None
+    expand_context: bool | None = None
 
 
 class IngestRequest(BaseModel):
@@ -227,23 +251,70 @@ async def query(body: QueryRequest, request: Request) -> Response:
         )
 
     top_k = body.top_k or TOP_K
-    payload: dict = {"query_text": body.question, "top_k": top_k, "collection": DEFAULT_COLLECTION}
-    if body.filters:
-        payload["filters"] = body.filters.model_dump(exclude_none=True)
+    filters = body.filters.model_dump(exclude_none=True) if body.filters else {}
+    plan = build_plan(
+        body.question,
+        filters=filters,
+        top_k=top_k,
+        strategy=body.strategy,
+        rerank=body.rerank,
+        default_strategy=RETRIEVAL_STRATEGY,
+        default_rerank=RETRIEVAL_RERANK_ENABLED,
+    )
+    expand_context = (
+        RETRIEVAL_EXPAND_CONTEXT
+        if body.expand_context is None
+        else body.expand_context
+    )
+    payloads = []
+    for task in plan.tasks:
+        payload: dict = {
+            "query_text": task.question,
+            "collection": DEFAULT_COLLECTION,
+            "top_k": task.top_k,
+            "strategy": plan.strategy,
+            "rerank": plan.rerank,
+            "expand_context": expand_context,
+        }
+        if task.filters:
+            payload["filters"] = task.filters
+        payloads.append(payload)
 
     try:
         async with httpx.AsyncClient(timeout=UPSTREAM_TIMEOUT) as client:
-            retrieved = await client.post(f"{RETRIEVAL_URL}/v1/retrieve", json=payload)
+            responses = await asyncio.gather(
+                *(client.post(f"{RETRIEVAL_URL}/v1/retrieve", json=item) for item in payloads)
+            )
     except Exception as exc:  # noqa: BLE001
         UPSTREAM_ERRORS.labels(upstream="retrieval", error_class=type(exc).__name__).inc()
         return error(503, "RETRIEVAL_UNAVAILABLE", "unavailable", "retrieval service unreachable", request_id, True)
 
-    if retrieved.status_code >= 400:
-        return _upstream_error("retrieval", request_id, retrieved.status_code, retrieved.text[:200])
+    failed = next((item for item in responses if item.status_code >= 400), None)
+    if failed is not None:
+        return _upstream_error("retrieval", request_id, failed.status_code, failed.text[:200])
 
-    data = retrieved.json()
-    chunks = data.get("chunks", [])
-    retrieval_stats = data.get("stats", {})
+    if len(responses) > 1:
+        bodies = [item.json() for item in responses]
+        chunks = merge_bank_chunks([item.get("chunks", []) for item in bodies], top_k)
+        stats_list = [item.get("stats", {}) for item in bodies]
+        retrieval_stats = {
+            "candidates_scanned": sum(int(item.get("candidates_scanned") or 0) for item in stats_list),
+            "returned": len(chunks),
+            "collection": DEFAULT_COLLECTION,
+            "qdrant_latency_ms": max(
+                (float(item.get("qdrant_latency_ms") or 0.0) for item in stats_list),
+                default=0.0,
+            ),
+            "strategy": plan.strategy,
+            "reranked": plan.rerank,
+            "expanded_chunks": sum(
+                int(item.get("expanded_chunks") or 0) for item in stats_list
+            ),
+        }
+    else:
+        data = responses[0].json()
+        chunks = data.get("chunks", [])
+        retrieval_stats = data.get("stats", {})
 
     base = {
         "request_id": request_id,
@@ -323,6 +394,24 @@ async def job_status(job_id: str, request: Request) -> Response:
     return Response(content=response.content, status_code=response.status_code, media_type="application/json")
 
 
+@app.delete("/v1/ingest/documents/{doc_id}", dependencies=[Depends(require_key)])
+async def delete_ingested_document(doc_id: str, request: Request) -> Response:
+    try:
+        async with httpx.AsyncClient(timeout=UPSTREAM_TIMEOUT) as client:
+            response = await client.delete(f"{INGESTION_URL}/v1/documents/{doc_id}")
+    except Exception as exc:  # noqa: BLE001
+        UPSTREAM_ERRORS.labels(upstream="ingestion", error_class=type(exc).__name__).inc()
+        return error(
+            503,
+            "INGESTION_UNAVAILABLE",
+            "unavailable",
+            "ingestion service unreachable",
+            request.state.request_id,
+            True,
+        )
+    return Response(content=response.content, status_code=response.status_code, media_type="application/json")
+
+
 @app.get("/v1/config")
 def config() -> dict:
     return {
@@ -332,6 +421,9 @@ def config() -> dict:
         "rail_version": RAIL_VERSION,
         "collection_name": DEFAULT_COLLECTION,
         "top_k": TOP_K,
+        "retrieval_strategy": RETRIEVAL_STRATEGY,
+        "retrieval_rerank": RETRIEVAL_RERANK_ENABLED,
+        "retrieval_expand_context": RETRIEVAL_EXPAND_CONTEXT,
         "llm_providers": [p.strip() for p in os.environ.get("LLM_PROVIDER_ORDER", "mock").split(",") if p.strip()],
     }
 

@@ -1,6 +1,6 @@
 # ADR-0009: Reranking Scope
 
-- Status: Accepted
+- Status: Accepted (amended by ADR-0023)
 - Date: 2026-12-10
 
 ## Context

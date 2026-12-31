@@ -1,6 +1,6 @@
 # ADR-0015: Retrieval Sophistication and Non-Adoption of Web Fallback
 
-- Status: Accepted
+- Status: Accepted (amended by ADR-0021 and ADR-0023)
 - Date: 2026-12-10
 
 ## Context

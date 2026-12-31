@@ -66,6 +66,9 @@ class RetrieveRequest(BaseModel):
     filters: Filters | None = None
     collection: Annotated[str, Field(min_length=1)] | None = None
     score_threshold: float | None = None
+    strategy: Literal["dense", "lexical", "hybrid"] | None = None
+    rerank: bool | None = None
+    expand_context: bool | None = None
 
 
 def _request_id(request: Request) -> str:
@@ -155,6 +158,28 @@ def retrieve(payload: RetrieveRequest, request: Request):
                 message=f"query_vector must have {config.dim} components.",
                 details={"expected_dim": config.dim, "received_dim": len(payload.query_vector)},
             )
+        strategy = payload.strategy or config.default_strategy
+        if strategy not in ("dense", "lexical", "hybrid"):
+            status_code = 422
+            return _error(
+                request,
+                status_code=422,
+                code="INVALID_STRATEGY",
+                error_type="validation",
+                message="strategy must be one of dense, lexical or hybrid.",
+            )
+        if strategy in ("lexical", "hybrid") and not has_text:
+            if payload.strategy is None and has_vector:
+                strategy = "dense"
+            else:
+                status_code = 422
+                return _error(
+                    request,
+                    status_code=422,
+                    code="TEXT_REQUIRED_FOR_STRATEGY",
+                    error_type="validation",
+                    message=f"strategy {strategy!r} requires query_text.",
+                )
         if (
             payload.filters
             and payload.filters.effective_date_from
@@ -172,25 +197,31 @@ def retrieve(payload: RetrieveRequest, request: Request):
 
         filters = payload.filters.model_dump(mode="json", exclude_none=True) if payload.filters else None
         collection = payload.collection or config.default_collection
-        vector = payload.query_vector if has_vector else retriever.embed_text(payload.query_text)
+        vector = None
+        if strategy in ("dense", "hybrid"):
+            vector = payload.query_vector if has_vector else retriever.embed_text(payload.query_text)
         if "score_threshold" in payload.model_fields_set:
             threshold = payload.score_threshold
         else:
             threshold = config.default_score_threshold
+        rerank_enabled = config.rerank_enabled if payload.rerank is None else payload.rerank
+        expand_enabled = (
+            config.expand_context if payload.expand_context is None else payload.expand_context
+        )
 
-        result = retriever.search(
+        result = retriever.run_search(
             collection=collection,
+            strategy=strategy,
             vector=vector,
+            query_text=payload.query_text,
             top_k=payload.top_k or config.default_top_k,
             filters=filters,
             score_threshold=threshold,
+            rerank_enabled=rerank_enabled,
+            expand_context=expand_enabled,
         )
-        started_candidates = len(result.points)
-        chunks = []
-        for point in result.points:
-            chunk = retriever.to_chunk(point)
-            if chunk is not None:
-                chunks.append(chunk)
+        started_candidates = result.candidates_scanned
+        chunks = result.chunks
         returned = len(chunks)
         CANDIDATES.labels(SERVICE).observe(started_candidates)
         RETURNED.labels(SERVICE).observe(returned)
@@ -201,6 +232,11 @@ def retrieve(payload: RetrieveRequest, request: Request):
                 "returned": returned,
                 "collection": collection,
                 "qdrant_latency_ms": round(result.latency_ms, 3),
+                "strategy": result.strategy,
+                "reranked": result.reranked,
+                "expanded_chunks": result.expanded_chunks,
+                "dense_candidates": result.dense_candidates,
+                "lexical_candidates": result.lexical_candidates,
             },
         }
     except retriever.CollectionMissing as exc:

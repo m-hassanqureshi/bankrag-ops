@@ -33,6 +33,23 @@ Grafana runs on http://localhost:3000 (admin user from `.env`). Qdrant is bound 
 RabbitMQ management to 127.0.0.1:15672, nginx on port 80, and each service is published on
 127.0.0.1:8080 to 8090 for local use. Only nginx and Grafana are reachable on all interfaces.
 
+## Change-driven RAGOps
+
+`scripts/ragops_pipeline.py` compares `data/manifest.csv` hashes with `.ragops/state.json`, then
+runs only pending stages:
+
+```bash
+python scripts/ragops_pipeline.py --plan
+python scripts/ragops_pipeline.py --steps ingest,evaluate --api-key "$GATEWAY_API_KEY"
+python scripts/ragops_pipeline.py --steps deploy --force \
+  --deploy-command "docker compose up -d --build && python scripts/smoke_check.py --api-key $GATEWAY_API_KEY"
+```
+
+Stages are `ingest`, `evaluate`, and `deploy`. Evaluation gates deployment on citation hit and
+abstention thresholds. Failed stages resume on the next run. `make ragops-plan` and
+`make ragops-run` wrap the common commands. GitHub workflows `ragops.yml` and `deploy.yml` cover
+scheduled, path-triggered, and manual production runs. See `docs/adr/ADR-0026-change-driven-ragops-pipeline.md`.
+
 ## Query example
 
 ```bash

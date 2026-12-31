@@ -48,8 +48,8 @@ def _csv(name: str, default: str) -> tuple[str, ...]:
 
 @dataclass(frozen=True)
 class Settings:
-    prompt_version: str = "prompt-v1"
-    supported_prompt_versions: tuple[str, ...] = ("prompt-v1",)
+    prompt_version: str = "prompt-v2"
+    supported_prompt_versions: tuple[str, ...] = ("prompt-v1", "prompt-v2")
     context_window_tokens: int = 8192
     context_budget_utilization_max: float = 0.8
     max_output_tokens: int = 512
@@ -81,7 +81,7 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> "Settings":
-        prompt_version = _str("PROMPT_VERSION", "prompt-v1") or "prompt-v1"
+        prompt_version = _str("PROMPT_VERSION", "prompt-v2") or "prompt-v2"
         supported = _csv("SUPPORTED_PROMPT_VERSIONS", prompt_version)
         mock_base_url = _str("LLM_BASE_URL") or _str("MOCK_LLM_URL")
         mock_model = (
