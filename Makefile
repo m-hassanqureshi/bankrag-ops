@@ -1,4 +1,4 @@
-.PHONY: up down ps logs test build clean
+.PHONY: up down ps logs test build clean ragops-plan ragops-run
 
 up:
 	docker compose up --build -d
@@ -23,3 +23,9 @@ smoke:
 
 clean:
 	docker compose down -v
+
+ragops-plan:
+	python scripts/ragops_pipeline.py --plan
+
+ragops-run:
+	python scripts/ragops_pipeline.py --steps "$(or $(STEPS),ingest,evaluate,deploy)"

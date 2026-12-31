@@ -26,6 +26,7 @@ export interface Guardrails {
 
 export interface Timings {
   embed_ms: number | null;
+  intent_ms?: number | null;
   retrieval_ms: number | null;
   guardrail_ms: number | null;
   prompt_ms: number | null;
@@ -52,6 +53,7 @@ export interface ErrorEnvelope {
 export interface QueryResponse {
   request_id: string;
   config_id: string;
+  mode?: 'policy' | 'casual';
   answer: string | null;
   abstained: boolean;
   abstain_reason: AbstainReason;

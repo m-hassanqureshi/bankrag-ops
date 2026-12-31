@@ -44,8 +44,8 @@ require exactly that command.
 | `RABBITMQ_URL`, `RABBITMQ_QUEUE`, `RABBITMQ_PREFETCH` | ingestion | yes | url includes password |
 | `RETRIEVAL_TOP_K`, `RETRIEVAL_SCORE_THRESHOLD` | retrieval | yes | no |
 | `LLM_PROVIDER_ORDER`, `LLM_TIMEOUT_S`, `LLM_MAX_RETRIES`, `LLM_BACKOFF_*` | generation | yes | no |
-| `GROQ_API_KEY`, `GROQ_MODEL` | generation | yes | key |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | generation | yes | key |
+| `GROQ_API_KEY`, `GROQ_MODEL`, `GROQ_MODELS` | generation | yes | key; MODELS is a comma list for quota fallback |
+| `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_MODELS` | generation | yes | key; MODELS is a comma list for quota fallback |
 | `GUARDRAIL_ENABLED`, `GUARDRAIL_RAIL_MODEL`, `GUARDRAIL_VERSION` | generation | yes | no |
 | `GUARDRAIL_EGRESS_REDACTION` | generation | yes | no |
 | `CONTEXT_BUDGET_UTILIZATION_MAX` | generation | yes | no |
@@ -128,7 +128,22 @@ Failure of step 3 or 4 blocks the gate. The exact output of steps 3 and 4 belong
 | Frontend | redeploy previous Vercel deployment |
 | Alert rules | revert the rules commit, Prometheus reloads on restart |
 
-## 10. Open items
+## 10. Change-driven RAGOps promotion
+
+`python scripts/ragops_pipeline.py --plan` compares `data/manifest.csv` with `.ragops/state.json`
+and prints pending stages. The same command without `--plan` runs `ingest`, `evaluate`, and
+`deploy`, or the subset passed to `--steps`. Ingest submits changed rows and deletes removed rows.
+Evaluate starts the frozen evaluation and enforces citation-hit and abstention thresholds. Deploy
+runs `RAGOPS_DEPLOY_COMMAND` only after the current fingerprint passed evaluation. A missing deploy
+command is reported as skipped and does not advance deploy state.
+
+`.github/workflows/ragops.yml` runs pipeline tests and a plan on manifest, service, or workflow
+changes, with optional live execution when `RAGOPS_GATEWAY_URL`, `GATEWAY_API_KEY`, and
+`RAGOPS_EVAL_URL` secrets exist. `.github/workflows/deploy.yml` is a manual `production`
+environment workflow over SSH to `/opt/bankrag-ops`; configure `EC2_HOST`, `EC2_USER`, and
+`EC2_SSH_KEY`. Neither workflow has been executed with production secrets yet.
+
+## 11. Open items
 
 | ID | Item | Owner |
 |---|---|---|

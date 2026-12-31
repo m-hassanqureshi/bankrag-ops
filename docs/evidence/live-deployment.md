@@ -1,31 +1,35 @@
 # Live deployment evidence
 
 Date: 2026-12-10. Host: AWS EC2, 2 vCPU, 7.6 GiB RAM, 28 GB root volume.
-Public hostname: `15.206.148.100.nip.io` (nip.io maps the name to the instance address).
+Public hostname: `65.0.193.134.nip.io` (nip.io maps the name to the instance address).
+
+An Elastic IP was attached on 2026-12-10. The address moved from `15.206.148.100` to
+`65.0.193.134` on the same instance, and the certificate was reissued for the new name.
 
 ## What runs
 
 `docker compose -f docker-compose.yml -f docker-compose.real.yml -f docker-compose.tls.yml up --build -d`
-starts 16 containers. During the measurements below, generation ran Groq in live mode. The Groq
-free tier then hit its daily token cap of 200,000, so the host was switched to the mock model to
-keep the public demo available. The real-provider rows below are from the earlier window.
+starts 16 containers. Generation runs Groq in live mode with model `qwen/qwen3.8-27b`. The earlier
+model hit its 200,000 token daily cap; this model has a separate allowance, measured at 330 ms for
+a five-citation answer.
 
 | Item | Value |
 |---|---|
-| Generation provider | Groq for the measured window, mock since the daily cap was hit |
+| Generation provider | Groq live, model qwen/qwen3.8-27b, circuit closed |
 | Corpus | 398 vectors in collection `chunks`, 384 dimensions |
 | Documents | 5 legible; the SBP guideline copy is rejected as unparseable |
-| TLS | Let's Encrypt certificate, verified from an external host, `ssl_verify_result 0` |
-| Grafana | `https://15.206.148.100.nip.io/grafana/`, redirects to login, 302 |
+| TLS | Let's Encrypt certificate for `65.0.193.134.nip.io`, verified from an external host, `ssl_verify_result 0`, expires 2027-03-10 |
+| Renewal | webroot at `/var/www/certbot`, mounted into nginx; the challenge token is served over HTTP. A `certbot renew --dry-run` did not finish within 180 s, so the full renewal path is not verified |
+| Grafana | `https://65.0.193.134.nip.io/grafana/`, redirects to login, 302 |
 | Frontend | `https://bankrag-frontend.vercel.app`, 200, gateway CORS allows this origin |
 
 ## Measured checks, from outside the instance
 
 | Check | Command | Result |
 |---|---|---|
-| HTTPS health | `curl https://15.206.148.100.nip.io/health` | 200 |
-| HTTP redirect | `curl http://15.206.148.100.nip.io/` | 301 to HTTPS |
-| Grafana | `curl https://15.206.148.100.nip.io/grafana/` | 302 to `/grafana/login` |
+| HTTPS health | `curl https://65.0.193.134.nip.io/health` | 200 |
+| HTTP redirect | `curl http://65.0.193.134.nip.io/` | 301 to HTTPS |
+| Grafana | `curl https://65.0.193.134.nip.io/grafana/` | 302 to `/grafana/login` |
 | Certificate | `curl -w '%{ssl_verify_result}'` | 0 |
 | Smoke suite | `python3 scripts/smoke_check.py` on the host | 10 checks, 0 failed |
 

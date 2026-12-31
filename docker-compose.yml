@@ -51,6 +51,44 @@ services:
         condition: service_healthy
     networks: [ragnet]
 
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ragchat}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ragchat}
+      POSTGRES_DB: ${POSTGRES_DB:-ragchat}
+    volumes:
+      - chat_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ragchat} -d ${POSTGRES_DB:-ragchat}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [ragnet]
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-ragchat}:${POSTGRES_PASSWORD:-ragchat}@postgres:5432/${POSTGRES_DB:-ragchat}
+      GATEWAY_URL: ${GATEWAY_URL:-http://gateway:8080}
+      GATEWAY_API_KEY: ${GATEWAY_API_KEY:-dev-key}
+      NODE_ENV: production
+    ports:
+      - "127.0.0.1:3001:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      gateway:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:3000/login >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 20s
+    networks: [ragnet]
+
   nginx:
     image: nginx:1.27-alpine
     volumes:
@@ -59,6 +97,8 @@ services:
       - "80:80"
     depends_on:
       gateway:
+        condition: service_healthy
+      frontend:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1/health || exit 1"]
@@ -79,9 +119,12 @@ services:
       RETRIEVAL_SERVICE_URL: ${RETRIEVAL_SERVICE_URL:-http://retrieval:8083}
       GENERATION_SERVICE_URL: ${GENERATION_SERVICE_URL:-http://generation:8084}
       INGESTION_SERVICE_URL: ${INGESTION_SERVICE_URL:-http://ingestion:8081}
-      RETRIEVAL_TOP_K: ${RETRIEVAL_TOP_K:-5}
+      RETRIEVAL_TOP_K: ${RETRIEVAL_TOP_K:-10}
+      RETRIEVAL_STRATEGY: ${RETRIEVAL_STRATEGY:-hybrid}
+      RETRIEVAL_RERANK_ENABLED: ${RETRIEVAL_RERANK_ENABLED:-true}
+      RETRIEVAL_EXPAND_CONTEXT: ${RETRIEVAL_EXPAND_CONTEXT:-false}
       EMBEDDING_VERSION: ${EMBEDDING_VERSION:-unknown}
-      PROMPT_VERSION: ${PROMPT_VERSION:-prompt-v1}
+      PROMPT_VERSION: ${PROMPT_VERSION:-prompt-v2}
       GUARDRAIL_VERSION: ${GUARDRAIL_VERSION:-v0-deterministic}
       CONFIG_ID: ${CONFIG_ID:-cfg-default}
       GATEWAY_UPSTREAM_TIMEOUT_S: ${GATEWAY_UPSTREAM_TIMEOUT_S:-60}
@@ -114,8 +157,10 @@ services:
       RABBITMQ_URL: ${RABBITMQ_URL:-amqp://rag:rag@rabbitmq:5672/}
       INGESTION_PREFETCH: ${INGESTION_PREFETCH:-4}
       INGESTION_INLINE_WORKER: ${INGESTION_INLINE_WORKER:-true}
-      INGESTION_CHUNK_SIZE: ${INGESTION_CHUNK_SIZE:-512}
-      INGESTION_CHUNK_OVERLAP: ${INGESTION_CHUNK_OVERLAP:-0.1}
+      INGESTION_CHUNK_SIZE: ${INGESTION_CHUNK_SIZE:-384}
+      INGESTION_CHUNK_OVERLAP: ${INGESTION_CHUNK_OVERLAP:-0.15}
+      INGESTION_MIN_CHUNK_SIZE: ${INGESTION_MIN_CHUNK_SIZE:-60}
+      INGESTION_OCR_LANG: ${INGESTION_OCR_LANG:-eng+urd}
       QDRANT_COLLECTION: ${QDRANT_COLLECTION:-chunks}
       EMBEDDING_SERVICE_URL: ${EMBEDDING_SERVICE_URL:-http://embedding:8082}
     depends_on:
@@ -160,6 +205,14 @@ services:
       QDRANT_URL: ${QDRANT_URL:-http://qdrant:6333}
       QDRANT_COLLECTION: ${QDRANT_COLLECTION:-chunks}
       RETRIEVAL_TOP_K: ${RETRIEVAL_TOP_K:-5}
+      RETRIEVAL_STRATEGY: ${RETRIEVAL_STRATEGY:-hybrid}
+      RETRIEVAL_RERANK_ENABLED: ${RETRIEVAL_RERANK_ENABLED:-true}
+      RETRIEVAL_RERANKER_BACKEND: ${RETRIEVAL_RERANKER_BACKEND:-lexical}
+      RETRIEVAL_RERANKER_MODEL: ${RETRIEVAL_RERANKER_MODEL:-BAAI/bge-reranker-base}
+      RETRIEVAL_HYBRID_CANDIDATES: ${RETRIEVAL_HYBRID_CANDIDATES:-30}
+      RETRIEVAL_LEXICAL_CACHE_TTL_S: ${RETRIEVAL_LEXICAL_CACHE_TTL_S:-30}
+      RETRIEVAL_EXPAND_CONTEXT: ${RETRIEVAL_EXPAND_CONTEXT:-false}
+      RETRIEVAL_EXPAND_CONTEXT_MAX_EXTRA: ${RETRIEVAL_EXPAND_CONTEXT_MAX_EXTRA:-2}
       EMBEDDING_URL: ${EMBEDDING_SERVICE_URL:-http://embedding:8082}
       EMBEDDING_SERVICE_URL: ${EMBEDDING_SERVICE_URL:-http://embedding:8082}
       RETRIEVAL_SCORE_THRESHOLD: ${RETRIEVAL_SCORE_THRESHOLD:-}
@@ -189,7 +242,9 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       LLM_BASE_URL: ${LLM_BASE_URL:-http://mockllm:8090}
       GROQ_MODEL: ${GROQ_MODEL:-}
+      GROQ_MODELS: ${GROQ_MODELS:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-}
+      GEMINI_MODELS: ${GEMINI_MODELS:-}
       GUARDRAIL_VERSION: ${GUARDRAIL_VERSION:-v0-deterministic}
       LLM_BREAKER_FAILURE_THRESHOLD: ${LLM_BREAKER_FAILURE_THRESHOLD:-3}
       LLM_BREAKER_COOLDOWN_S: ${LLM_BREAKER_COOLDOWN_S:-30}
@@ -322,6 +377,7 @@ volumes:
   prometheus_data:
   grafana_data:
   loki_data:
+  chat_data:
 
 networks:
   ragnet:

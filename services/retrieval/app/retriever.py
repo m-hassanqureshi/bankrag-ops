@@ -3,6 +3,7 @@
 All Qdrant and embedding imports are deferred so importing the app never requires a live backend.
 """
 
+import json
 import os
 import threading
 import time
@@ -11,8 +12,15 @@ from datetime import datetime, timezone
 
 import httpx
 
+try:
+    from . import strategies
+except ImportError:  # pragma: no cover - standalone import in tests
+    import strategies
+
 DEFAULT_DIM = 384
 DEFAULT_TOP_K = 5
+DEFAULT_STRATEGY = "hybrid"
+DEFAULT_HYBRID_CANDIDATES = 30
 _MODEL_CACHE_TTL_S = 60.0
 
 _CLIENT = None
@@ -20,6 +28,8 @@ _CLIENT_URL = None
 _LOCK = threading.Lock()
 _MODEL_CACHE: dict | None = None
 _MODEL_CACHE_AT = 0.0
+_SCROLL_CACHE: dict[tuple[str, str], tuple[float, list[dict]]] = {}
+_SCROLL_CACHE_LOCK = threading.Lock()
 
 
 @dataclass(frozen=True)
@@ -33,6 +43,14 @@ class Config:
     embedding_timeout_s: float
     timeout_s: float
     dim: int
+    default_strategy: str
+    rerank_enabled: bool
+    reranker_backend: str
+    reranker_model: str
+    hybrid_candidates: int
+    lexical_cache_ttl_s: float
+    expand_context: bool
+    expand_context_max_extra: int
 
 
 def _env_float(name: str, default: float) -> float:
@@ -49,6 +67,13 @@ def _env_int(name: str, default: int) -> int:
     return int(raw)
 
 
+def _env_bool(name: str, default: bool) -> bool:
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    return raw.lower() in {"1", "true", "yes", "on"}
+
+
 def get_config() -> Config:
     threshold_raw = os.environ.get("RETRIEVAL_SCORE_THRESHOLD", "").strip()
     threshold = float(threshold_raw) if threshold_raw else None
@@ -62,6 +87,17 @@ def get_config() -> Config:
         embedding_timeout_s=_env_float("EMBEDDING_TIMEOUT_S", 10.0),
         timeout_s=_env_float("QDRANT_TIMEOUT_S", 10.0),
         dim=_env_int("EMBEDDING_DIM", DEFAULT_DIM),
+        default_strategy=os.environ.get("RETRIEVAL_STRATEGY", DEFAULT_STRATEGY).strip().lower()
+        or DEFAULT_STRATEGY,
+        rerank_enabled=_env_bool("RETRIEVAL_RERANK_ENABLED", True),
+        reranker_backend=os.environ.get("RETRIEVAL_RERANKER_BACKEND", "lexical").strip().lower()
+        or "lexical",
+        reranker_model=os.environ.get("RETRIEVAL_RERANKER_MODEL", "BAAI/bge-reranker-base").strip()
+        or "BAAI/bge-reranker-base",
+        hybrid_candidates=_env_int("RETRIEVAL_HYBRID_CANDIDATES", DEFAULT_HYBRID_CANDIDATES),
+        lexical_cache_ttl_s=_env_float("RETRIEVAL_LEXICAL_CACHE_TTL_S", 30.0),
+        expand_context=_env_bool("RETRIEVAL_EXPAND_CONTEXT", False),
+        expand_context_max_extra=_env_int("RETRIEVAL_EXPAND_CONTEXT_MAX_EXTRA", 2),
     )
 
 
@@ -91,6 +127,19 @@ class SearchResult:
     collection: str
 
 
+@dataclass
+class StrategyResult:
+    chunks: list[dict]
+    latency_ms: float
+    collection: str
+    strategy: str
+    candidates_scanned: int
+    dense_candidates: int = 0
+    lexical_candidates: int = 0
+    reranked: bool = False
+    expanded_chunks: int = 0
+
+
 def get_client():
     global _CLIENT, _CLIENT_URL
     config = get_config()
@@ -115,6 +164,8 @@ def reset_client() -> None:
         _CLIENT_URL = None
         _MODEL_CACHE = None
         _MODEL_CACHE_AT = 0.0
+    with _SCROLL_CACHE_LOCK:
+        _SCROLL_CACHE.clear()
 
 
 def _is_not_found(exc: Exception) -> bool:
@@ -297,8 +348,7 @@ def embed_text(text: str) -> list:
     return [float(value) for value in vector]
 
 
-def to_chunk(point) -> dict | None:
-    payload = point.payload or {}
+def _payload_to_chunk(payload: dict, score: float) -> dict | None:
     chunk_id = payload.get("chunk_id")
     text = payload.get("text")
     if not chunk_id or not text:
@@ -315,5 +365,234 @@ def to_chunk(point) -> dict | None:
         "section": payload.get("section"),
         "chunk_index": int(payload.get("chunk_index", 0) or 0),
         "text": text,
-        "score": float(point.score),
+        "score": float(score),
+        "parent_chunk_id": payload.get("parent_chunk_id"),
+        "prev_chunk_id": payload.get("prev_chunk_id"),
+        "next_chunk_id": payload.get("next_chunk_id"),
     }
+
+
+def to_chunk(point) -> dict | None:
+    return _payload_to_chunk(point.payload or {}, float(point.score))
+
+
+def fetch_chunks_by_ids(collection: str, chunk_ids: list[str]) -> dict[str, dict]:
+    """Fetch chunk payloads by public chunk_id for context expansion."""
+    ids = [chunk_id for chunk_id in dict.fromkeys(chunk_ids) if chunk_id]
+    if not ids:
+        return {}
+    from qdrant_client import models as qmodels
+
+    client = get_client()
+    query_filter = qmodels.Filter(
+        must=[
+            qmodels.FieldCondition(
+                key="chunk_id",
+                match=qmodels.MatchAny(any=ids),
+            )
+        ]
+    )
+    found: dict[str, dict] = {}
+    offset = None
+    try:
+        while True:
+            points, offset = client.scroll(
+                collection_name=collection,
+                scroll_filter=query_filter,
+                limit=256,
+                offset=offset,
+                with_payload=True,
+                with_vectors=False,
+            )
+            for point in points:
+                chunk = _payload_to_chunk(point.payload or {}, 0.0)
+                if chunk is not None:
+                    found[str(chunk["chunk_id"])] = chunk
+            if offset is None:
+                break
+    except Exception as exc:  # noqa: BLE001
+        if _is_not_found(exc):
+            raise CollectionMissing("COLLECTION_NOT_FOUND", f"Collection {collection!r} does not exist.") from exc
+        raise QdrantUnreachable("QDRANT_UNAVAILABLE", "Qdrant did not answer the context request.") from exc
+    return found
+
+
+def _expand_parents(
+    collection: str,
+    chunks: list[dict],
+    enabled: bool,
+    max_extra: int,
+) -> tuple[list[dict], int]:
+    if not enabled or max_extra <= 0:
+        return chunks, 0
+    existing = {str(chunk.get("chunk_id") or "") for chunk in chunks}
+    parent_ids = [
+        str(chunk.get("parent_chunk_id"))
+        for chunk in chunks
+        if chunk.get("parent_chunk_id")
+        and str(chunk.get("parent_chunk_id")) not in existing
+    ]
+    if not parent_ids:
+        return chunks, 0
+    parents = fetch_chunks_by_ids(collection, parent_ids)
+    expanded = strategies.merge_parent_chunks(chunks, parents, max_extra=max_extra)
+    return expanded, len(expanded) - len(chunks)
+
+
+def list_chunks(
+    collection: str,
+    filters: dict | None = None,
+) -> tuple[list[dict], float]:
+    """Read all payload chunks that match the filters for lexical scoring."""
+    config = get_config()
+    cache_key = (
+        collection,
+        json.dumps(filters or {}, sort_keys=True, default=str),
+    )
+    started = time.perf_counter()
+    if config.lexical_cache_ttl_s > 0:
+        now = time.monotonic()
+        with _SCROLL_CACHE_LOCK:
+            cached = _SCROLL_CACHE.get(cache_key)
+            if cached is not None and now - cached[0] < config.lexical_cache_ttl_s:
+                return [dict(chunk) for chunk in cached[1]], 0.0
+    client = get_client()
+    query_filter = build_filter(filters)
+    chunks: list[dict] = []
+    offset = None
+    try:
+        while True:
+            points, offset = client.scroll(
+                collection_name=collection,
+                scroll_filter=query_filter,
+                limit=256,
+                offset=offset,
+                with_payload=True,
+                with_vectors=False,
+            )
+            for point in points:
+                chunk = _payload_to_chunk(point.payload or {}, 0.0)
+                if chunk is not None:
+                    chunks.append(chunk)
+            if offset is None:
+                break
+    except Exception as exc:  # noqa: BLE001 - translated into typed errors at the API edge
+        if _is_not_found(exc):
+            raise CollectionMissing("COLLECTION_NOT_FOUND", f"Collection {collection!r} does not exist.") from exc
+        raise QdrantUnreachable("QDRANT_UNAVAILABLE", "Qdrant did not answer the scroll request.") from exc
+    latency_ms = (time.perf_counter() - started) * 1000.0
+    if config.lexical_cache_ttl_s > 0:
+        with _SCROLL_CACHE_LOCK:
+            _SCROLL_CACHE[cache_key] = (time.monotonic(), [dict(chunk) for chunk in chunks])
+    return chunks, latency_ms
+
+
+def _rerank_chunks(query: str, chunks: list[dict], top_k: int, config: Config) -> list[dict]:
+    if config.reranker_backend == "cross_encoder":
+        return strategies.CrossEncoderReranker(config.reranker_model).rerank(
+            query, chunks, top_k
+        )
+    return strategies.rerank(query, chunks, top_k)
+
+
+def run_search(
+    *,
+    collection: str,
+    strategy: str,
+    vector: list | None,
+    query_text: str | None,
+    top_k: int,
+    filters: dict | None,
+    score_threshold: float | None,
+    rerank_enabled: bool,
+    expand_context: bool = False,
+) -> StrategyResult:
+    """Execute the selected retrieval strategy behind one entry point."""
+    config = get_config()
+    if strategy == "lexical":
+        corpus, latency_ms = list_chunks(collection, filters)
+        lexical_pool = top_k * 2 if rerank_enabled else top_k
+        lexical = strategies.search_bm25(corpus, query_text or "", lexical_pool)
+        lexical_count = len(lexical)
+        chunks = (
+            _rerank_chunks(query_text or "", lexical, top_k, config)
+            if rerank_enabled
+            else lexical[:top_k]
+        )
+        chunks, expanded = _expand_parents(
+            collection, chunks, expand_context, config.expand_context_max_extra
+        )
+        return StrategyResult(
+            chunks=chunks,
+            latency_ms=latency_ms,
+            collection=collection,
+            strategy="lexical",
+            candidates_scanned=len(corpus),
+            lexical_candidates=lexical_count,
+            reranked=rerank_enabled,
+            expanded_chunks=expanded,
+        )
+    if strategy == "hybrid":
+        if vector is None or not query_text:
+            raise ValueError("hybrid retrieval requires query_text and a query vector")
+        candidate_k = max(top_k * 2, config.hybrid_candidates)
+        dense_result = search(
+            collection=collection,
+            vector=vector,
+            top_k=candidate_k,
+            filters=filters,
+            score_threshold=score_threshold,
+        )
+        dense_chunks = [
+            chunk
+            for point in dense_result.points
+            if (chunk := to_chunk(point)) is not None
+        ]
+        corpus, lexical_latency_ms = list_chunks(collection, filters)
+        lexical = strategies.search_bm25(corpus, query_text, candidate_k)
+        fused = strategies.reciprocal_rank_fusion([dense_chunks, lexical], candidate_k)
+        chunks = (
+            _rerank_chunks(query_text, fused, top_k, config)
+            if rerank_enabled
+            else fused[:top_k]
+        )
+        chunks, expanded = _expand_parents(
+            collection, chunks, expand_context, config.expand_context_max_extra
+        )
+        return StrategyResult(
+            chunks=chunks,
+            latency_ms=dense_result.latency_ms + lexical_latency_ms,
+            collection=collection,
+            strategy="hybrid",
+            candidates_scanned=len(corpus) + len(dense_chunks),
+            dense_candidates=len(dense_chunks),
+            lexical_candidates=len(lexical),
+            reranked=rerank_enabled,
+            expanded_chunks=expanded,
+        )
+    if vector is None:
+        raise ValueError("dense retrieval requires a query vector")
+    dense_result = search(
+        collection=collection,
+        vector=vector,
+        top_k=top_k,
+        filters=filters,
+        score_threshold=score_threshold,
+    )
+    chunks = [
+        chunk
+        for point in dense_result.points
+        if (chunk := to_chunk(point)) is not None
+    ]
+    chunks, expanded = _expand_parents(
+        collection, chunks, expand_context, config.expand_context_max_extra
+    )
+    return StrategyResult(
+        chunks=chunks,
+        latency_ms=dense_result.latency_ms,
+        collection=collection,
+        strategy="dense",
+        candidates_scanned=len(dense_result.points),
+        dense_candidates=len(dense_result.points),
+        expanded_chunks=expanded,
+    )

@@ -289,6 +289,24 @@ class JobStore:
             self._maybe_reload_locked()
             return self._hash_index.get(digest)
 
+    def forget_document(self, doc_id: str) -> None:
+        """Drop hash dedupe entries for a document that was pruned from the index."""
+        with self._lock:
+            self._maybe_reload_locked()
+            job_ids = {
+                job.job_id
+                for job in self._jobs.values()
+                if doc_id in job.documents
+            }
+            if not job_ids:
+                return
+            self._hash_index = {
+                digest: job_id
+                for digest, job_id in self._hash_index.items()
+                if job_id not in job_ids
+            }
+            self._persist_locked()
+
     def mark_running(self, job_id: str, doc_id: str, attempt: int = 1) -> None:
         with self._lock:
             self._maybe_reload_locked()
