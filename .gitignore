@@ -52,5 +52,6 @@ frontend/node_modules/
 tools/
 
 # Local run artifacts
+.ragops/
 compose-up.log
 *.log

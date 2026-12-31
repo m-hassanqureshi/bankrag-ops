@@ -2,7 +2,7 @@
 
 Status: executed on 2026-12-10 for the EC2 instance, Docker Compose stack, real provider and TLS.
 Vercel was not executed. See `docs/evidence/live-deployment.md` for measured results. The instance
-runs at `15.206.148.100.nip.io` and the stack serves HTTPS on 443.
+runs at `65.0.193.134.nip.io` and the stack serves HTTPS on 443.
 
 Target: one EC2 instance, Docker Compose, public nginx and Grafana only. ADR-0011 records the choice.
 
@@ -94,7 +94,21 @@ Before starting the instance, create an AWS Budget with a monthly limit and emai
 percent. The free plan is time and credit limited. Export the dashboards, load results and evaluation
 results before the deadline so the evidence survives the instance.
 
-## 8. Rollback
+## 8. Change-driven updates
+
+On the host, after setting `.env`:
+
+```bash
+python3 scripts/ragops_pipeline.py --plan
+python3 scripts/ragops_pipeline.py --steps ingest,evaluate,deploy \
+  --deploy-command "docker compose up -d --build && python3 scripts/smoke_check.py --api-key $GATEWAY_API_KEY"
+```
+
+State is stored in `.ragops/state.json`. Use `--force` to rerun selected stages, or
+`.github/workflows/deploy.yml` for a manual production run over SSH. Secrets for the workflow are
+`EC2_HOST`, `EC2_USER`, and `EC2_SSH_KEY`.
+
+## 9. Rollback
 
 ```bash
 cd /opt/bankrag-ops
@@ -107,7 +121,7 @@ python scripts/smoke_check.py --api-key "$GATEWAY_API_KEY"
 If the smoke check fails, stop the stack with `docker compose down` and keep the Qdrant volume, which
 holds the indexed corpus.
 
-## 9. What is still unverified
+## 10. What is still unverified
 
 | Item | Why |
 |---|---|

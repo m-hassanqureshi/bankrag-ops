@@ -1,0 +1,11 @@
+{
+  "framework": null,
+  "buildCommand": "echo proxy-only",
+  "outputDirectory": ".",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "https://65.0.193.134.nip.io/$1"
+    }
+  ]
+}

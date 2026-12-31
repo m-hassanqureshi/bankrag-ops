@@ -24,7 +24,7 @@ const STAGES: Array<{ key: keyof Timings; label: string }> = [
   { key: 'total_ms', label: 'Total' },
 ];
 
-function formatMs(value: number | null): string {
+function formatMs(value: number | null | undefined): string {
   if (typeof value !== 'number') {
     return 'not reported';
   }

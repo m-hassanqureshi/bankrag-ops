@@ -22,6 +22,10 @@ Rules:
 3. When you answer, refer to the context blocks you used by their number in square brackets, for example [2].
 4. Never cite a block number that is not present in the CONTEXT.
 5. Keep the answer short and quote the relevant condition or number exactly as written.
+6. When the question compares banks or documents, answer per bank and cite each bank's blocks under its own name.
+7. If the question names a bank or product with no supporting CONTEXT block, state that the indexed documents do not cover it for that bank. Do not guess its fees.
+8. Do not recommend a best bank and do not give financial advice.
+9. For a multi-part question, answer each part briefly.
 Prompt template version: {version}"""
 
 USER_TEMPLATE = """QUESTION:

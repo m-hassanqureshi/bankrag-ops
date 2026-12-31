@@ -48,8 +48,8 @@ def _csv(name: str, default: str) -> tuple[str, ...]:
 
 @dataclass(frozen=True)
 class Settings:
-    prompt_version: str = "prompt-v1"
-    supported_prompt_versions: tuple[str, ...] = ("prompt-v1",)
+    prompt_version: str = "prompt-v2"
+    supported_prompt_versions: tuple[str, ...] = ("prompt-v1", "prompt-v2")
     context_window_tokens: int = 8192
     context_budget_utilization_max: float = 0.8
     max_output_tokens: int = 512
@@ -63,8 +63,10 @@ class Settings:
     llm_provider_order: tuple[str, ...] = ("groq", "gemini")
     groq_api_key: str | None = None
     groq_model: str | None = None
+    groq_models: tuple[str, ...] = ()
     gemini_api_key: str | None = None
     gemini_model: str | None = None
+    gemini_models: tuple[str, ...] = ()
     mock_base_url: str | None = None
     mock_model: str = "local-model"
     guardrail_enabled: bool = False
@@ -79,7 +81,7 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> "Settings":
-        prompt_version = _str("PROMPT_VERSION", "prompt-v1") or "prompt-v1"
+        prompt_version = _str("PROMPT_VERSION", "prompt-v2") or "prompt-v2"
         supported = _csv("SUPPORTED_PROMPT_VERSIONS", prompt_version)
         mock_base_url = _str("LLM_BASE_URL") or _str("MOCK_LLM_URL")
         mock_model = (
@@ -103,8 +105,10 @@ class Settings:
             llm_provider_order=_csv("LLM_PROVIDER_ORDER", "groq,gemini"),
             groq_api_key=_str("GROQ_API_KEY"),
             groq_model=_str("GROQ_MODEL"),
+            groq_models=_csv("GROQ_MODELS", _str("GROQ_MODEL") or ""),
             gemini_api_key=_str("GEMINI_API_KEY"),
             gemini_model=_str("GEMINI_MODEL"),
+            gemini_models=_csv("GEMINI_MODELS", _str("GEMINI_MODEL") or ""),
             mock_base_url=mock_base_url,
             mock_model=mock_model,
             guardrail_enabled=_bool("GUARDRAIL_ENABLED", False),

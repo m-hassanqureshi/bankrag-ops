@@ -105,19 +105,33 @@ def test_overlap_repeats_the_tail_of_the_previous_chunk():
     assert chunks[1].text.startswith(seed)
 
 
-def test_tables_are_kept_whole_and_flagged_oversized():
+def test_oversized_tables_split_by_row_and_preserve_every_row():
     table = "\n".join(
         f"| Fee {row} | PKR {row}00 | per transaction |" for row in range(1, 12)
     )
     chunks = _chunk(
         _document(["Schedule of charges", table]),
-        chunk_size=20,
+        chunk_size=30,
+        overlap_ratio=0.0,
+    )
+    table_chunks = [chunk for chunk in chunks if "| Fee" in chunk.text]
+    assert len(table_chunks) > 1
+    joined = "\n".join(chunk.text for chunk in table_chunks)
+    for row in range(1, 12):
+        assert f"| Fee {row} |" in joined
+    assert all(chunk.token_count <= 30 for chunk in table_chunks)
+
+
+def test_small_table_stays_whole():
+    table = "\n".join(f"| Fee {row} | PKR {row}00 | per transaction |" for row in range(1, 4))
+    chunks = _chunk(
+        _document(["Schedule of charges", table]),
+        chunk_size=200,
         overlap_ratio=0.0,
     )
     table_chunks = [chunk for chunk in chunks if "| Fee" in chunk.text]
     assert len(table_chunks) == 1
-    assert table_chunks[0].oversized is True
-    for row in range(1, 12):
+    for row in range(1, 4):
         assert f"| Fee {row} |" in table_chunks[0].text
 
 
@@ -179,3 +193,45 @@ def test_missing_doc_id_is_rejected():
             title="t",
             url="https://example.test",
         )
+
+
+def test_numbered_table_rows_stay_in_the_table():
+    rows = [
+        "| 1 | Financing of import bills | Rs. 500 |",
+        "| 2 | Issuance of proceeds realization | Rs. 200 |",
+        "3) Accounts of Mustehiqeen of Zakat",
+        "4) Standing instruction charges in",
+    ]
+    page = "SCHEDULE OF BANK CHARGES\n" + "\n".join(rows)
+    chunks = _chunk(_document([page]), chunk_size=200, overlap_ratio=0.0, min_chunk_size=0)
+    assert len(chunks) == 1
+    for row in rows:
+        assert row in chunks[0].text
+
+
+def test_consecutive_heading_lines_merge_into_one_section():
+    page = "BRANCHLESS BANKING TERMS AND\nCONDITIONS - LEVEL 0, 1\n\nThe account holder must keep the PIN secret."
+    chunks = _chunk(_document([page]), chunk_size=200, overlap_ratio=0.0)
+    assert len(chunks) == 1
+    assert "BRANCHLESS BANKING TERMS AND CONDITIONS - LEVEL 0, 1" in chunks[0].text
+    assert "PIN secret" in chunks[0].text
+
+
+def test_heading_only_sections_do_not_emit_tiny_chunks():
+    page = "1. Fees\n\n2. Charges\n\nThe annual fee is Rs. 500."
+    chunks = _chunk(_document([page]), chunk_size=200, overlap_ratio=0.0)
+    assert len(chunks) == 1
+    assert "annual fee is Rs. 500" in chunks[0].text
+
+
+def test_duplicate_chunks_are_dropped():
+    page = "The bank charges a monthly fee of Rs. 100 for this service.\n\n" * 3
+    chunks = _chunk(_document([page]), chunk_size=200, overlap_ratio=0.0, min_chunk_size=0)
+    assert len(chunks) == 1
+
+
+def test_small_chunks_merge_up_to_the_budget():
+    page = "Short intro line.\n\nAnother short sentence here.\n\nThird short sentence here."
+    chunks = _chunk(_document([page]), chunk_size=100, overlap_ratio=0.0, min_chunk_size=20)
+    assert len(chunks) == 1
+    assert chunks[0].token_count <= 100

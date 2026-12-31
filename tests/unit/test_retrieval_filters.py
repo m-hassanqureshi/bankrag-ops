@@ -91,6 +91,52 @@ def test_default_collection(monkeypatch):
     assert retriever.get_config().default_collection == "chunks_exp1"
 
 
+def test_default_strategy_and_rerank_flags(monkeypatch):
+    monkeypatch.delenv("RETRIEVAL_STRATEGY", raising=False)
+    monkeypatch.delenv("RETRIEVAL_RERANK_ENABLED", raising=False)
+    config = retriever.get_config()
+    assert config.default_strategy == "hybrid"
+    assert config.rerank_enabled is True
+    monkeypatch.setenv("RETRIEVAL_STRATEGY", "lexical")
+    monkeypatch.setenv("RETRIEVAL_RERANK_ENABLED", "false")
+    config = retriever.get_config()
+    assert config.default_strategy == "lexical"
+    assert config.rerank_enabled is False
+
+
+def test_lexical_cache_avoids_repeated_scroll(monkeypatch):
+    class Point:
+        payload = {
+            "chunk_id": "doc-1:0",
+            "doc_id": "doc-1",
+            "bank": "HBL",
+            "doc_type": "terms",
+            "text": "fee text",
+        }
+
+    class FakeClient:
+        calls = 0
+
+        def scroll(self, **kwargs):
+            self.calls += 1
+            return [Point()], None
+
+    fake = FakeClient()
+    retriever._SCROLL_CACHE.clear()
+    monkeypatch.setenv("RETRIEVAL_LEXICAL_CACHE_TTL_S", "30")
+    monkeypatch.setattr(retriever, "get_client", lambda: fake)
+
+    first, _ = retriever.list_chunks("chunks", {"bank": "HBL"})
+    second, _ = retriever.list_chunks("chunks", {"bank": "HBL"})
+    assert len(first) == 1
+    assert len(second) == 1
+    assert fake.calls == 1
+
+    retriever.list_chunks("chunks", {"bank": "UBL"})
+    assert fake.calls == 2
+    retriever._SCROLL_CACHE.clear()
+
+
 def test_to_chunk_maps_payload_and_score():
     class Point:
         score = 0.87
@@ -126,6 +172,9 @@ def test_to_chunk_maps_payload_and_score():
         "chunk_index",
         "text",
         "score",
+        "parent_chunk_id",
+        "prev_chunk_id",
+        "next_chunk_id",
     }
 
 

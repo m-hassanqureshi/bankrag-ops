@@ -76,6 +76,14 @@ def test_prompt_states_grounding_rule_and_no_answer_token():
     assert "Never cite a block number that is not present" in system
 
 
+def test_prompt_states_comparison_and_missing_bank_rules():
+    rendered = build("Compare HBL and UBL fees", [chunk("a", "Alpha fee is 100.")])
+    system = rendered["system"]
+    assert "answer per bank" in system
+    assert "indexed documents do not cover it" in system
+    assert "Do not recommend a best bank" in system
+
+
 def test_prompt_version_is_recorded_and_rendered():
     rendered = build("What is the fee?", [chunk("a", "Alpha fee is 100.")])
     assert rendered["result"].prompt_version == "prompt-test"

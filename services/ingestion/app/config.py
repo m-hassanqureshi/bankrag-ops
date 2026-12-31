@@ -77,12 +77,12 @@ class Settings:
     embedding_batch_size: int = 16
     embedding_timeout_s: float = 30.0
 
-    parser_version: str = "ingest-parser-v1"
-    chunk_size: int = 512
-    chunk_overlap: float = 0.1
-    min_chunk_size: int = 0
-    chunker_version: str = "ingest-chunker-v1"
-    config_id: str = "ingest-default-v1"
+    parser_version: str = "ingest-parser-v5"
+    chunk_size: int = 384
+    chunk_overlap: float = 0.15
+    min_chunk_size: int = 60
+    chunker_version: str = "ingest-chunker-v2"
+    config_id: str = "ingest-default-v2"
     classification: str = "public"
     redaction_version: str = "pii-patterns-v1"
 
@@ -162,12 +162,12 @@ def load_settings() -> Settings:
         embedding_dim=env_int("EMBEDDING_DIM", 384),
         embedding_batch_size=env_int("EMBEDDING_BATCH_SIZE", 16),
         embedding_timeout_s=env_float("INGESTION_EMBEDDING_TIMEOUT_S", 30.0),
-        parser_version=env_str("INGESTION_PARSER_VERSION", "ingest-parser-v1"),
-        chunk_size=max(1, env_int("INGESTION_CHUNK_SIZE", 512)),
-        chunk_overlap=env_float("INGESTION_CHUNK_OVERLAP", 0.1),
-        min_chunk_size=env_int("INGESTION_MIN_CHUNK_SIZE", 0),
-        chunker_version=env_str("INGESTION_CHUNKER_VERSION", "ingest-chunker-v1"),
-        config_id=env_str("INGESTION_CONFIG_ID", "ingest-default-v1"),
+        parser_version=env_str("INGESTION_PARSER_VERSION", "ingest-parser-v5"),
+        chunk_size=max(1, env_int("INGESTION_CHUNK_SIZE", 384)),
+        chunk_overlap=env_float("INGESTION_CHUNK_OVERLAP", 0.15),
+        min_chunk_size=env_int("INGESTION_MIN_CHUNK_SIZE", 60),
+        chunker_version=env_str("INGESTION_CHUNKER_VERSION", "ingest-chunker-v2"),
+        config_id=env_str("INGESTION_CONFIG_ID", "ingest-default-v2"),
         classification=env_str("INGESTION_CLASSIFICATION", "public"),
         redaction_version=env_str(
             "INGESTION_REDACTION_VERSION",

@@ -1,22 +1,22 @@
-import QueryForm from '../components/QueryForm';
+import { randomUUID } from 'crypto';
+import { getCurrentUser } from '../lib/auth';
+import { createChat } from '../lib/chat';
+import ChatClient from './c/[id]/ChatClient';
 
-export default function Page() {
-  return (
-    <main id="main" className="page">
-      <header className="page-header">
-        <h1>Bank policy answers</h1>
-        <p className="lede">
-          Answers come from the indexed policy documents only. The service abstains when the
-          documents do not support an answer.
-        </p>
-      </header>
-      <QueryForm />
-      <footer className="page-footer">
-        <p>
-          Responses are rendered exactly as the gateway returned them. Nothing is generated in the
-          browser.
-        </p>
-      </footer>
-    </main>
-  );
+export const dynamic = 'force-dynamic';
+
+export default async function Page() {
+  const user = await getCurrentUser();
+  if (user) {
+    const chat = await createChat(user.id);
+    return (
+      <ChatClient
+        chatId={chat.id}
+        user={{ id: user.id, email: user.email }}
+        initialChat={{ id: chat.id, title: chat.title, messages: [] }}
+      />
+    );
+  }
+  const id = randomUUID();
+  return <ChatClient chatId={id} user={null} initialChat={null} />;
 }

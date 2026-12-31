@@ -27,6 +27,7 @@ class ProviderError(Exception):
         code: str = "UPSTREAM_ERROR",
         retryable: bool = True,
         retry_after_s: float | None = None,
+        quota_exhausted: bool = False,
     ) -> None:
         super().__init__(f"{provider}: {message}")
         self.provider = provider
@@ -35,6 +36,7 @@ class ProviderError(Exception):
         self.code = code
         self.retryable = retryable
         self.retry_after_s = retry_after_s
+        self.quota_exhausted = quota_exhausted
 
 
 @runtime_checkable

@@ -24,6 +24,9 @@ class RetrievedChunk(BaseModel):
     chunk_index: int = Field(ge=0)
     text: str = Field(min_length=1)
     score: float
+    parent_chunk_id: str | None = None
+    prev_chunk_id: str | None = None
+    next_chunk_id: str | None = None
 
 
 class AnswerRequest(BaseModel):
@@ -33,3 +36,9 @@ class AnswerRequest(BaseModel):
     chunks: list[RetrievedChunk]
     config_id: str | None = None
     prompt_version: str | None = None
+
+
+class TextRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    question: str = Field(min_length=1, max_length=2000)

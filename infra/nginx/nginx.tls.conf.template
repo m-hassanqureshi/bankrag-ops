@@ -4,6 +4,7 @@ events { worker_connections 1024; }
 
 http {
   upstream gateway_upstream { server gateway:8080; }
+  upstream frontend_upstream { server frontend:3000; }
   upstream grafana_upstream { server grafana:3000; }
 
   server {
@@ -50,6 +51,21 @@ http {
 
     location /health { proxy_pass http://gateway_upstream/health; }
     location /metrics { return 404; }
-    location / { proxy_pass http://gateway_upstream; }
+
+    location /v1/ {
+      proxy_pass http://gateway_upstream;
+      proxy_set_header Host $host;
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-Proto https;
+    }
+
+    location / {
+      proxy_pass http://frontend_upstream;
+      proxy_set_header Host $host;
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-Proto https;
+    }
   }
 }

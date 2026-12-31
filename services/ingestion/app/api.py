@@ -23,7 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 
 from app.config import Settings, settings as default_settings
 from app.embedder import EmbeddingClient
-from app.errors import HashMismatch, ManifestError
+from app.errors import HashMismatch, IndexingError, ManifestError
 from app.indexer import QdrantIndexer
 from app.jobs import JobDocument, JobStore
 from app.log import configure_logging, log_event
@@ -398,6 +398,26 @@ async def post_document(request: Request) -> JSONResponse:
     DOCUMENTS.labels(outcome="accepted").inc()
     log_event(logger, "info", "document accepted", request_id, job_id=job.job_id)
     return _accept(job.job_id, False, request_id)
+
+
+@router.delete("/v1/documents/{doc_id}")
+async def delete_document(doc_id: str) -> JSONResponse:
+    """Remove one document and its hash dedupe entries from the index."""
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", doc_id):
+        raise ApiError(422, "VALIDATION_FAILED", "validation", "invalid doc_id")
+    try:
+        await asyncio.to_thread(get_indexer().delete_document, doc_id)
+    except IndexingError as exc:
+        raise ApiError(
+            503,
+            "QDRANT_UNAVAILABLE",
+            "unavailable",
+            "document could not be deleted from the index",
+            retryable=True,
+        ) from exc
+    await asyncio.to_thread(get_store().forget_document, doc_id)
+    DOCUMENTS.labels(outcome="deleted").inc()
+    return JSONResponse({"doc_id": doc_id, "deleted": True}, status_code=200)
 
 
 @router.get("/v1/jobs/{job_id}")

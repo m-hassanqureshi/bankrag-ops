@@ -19,8 +19,16 @@ from pypdf import PdfReader
 
 from app.errors import InvalidDocument, UnparseableDocument
 
-PARSER_VERSION = "ingest-parser-v1"
+PARSER_VERSION = "ingest-parser-v5"
 MIN_PRINTABLE_RATIO = float(os.environ.get("INGESTION_MIN_PRINTABLE_RATIO", "0.6"))
+OCR_ENABLED = os.environ.get("INGESTION_OCR_ENABLED", "1").strip().lower() not in {
+    "0",
+    "false",
+    "no",
+    "off",
+}
+OCR_DPI = int(os.environ.get("INGESTION_OCR_DPI", "200"))
+OCR_LANG = os.environ.get("INGESTION_OCR_LANG", "eng+urd")
 
 
 def printable_ascii_ratio(text: str) -> float:
@@ -32,14 +40,27 @@ def printable_ascii_ratio(text: str) -> float:
     """
     if not text:
         return 0.0
-    good = sum(1 for char in text if 0x20 <= ord(char) <= 0x7E or char in "\n\r\t")
+    def readable(char: str) -> bool:
+        code = ord(char)
+        return (
+            0x20 <= code <= 0x7E
+            or char in "\n\r\t"
+            or 0x0600 <= code <= 0x06FF
+            or 0x0750 <= code <= 0x077F
+            or 0xFB50 <= code <= 0xFDFF
+            or 0xFE70 <= code <= 0xFEFF
+        )
+
+    good = sum(1 for char in text if readable(char))
     return good / len(text)
 
 _PAGE_NUMBER = re.compile(r"^\s*(?:page\s+)?\d{1,4}(?:\s*(?:of|/)\s*\d{1,4})?\s*$", re.IGNORECASE)
 _MULTI_SPACE = re.compile(r"[ \t\u00a0]{2,}")
+_COLUMN_GAP = re.compile(r"(?<=\S)[ \t\u00a0]{4,}(?=\S)")
 _MULTI_NEWLINE = re.compile(r"\n{3,}")
 _HYPHEN_BREAK = re.compile(r"(?<=\w)-\n(?=\w)")
 _SOFT_HYPHEN = re.compile(r"[\u00ad\u200b\ufeff]")
+_CID_GLYPH = re.compile(r"\(cid:\d+\)")
 _LIGATURES = {
     "\ufb00": "ff",
     "\ufb01": "fi",
@@ -85,6 +106,8 @@ def _normalise_characters(text: str) -> str:
     for source, target in _LIGATURES.items():
         text = text.replace(source, target)
     text = _SOFT_HYPHEN.sub("", text)
+    text = _CID_GLYPH.sub(" ", text)
+    text = text.replace("\ufffd", "'")
     text = unicodedata.normalize("NFKC", text)
     return text.replace("\r\n", "\n").replace("\r", "\n")
 
@@ -93,6 +116,7 @@ def clean_text(text: str) -> str:
     """Collapse whitespace, dehyphenate wrapped words and strip soft hyphens."""
     text = _normalise_characters(text)
     text = _HYPHEN_BREAK.sub("", text)
+    text = _COLUMN_GAP.sub(" | ", text)
     text = _MULTI_SPACE.sub(" ", text)
     text = _MULTI_NEWLINE.sub("\n\n", text)
     lines = [line.strip() for line in text.split("\n")]
@@ -165,6 +189,96 @@ def _extract_effective_date(text: str) -> str | None:
     return iso.group(1) if iso else None
 
 
+def _render_and_ocr(data: bytes, page_index: int) -> str:
+    """Render one PDF page to an image and OCR it with Tesseract."""
+    import pypdfium2 as pdfium
+    import pytesseract
+
+    document = pdfium.PdfDocument(data)
+    try:
+        page = document[page_index]
+        scale = OCR_DPI / 72.0
+        image = page.render(scale=scale).to_pil()
+        return pytesseract.image_to_string(image, lang=OCR_LANG)
+    finally:
+        document.close()
+
+
+def _needs_ocr(text: str) -> bool:
+    """True when a page has no usable text layer."""
+    stripped = text.strip()
+    if not stripped:
+        return True
+    return stripped.count("(cid:") >= 3
+
+
+_ENGLISH_MARKERS = {
+    "the",
+    "and",
+    "of",
+    "to",
+    "in",
+    "shall",
+    "bank",
+    "account",
+    "customer",
+    "terms",
+    "conditions",
+    "charges",
+    "any",
+    "will",
+    "with",
+    "on",
+    "or",
+    "by",
+    "this",
+    "that",
+    "may",
+    "not",
+}
+
+
+def _urdu_quality_ok(text: str) -> bool:
+    """Accept Urdu OCR when the script has enough word-like tokens."""
+    tokens = re.findall(r"[\u0600-\u06FF\u0750-\u077F]+", text)
+    if len(tokens) < 8 or "\ufffd" in text:
+        return False
+    return sum(1 for token in tokens if len(token) >= 2) >= 6
+
+
+def _ocr_quality_ok(text: str) -> bool:
+    """Accept OCR only when it reads as plausible English or enabled Urdu prose."""
+    tokens = re.findall(r"[A-Za-z]+", text)
+    english_ok = False
+    if len(tokens) >= 8:
+        lowercase_words = [token for token in tokens if token.islower() and len(token) >= 3]
+        if len(lowercase_words) / len(tokens) >= 0.5:
+            hits = sum(1 for word in lowercase_words if word in _ENGLISH_MARKERS)
+            english_ok = hits >= 3
+    if english_ok:
+        return True
+    return "urd" in OCR_LANG.lower() and _urdu_quality_ok(text)
+
+
+def _apply_ocr(data: bytes, raw_pages: list[str]) -> tuple[list[str], list[int]]:
+    """OCR pages without a readable text layer when OCR is enabled."""
+    if not OCR_ENABLED:
+        return raw_pages, []
+    pages = list(raw_pages)
+    recovered: list[int] = []
+    for index, text in enumerate(pages):
+        if not _needs_ocr(text):
+            continue
+        try:
+            ocr_text = _render_and_ocr(data, index)
+        except Exception:
+            break
+        if ocr_text.strip() and _ocr_quality_ok(ocr_text):
+            pages[index] = ocr_text
+            recovered.append(index + 1)
+    return pages, recovered
+
+
 def parse_pdf(path: str | Path) -> ParsedDocument:
     """Parse a PDF from disk. Raises InvalidDocument or UnparseableDocument."""
     file_path = Path(path)
@@ -198,11 +312,28 @@ def parse_pdf_bytes(data: bytes, source_name: str = "document.pdf") -> ParsedDoc
             raise UnparseableDocument(f"encrypted pdf: {source_name}") from exc
         if not decrypted:
             raise UnparseableDocument(f"encrypted pdf: {source_name}")
+    raw_pages: list[str] | None = None
     try:
-        raw_pages = [page.extract_text() or "" for page in reader.pages]
-    except Exception as exc:
-        raise UnparseableDocument(f"pdf text extraction failed: {source_name}") from exc
+        import pdfplumber
 
+        with pdfplumber.open(io.BytesIO(data)) as pdf:
+            raw_pages = [page.extract_text(layout=True) or "" for page in pdf.pages]
+    except Exception:
+        raw_pages = None
+    if raw_pages is None:
+        try:
+            raw_pages = [
+                page.extract_text(extraction_mode="layout") or "" for page in reader.pages
+            ]
+        except Exception:
+            try:
+                raw_pages = [page.extract_text() or "" for page in reader.pages]
+            except Exception as exc:
+                raise UnparseableDocument(
+                    f"pdf text extraction failed: {source_name}"
+                ) from exc
+
+    raw_pages, ocr_pages = _apply_ocr(data, raw_pages)
     normalised = [_normalise_characters(page) for page in raw_pages]
     repeated = _header_footer_keys(normalised)
 
@@ -210,6 +341,10 @@ def parse_pdf_bytes(data: bytes, source_name: str = "document.pdf") -> ParsedDoc
     for index, raw in enumerate(normalised, start=1):
         text = clean_text(_strip_margin_lines(raw, repeated))
         pages.append(Page(number=index, text=text))
+    if len(pages) >= 5:
+        for page in pages:
+            if len(page.text.strip()) < 120:
+                page.text = ""
 
     full_text = clean_text("\n\n".join(page.text for page in pages if page.text))
     if not full_text:
@@ -231,6 +366,13 @@ def parse_pdf_bytes(data: bytes, source_name: str = "document.pdf") -> ParsedDoc
                 metadata[key.lstrip("/").lower()] = str(value)
     except Exception:
         metadata = {}
+    empty_pages = [str(page.number) for page in pages if not page.text.strip()]
+    if empty_pages:
+        metadata["empty_pages"] = ",".join(empty_pages)
+        metadata["empty_page_count"] = str(len(empty_pages))
+    if ocr_pages:
+        metadata["ocr_pages"] = ",".join(str(number) for number in ocr_pages)
+        metadata["ocr_page_count"] = str(len(ocr_pages))
 
     return ParsedDocument(
         pages=pages,
