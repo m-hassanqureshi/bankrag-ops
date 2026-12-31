@@ -108,6 +108,12 @@ Offline isolation: workers hold no state the online path needs, and Qdrant write
 collection the query path only reads. Ingestion cannot block a query except through Qdrant resource
 contention, which is measured, not assumed (ARCH-05, REL-02).
 
+Change-driven orchestration: `scripts/ragops_pipeline.py` detects manifest SHA-256 changes against
+`.ragops/state.json`, runs pending `ingest`, `evaluate`, and `deploy` stages, gates deployment on the
+frozen evaluation summary, and prunes removed documents through the ingestion delete endpoint.
+Stage state advances only after success so failed runs resume at the failed stage. `--plan`,
+`--steps`, and `--force` provide flexible execution; ADR-0026 records the decision.
+
 ## 4. Online pipeline
 
 | Step | Actor | Failure behaviour | Requirement |

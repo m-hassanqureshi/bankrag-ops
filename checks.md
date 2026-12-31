@@ -16,6 +16,7 @@ executed and its result observed, not assumed. Full narrative: `docs/report/tech
 | QRY-01 | answer with citations | pass | 5 citations with doc_id, page, section |
 | QRY-06 | citations map to retrieved chunks | pass | `tests/integration/test_citations.py` |
 | QRY-07 | abstention on missing evidence | pass | unknown bank filter returns `NO_CONTEXT`, no citations (FT-07) |
+| Intent routing | casual chat stays in scope, policy uses the corpus | pass | "hello", "who are you" and "thanks" returned casual replies with no citations; PIN returned 5 citations; unsupported policy returned `NO_CONTEXT` |
 | REL-03 | provider unavailable handled | pass | mock provider stopped, typed `PROVIDER_UNAVAILABLE`, HTTP 502 (FT-03) |
 | Multi-model fallback | quota or bad model switches to next model | pass | invalid first Groq model skipped, qwen answered with 5 citations in 242 ms; six providers listed in `/v1/providers` |
 | REL-05 | duplicate prevention under fault test | pass | FT-05 |
@@ -53,6 +54,45 @@ executed and its result observed, not assumed. Full narrative: `docs/report/tech
 | SCALE-02 | retrieval and generation replica scaling | pass | 2 replicas 41.91 rps, 4 replicas 49.84 rps at 25 users, vs 37.26 baseline |
 | SCALE-06 | gateway replication and load balancing | pass | nginx re-resolved 2 then 4 gateway replicas, zero 5xx |
 | SUB-07 | nginx edge and gateway both reachable | pass | `http://localhost/health` 200 through nginx, `http://localhost:8080/health` 200 direct |
+
+## 2026-12-31 refinement checks
+
+| Requirement | Check | Verdict | Evidence |
+|---|---|---|---|
+| Chunking | table rows, heading merge, dedupe, oversized table split | pass | `tests/unit/test_chunking.py`, 148 unit tests pass |
+| Parsing | layout extraction, pipes, empty page metadata, FFFD cleanup | pass | `tests/unit/test_parser.py`; UBL POS chunk contains charge label and value |
+| Corpus | 7 manifest rows ingested with 0 errors | pass | `scripts/ingest_manifest.py` output; 724 points in Qdrant |
+| Retrieval | top-k 10 and per-bank comparison fan-out | pass | `tests/unit/test_gateway_routing.py` |
+| Prompt | comparison, missing bank and no-best-bank rules | pass | `tests/unit/test_prompt_builder.py` |
+| Eval | frozen 50 questions, mock LLM | pass | latest citation hit 0.750, latency 110.5 ms, `docs/evidence/eval-v2-run.json` |
+| Real provider probes | fee comparison and POS comparison | pass | Groq returned answers with citations; see `docs/evidence/eval-v2-refinement.md` |
+| Real provider abstention | full 50 question set | unresolved | not run |
+| OCR fallback | empty, cid-glyph and Urdu gibberish pages | pass | `tests/unit/test_parser.py`; UBL Deposit Terms metadata `ocr_pages=1,2,4,5`, `empty_pages=8,9,10,11,12,13,14` |
+
+## 2026-12-31 retrieval infrastructure checks
+
+| Requirement | Check | Verdict | Evidence |
+|---|---|---|---|
+| Modular retrieval | dense, lexical BM25, hybrid RRF and lexical rerank pure helpers | pass | `tests/unit/test_retrieval_strategies.py` |
+| Query planner | per-bank fan-out, explicit filter single task, strategy defaults | pass | `tests/unit/test_gateway_planner.py` |
+| Retrieval config | strategy and rerank environment defaults | pass | `tests/unit/test_retrieval_filters.py` |
+| Full unit suite | `.venv\\Scripts\\python.exe -m pytest -q tests/unit` | pass | 157 passed, 1 dependency warning |
+| Retrieval integration | live Qdrant, vector path unchanged | pass | 13 passed, `tests/integration/test_retrieval.py` |
+| Live strategy probe | dense, lexical, hybrid POST `/v1/retrieve` | pass | all HTTP 200; hybrid 30 dense + 30 lexical candidates on current corpus |
+| Gateway config | strategy and rerank visible in `/v1/config` | pass | `retrieval_strategy=hybrid`, `retrieval_rerank=true` |
+| Frozen evaluation | dense, hybrid without rerank, hybrid with lexical rerank; 50 questions, mock LLM | pass | dense 0.775, hybrid 0.875, hybrid plus rerank 0.925; `docs/evidence/eval-retrieval-strategies.md` |
+| Lexical cache | repeated filtered scroll avoids backend call | pass | `test_lexical_cache_avoids_repeated_scroll` |
+| Cross-encoder fallback | fake scorer ordering and broken scorer fallback | pass | `tests/unit/test_retrieval_strategies.py` |
+| Parent context expansion | bounded parent merge and live retrieval with `expand_context=true` | pass | unit tests; live probe `returned=4`, `expanded_chunks=1`; eval citation 0.925 at 183.7 ms |
+| Urdu OCR gate | Urdu script accepted when `eng+urd` is configured | pass | `test_ocr_accepts_urdu_script_with_multilingual_lang` |
+| Multilingual reindex | switch embedding model and reindex Urdu pages | deferred | out of scope for the CPU-only EC2 host per ADR-0025; not run |
+| Deployment retrieval scope | hybrid plus lexical rerank kept, expansion off, no cross-encoder, no ColPali, bge-small kept | pass | ADR-0025; compose defaults and retrieval requirements match |
+| RAGOps change detection | added, updated, removed, unchanged manifest rows and fingerprint | pass | `tests/unit/test_ragops_pipeline.py` |
+| RAGOps orchestration | ordered stages, evaluation gate, resume after failure, skipped deploy, shell hook | pass | `tests/unit/test_ragops_pipeline.py` |
+| RAGOps plan probe | `python scripts/ragops_pipeline.py --plan` with empty state | pass | 7 added documents; pending ingest, evaluate, deploy |
+| Document delete | ingestion route plus job-store hash cleanup | pass | `tests/unit/test_ingestion_delete.py` |
+| Full unit suite | `.venv\\Scripts\\python.exe -m pytest -q tests/unit` | pass | 175 passed, 1 warning |
+| RAGOps live workflows | `.github/workflows/ragops.yml`, `.github/workflows/deploy.yml` | unresolved | not executed; production secrets not available |
 
 ## Known failures and gaps
 

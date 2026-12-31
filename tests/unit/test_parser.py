@@ -20,6 +20,7 @@ claim_app_package()
 
 from app.errors import InvalidDocument, UnparseableDocument  # noqa: E402
 from app.parser import PARSER_VERSION, parse_pdf, printable_ascii_ratio  # noqa: E402
+import app.parser as parser_module  # noqa: E402
 
 release_app_package()
 
@@ -93,6 +94,45 @@ def test_extracts_effective_date_when_stated(tmp_path):
     )
     parsed = parse_pdf(pdf)
     assert parsed.effective_date == "2025-01-01"
+
+
+def test_ocr_fills_empty_pages(monkeypatch):
+    fake = "The bank shall charge the customer for this account."
+    monkeypatch.setattr(parser_module, "_render_and_ocr", lambda data, index: fake)
+    pages, recovered = parser_module._apply_ocr(b"%PDF", ["", "Native text and ordinary prose.", ""])
+    assert pages == [fake, "Native text and ordinary prose.", fake]
+    assert recovered == [1, 3]
+
+
+def test_ocr_runs_for_glyph_mapped_text(monkeypatch):
+    garbage = "(cid:36)(cid:79)(cid:86)(cid:76)(cid:82)(cid:3) " * 5
+    assert parser_module._needs_ocr(garbage) is True
+    monkeypatch.setattr(
+        parser_module,
+        "_render_and_ocr",
+        lambda data, index: "The bank shall charge the customer for this account.",
+    )
+    pages, recovered = parser_module._apply_ocr(b"%PDF", [garbage])
+    assert pages == ["The bank shall charge the customer for this account."]
+    assert recovered == [1]
+
+
+def test_ocr_rejects_urdu_rendered_as_english_gibberish(monkeypatch):
+    garbage = "(cid:36)(cid:79)(cid:86)(cid:76)(cid:82)(cid:3) " * 5
+    monkeypatch.setattr(
+        parser_module,
+        "_render_and_ocr",
+        lambda data, index: "Ute tay ual JPL NG BE ty pre EI LL yt weh Fo Le be bE rbd wb bo Dee eC Gl Pak VIL OL LE PA Li Lec tl Set",
+    )
+    pages, recovered = parser_module._apply_ocr(b"%PDF", [garbage])
+    assert recovered == []
+    assert pages == [garbage]
+
+
+def test_ocr_accepts_urdu_script_with_multilingual_lang(monkeypatch):
+    urdu = "بینک گاہکوں سے اکاؤنٹ فیس وصول کرے گا"
+    monkeypatch.setattr(parser_module, "OCR_LANG", "eng+urd")
+    assert parser_module._ocr_quality_ok(urdu) is True
 
 
 def test_printable_ratio_separates_prose_from_broken_glyphs():

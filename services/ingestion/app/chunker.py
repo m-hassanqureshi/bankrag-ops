@@ -20,7 +20,7 @@ import tiktoken
 from app.errors import ChunkingError
 from app.parser import Page, ParsedDocument
 
-CHUNKER_VERSION = "ingest-chunker-v1"
+CHUNKER_VERSION = "ingest-chunker-v2"
 
 _HEADING_NAMED = re.compile(
     r"^(?:article|section|schedule|annex|annexure|chapter|part)\s+[0-9ivxlc]+[.:)]?\s+\S",
@@ -150,6 +150,15 @@ def _looks_like_table_line(line: str) -> bool:
     return digits >= 4 and len(stripped.split()) >= 3 and not stripped.endswith(".")
 
 
+def _is_numbered_row(line: str) -> bool:
+    """A numbered fee item such as '3) Accounts of Mustehiqeen of Zakat'."""
+    return bool(re.match(r"^\d{1,3}[.)]\s+\S", line.strip()))
+
+
+def _heading_blocks(section: _Section) -> bool:
+    return bool(section.blocks) and all(block.kind == "heading" for block in section.blocks)
+
+
 def _sections(pages: list[Page]) -> list[_Section]:
     """Group page lines into sections, paragraphs and table blocks."""
     sections: list[_Section] = [_Section(label=None)]
@@ -175,13 +184,27 @@ def _sections(pages: list[Page]) -> list[_Section]:
     for page in pages:
         for line in page.text.split("\n"):
             stripped = line.strip()
+            in_table_row = bool(table) and not _looks_like_table_line(stripped) and _is_numbered_row(stripped)
+            if in_table_row:
+                table.append(stripped)
+                continue
             if table and not _looks_like_table_line(stripped):
                 flush_table()
             if is_heading(stripped):
                 flush_paragraph()
                 flush_table()
-                sections.append(_Section(label=stripped, blocks=[]))
-                sections[-1].blocks.append(Block(page.number, stripped, stripped, kind="heading"))
+                if sections and _heading_blocks(sections[-1]):
+                    previous = sections[-1]
+                    combined = f"{previous.label} {stripped}".strip()
+                    previous.label = combined
+                    previous.blocks = [
+                        Block(page.number, combined, combined, kind="heading")
+                    ]
+                else:
+                    sections.append(_Section(label=stripped, blocks=[]))
+                    sections[-1].blocks.append(
+                        Block(page.number, stripped, stripped, kind="heading")
+                    )
                 paragraph_page = page.number
                 continue
             if _looks_like_table_line(stripped):
@@ -199,7 +222,22 @@ def _sections(pages: list[Page]) -> list[_Section]:
             paragraph.append(stripped)
     flush_paragraph()
     flush_table()
-    return [section for section in sections if section.blocks]
+    merged: list[_Section] = []
+    pending: list[Block] = []
+    for section in sections:
+        if not section.blocks:
+            continue
+        if _heading_blocks(section):
+            pending.extend(section.blocks)
+            continue
+        if pending:
+            section.blocks.extend(pending)
+            section.blocks.sort(key=lambda block: 0 if block.kind == "heading" else 1)
+            pending = []
+        merged.append(section)
+    if pending and merged:
+        merged[-1].blocks.extend(pending)
+    return merged
 
 
 def _split_sentences(text: str, chunk_size: int) -> list[str]:
@@ -247,6 +285,36 @@ def _tail_tokens(text: str, overlap_tokens: int) -> str:
     return _encoding().decode(tokens[-overlap_tokens:]).strip()
 
 
+def _split_table(text: str, chunk_size: int) -> list[str]:
+    """Split an oversized table into row groups, repeating the header row."""
+    lines = [line for line in text.split("\n") if line.strip()]
+    if len(lines) <= 1:
+        return _token_windows(text, chunk_size)
+    header = lines[0] if "|" in lines[0] else ""
+    rows = lines[1:] if header else lines
+    pieces: list[str] = []
+    buffer: list[str] = [header] if header else []
+    buffer_tokens = count_tokens(header) if header else 0
+    for row in rows:
+        row_tokens = count_tokens(row)
+        if row_tokens > chunk_size:
+            if buffer and len(buffer) > (1 if header else 0):
+                pieces.append("\n".join(buffer))
+            buffer = [header] if header else []
+            buffer_tokens = count_tokens(header) if header else 0
+            pieces.extend(_token_windows(row, chunk_size))
+            continue
+        if buffer_tokens + row_tokens > chunk_size and len(buffer) > (1 if header else 0):
+            pieces.append("\n".join(buffer))
+            buffer = [header] if header else []
+            buffer_tokens = count_tokens(header) if header else 0
+        buffer.append(row)
+        buffer_tokens += row_tokens
+    if len(buffer) > (1 if header else 0):
+        pieces.append("\n".join(buffer))
+    return [piece for piece in pieces if piece.strip()] or [text]
+
+
 def _pack_section(
     section: _Section,
     chunk_size: int,
@@ -269,18 +337,25 @@ def _pack_section(
             groups.append((buffer_first, list(buffer)))
         buffer, buffer_tokens, buffer_first = [], 0, None
 
+    def headings_only(blocks: list[Block]) -> bool:
+        return all(block.kind == "heading" for block in blocks)
+
     for block in section.blocks:
-        pieces = (
-            [block]
-            if block.kind == "table"
-            else [
+        if block.kind == "table":
+            table_pieces = (
+                [block.text]
+                if count_tokens(block.text) <= chunk_size
+                else _split_table(block.text, chunk_size)
+            )
+            pieces = [Block(block.page, block.section, piece, block.kind) for piece in table_pieces]
+        else:
+            pieces = [
                 Block(block.page, block.section, piece, block.kind)
                 for piece in _split_sentences(block.text, chunk_size)
             ]
-        )
         for piece in pieces:
             piece_tokens = count_tokens(piece.text)
-            if buffer and buffer_tokens + piece_tokens > chunk_size:
+            if buffer and buffer_tokens + piece_tokens > chunk_size and not headings_only(buffer):
                 previous_text = "\n\n".join(item.text for item in buffer)
                 flush()
                 if overlap_tokens:
@@ -291,7 +366,7 @@ def _pack_section(
                         buffer_first = buffer[0]
             if not buffer:
                 buffer_first = piece
-            if buffer and buffer_tokens + piece_tokens > chunk_size:
+            if buffer and buffer_tokens + piece_tokens > chunk_size and not headings_only(buffer):
                 flush()
                 buffer_first = piece
             buffer.append(piece)
@@ -339,12 +414,40 @@ def chunk_document(
                 merged
                 and count_tokens(text) < min_chunk_size
                 and merged[-1][0].section == first.section
+                and count_tokens(merged[-1][1]) + count_tokens(text) <= chunk_size
             ):
                 previous_first, previous_text = merged[-1]
                 merged[-1] = (previous_first, f"{previous_text}\n\n{text}")
             else:
                 merged.append((first, text))
         draft = merged
+        forward: list[tuple[Block, str]] = []
+        index = 0
+        while index < len(draft):
+            first, text = draft[index]
+            tokens = count_tokens(text)
+            if (
+                tokens < min_chunk_size
+                and index + 1 < len(draft)
+                and tokens + count_tokens(draft[index + 1][1]) <= chunk_size
+            ):
+                next_first, next_text = draft[index + 1]
+                forward.append((next_first, f"{text}\n\n{next_text}"))
+                index += 2
+                continue
+            forward.append((first, text))
+            index += 1
+        draft = forward
+
+    seen_hashes: set[str] = set()
+    unique_draft: list[tuple[Block, str]] = []
+    for first, text in draft:
+        digest = content_hash(text)
+        if digest in seen_hashes:
+            continue
+        seen_hashes.add(digest)
+        unique_draft.append((first, text))
+    draft = unique_draft
 
     chunks: list[Chunk] = []
     section_head: dict[str | None, str] = {}

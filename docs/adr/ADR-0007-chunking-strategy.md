@@ -1,6 +1,6 @@
 # ADR-0007: Chunking Strategy
 
-- Status: Accepted
+- Status: Accepted (amended by ADR-0020)
 - Date: 2026-12-10
 
 ## Context

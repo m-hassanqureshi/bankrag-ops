@@ -59,6 +59,14 @@ def _redacted_document(parsed: ParsedDocument, version: str) -> tuple[ParsedDocu
     return redacted, mapping
 
 
+def embedding_input(chunk) -> str:
+    """Prefix title and section so fragments keep document context in the vector."""
+    title = " ".join(str(getattr(chunk, "title", "") or "").split())[:80]
+    section = " ".join(str(getattr(chunk, "section", "") or "").split())[:80]
+    header = " | ".join(part for part in (title, section) if part)
+    return f"{header}\n{chunk.text}" if header else chunk.text
+
+
 def _actual_digest(path: Path) -> str:
     from app.manifest import sha256_file
 
@@ -95,6 +103,30 @@ def process_document(
         if actual != expected.strip().lower():
             raise HashMismatch(expected.strip().lower(), actual)
         parsed = parse_pdf(path)
+        ocr_pages = parsed.metadata.get("ocr_pages")
+        if ocr_pages:
+            log_event(
+                logger,
+                "info",
+                "pages recovered with OCR",
+                request_id,
+                0.0,
+                job_id=job_id,
+                stage="parse",
+                ocr_pages=ocr_pages,
+            )
+        empty_pages = parsed.metadata.get("empty_pages")
+        if empty_pages:
+            log_event(
+                logger,
+                "warning",
+                "document has pages without a text layer",
+                request_id,
+                0.0,
+                job_id=job_id,
+                stage="parse",
+                empty_pages=empty_pages,
+            )
         log_event(
             logger,
             "info",
@@ -145,7 +177,9 @@ def process_document(
         ]
         duplicates_skipped = len(chunks) - len(pending)
         if pending:
-            vectors, embedding_version = embedder.embed([chunk.text for chunk in pending])
+            vectors, embedding_version = embedder.embed(
+                [embedding_input(chunk) for chunk in pending]
+            )
         else:
             vectors, embedding_version = [], settings.embedding_version
         log_event(
