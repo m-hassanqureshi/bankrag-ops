@@ -139,9 +139,11 @@ command is reported as skipped and does not advance deploy state.
 
 `.github/workflows/ragops.yml` runs pipeline tests and a plan on manifest, service, or workflow
 changes, with optional live execution when `RAGOPS_GATEWAY_URL`, `GATEWAY_API_KEY`, and
-`RAGOPS_EVAL_URL` secrets exist. `.github/workflows/deploy.yml` is a manual `production`
-environment workflow over SSH to `/opt/bankrag-ops`; configure `EC2_HOST`, `EC2_USER`, and
-`EC2_SSH_KEY`. Neither workflow has been executed with production secrets yet.
+`RAGOPS_EVAL_URL` secrets exist. The public evaluation base is
+`https://bankrag-frontend.vercel.app/v1/evals`; the gateway forwards it to the private evaluation
+service under `/v1/runs` with API key authentication. `.github/workflows/deploy.yml` is a manual
+`production` environment workflow over SSH to `/opt/bankrag-ops`; configure `EC2_HOST`,
+`EC2_USER`, and `EC2_SSH_KEY`.
 
 ## 11. Open items
 

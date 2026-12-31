@@ -101,7 +101,7 @@ On the host, after setting `.env`:
 ```bash
 python3 scripts/ragops_pipeline.py --plan
 python3 scripts/ragops_pipeline.py --steps ingest,evaluate,deploy \
-  --deploy-command "docker compose up -d --build && python3 scripts/smoke_check.py --api-key $GATEWAY_API_KEY"
+  --deploy-command "docker compose up -d --build && python3 scripts/smoke_check.py"
 ```
 
 State is stored in `.ragops/state.json`. Use `--force` to rerun selected stages, or

@@ -260,6 +260,34 @@ def test_deploy_handler_runs_shell_command_and_checks_exit_code():
         raise AssertionError("deploy command failure must raise PipelineError")
 
 
+def test_evaluation_handler_uses_eval_base_and_api_key(monkeypatch):
+    calls: list[tuple[str, str, str]] = []
+
+    def fake_http(method, url, payload=None, *, api_key="", timeout=60.0):
+        calls.append((method, url, api_key))
+        if method == "POST":
+            return 202, {"run_id": "run-1"}
+        return 200, {"status": "succeeded", "summary": {"citation_hit_rate": 0.9}}
+
+    monkeypatch.setattr(pipeline, "_http_json", fake_http)
+    handler = pipeline.make_evaluation_handler(
+        eval_url="https://example.test/v1/evals",
+        questions_file="questions.jsonl",
+        limit=None,
+        version="eval-v1",
+        api_key="secret-key",
+        poll_interval=0,
+    )
+
+    summary = handler("fingerprint")
+
+    assert summary == {"citation_hit_rate": 0.9}
+    assert calls == [
+        ("POST", "https://example.test/v1/evals/runs", "secret-key"),
+        ("GET", "https://example.test/v1/evals/runs/run-1", "secret-key"),
+    ]
+
+
 def test_state_round_trip(tmp_path: Path):
     path = tmp_path / "state.json"
     state = pipeline.new_state()

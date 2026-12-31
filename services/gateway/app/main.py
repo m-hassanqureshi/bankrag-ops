@@ -34,6 +34,7 @@ STARTED_AT = time.time()
 RETRIEVAL_URL = os.environ.get("RETRIEVAL_SERVICE_URL", "http://retrieval:8083").rstrip("/")
 GENERATION_URL = os.environ.get("GENERATION_SERVICE_URL", "http://generation:8084").rstrip("/")
 INGESTION_URL = os.environ.get("INGESTION_SERVICE_URL", "http://ingestion:8081").rstrip("/")
+EVALUATION_URL = os.environ.get("EVALUATION_SERVICE_URL", "http://evaluation:8085").rstrip("/")
 API_KEY = os.environ.get("GATEWAY_API_KEY", "").strip()
 TOP_K = int(os.environ.get("RETRIEVAL_TOP_K", "10"))
 RETRIEVAL_STRATEGY = os.environ.get("RETRIEVAL_STRATEGY", "hybrid").strip().lower() or "hybrid"
@@ -410,6 +411,31 @@ async def delete_ingested_document(doc_id: str, request: Request) -> Response:
             True,
         )
     return Response(content=response.content, status_code=response.status_code, media_type="application/json")
+
+
+@app.api_route("/v1/evals/{path:path}", methods=["GET", "POST"], dependencies=[Depends(require_key)])
+async def evaluation_proxy(path: str, request: Request) -> Response:
+    try:
+        body = await request.body()
+        async with httpx.AsyncClient(timeout=UPSTREAM_TIMEOUT) as client:
+            response = await client.request(
+                request.method,
+                f"{EVALUATION_URL}/v1/{path}",
+                content=body,
+                headers={"Content-Type": request.headers.get("content-type", "application/json")},
+            )
+    except Exception as exc:  # noqa: BLE001
+        UPSTREAM_ERRORS.labels(upstream="evaluation", error_class=type(exc).__name__).inc()
+        return error(
+            503,
+            "EVALUATION_UNAVAILABLE",
+            "unavailable",
+            "evaluation service unreachable",
+            request.state.request_id,
+            True,
+        )
+    content_type = response.headers.get("content-type", "application/json")
+    return Response(content=response.content, status_code=response.status_code, media_type=content_type)
 
 
 @app.get("/v1/config")

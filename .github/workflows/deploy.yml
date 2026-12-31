@@ -53,7 +53,7 @@ jobs:
           set -a
           . ./.env
           set +a
-          export RAGOPS_DEPLOY_COMMAND="docker compose up -d --build && python3 scripts/smoke_check.py --api-key $GATEWAY_API_KEY"
+          export RAGOPS_DEPLOY_COMMAND="docker compose -f docker-compose.yml -f docker-compose.real.yml -f docker-compose.tls.yml up -d --build && docker compose -f docker-compose.yml -f docker-compose.real.yml -f docker-compose.tls.yml up -d --force-recreate nginx && python3 scripts/smoke_check.py"
           if [ "$FORCE" = "true" ]; then
             python3 scripts/ragops_pipeline.py --steps "$STEPS" --force
           else

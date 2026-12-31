@@ -457,6 +457,7 @@ def make_evaluation_handler(
     questions_file: str,
     limit: int | None,
     version: str | None,
+    api_key: str = "",
     timeout: float = 1800.0,
     poll_interval: float = 3.0,
 ) -> EvaluateHandler:
@@ -469,7 +470,13 @@ def make_evaluation_handler(
             payload["limit"] = limit
         if version:
             payload["eval_set_version"] = version
-        status, started = _http_json("POST", f"{base}/v1/runs", payload, timeout=120.0)
+        status, started = _http_json(
+            "POST",
+            f"{base}/runs",
+            payload,
+            api_key=api_key,
+            timeout=120.0,
+        )
         if status not in (200, 202):
             raise PipelineError(f"evaluation start returned {status}: {started}")
         run_id = started.get("run_id")
@@ -478,7 +485,12 @@ def make_evaluation_handler(
         print(f"evaluation run {run_id} started")
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
-            status, run = _http_json("GET", f"{base}/v1/runs/{run_id}", timeout=60.0)
+            status, run = _http_json(
+                "GET",
+                f"{base}/runs/{run_id}",
+                api_key=api_key,
+                timeout=60.0,
+            )
             if status != 200:
                 raise PipelineError(f"evaluation run {run_id} returned {status}: {run}")
             state = run.get("status")
@@ -516,7 +528,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--plan", action="store_true", help="print changes and pending steps only")
     parser.add_argument("--gateway", default=os.environ.get("RAGOPS_GATEWAY_URL", "http://localhost:8080"))
     parser.add_argument("--api-key", default=os.environ.get("GATEWAY_API_KEY", ""))
-    parser.add_argument("--eval-url", default=os.environ.get("RAGOPS_EVAL_URL", "http://localhost:8085"))
+    parser.add_argument("--eval-url", default=os.environ.get("RAGOPS_EVAL_URL", "http://localhost:8085/v1"))
     parser.add_argument("--questions", default=os.environ.get("RAGOPS_QUESTIONS", "questions.jsonl"))
     parser.add_argument("--eval-limit", type=int, default=None)
     parser.add_argument("--eval-version", default="eval-v1")
@@ -554,6 +566,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 questions_file=args.questions,
                 limit=args.eval_limit,
                 version=args.eval_version,
+                api_key=args.api_key,
                 timeout=args.eval_timeout,
                 poll_interval=args.poll_interval,
             )

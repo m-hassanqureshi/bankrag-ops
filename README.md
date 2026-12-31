@@ -42,7 +42,7 @@ runs only pending stages:
 python scripts/ragops_pipeline.py --plan
 python scripts/ragops_pipeline.py --steps ingest,evaluate --api-key "$GATEWAY_API_KEY"
 python scripts/ragops_pipeline.py --steps deploy --force \
-  --deploy-command "docker compose up -d --build && python scripts/smoke_check.py --api-key $GATEWAY_API_KEY"
+  --deploy-command "docker compose up -d --build && python scripts/smoke_check.py"
 ```
 
 Stages are `ingest`, `evaluate`, and `deploy`. Evaluation gates deployment on citation hit and
